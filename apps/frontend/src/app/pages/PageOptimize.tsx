@@ -17,6 +17,7 @@ import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   CharacterAvatar,
+  CharacterTile,
   EmptyState,
   OptionChips,
   PageHeader,
@@ -166,12 +167,12 @@ export default function PageOptimize() {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(124px, 1fr))',
             gap: 1.5,
           }}
         >
           {shown.map((key) => (
-            <CharacterTile
+            <PickTile
               key={key}
               characterKey={key}
               name={nameOf(key)}
@@ -264,7 +265,7 @@ export default function PageOptimize() {
   )
 }
 
-function CharacterTile({
+function PickTile({
   characterKey,
   name,
   onClick,
@@ -277,35 +278,12 @@ function CharacterTile({
   const database = useDatabase()
   const character = database.chars.get(characterKey)
   return (
-    <ButtonBase
-      onClick={onClick}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'stretch',
-        p: 0.75,
-        borderRadius: 1.5,
-        bgcolor: 'contentNormal.main',
-        textAlign: 'center',
-        transition: 'background-color 120ms',
-        '&:hover': { bgcolor: 'contentLight.main' },
-      }}
-    >
-      <CharacterAvatar
+    <ButtonBase onClick={onClick} sx={{ borderRadius: 1.25 }}>
+      <CharacterTile
         characterKey={characterKey}
-        size="100%"
-        sx={{ aspectRatio: '1', height: 'auto' }}
+        label={name}
+        detail={t('common.level', { level: character?.level ?? 1 })}
       />
-      <Typography
-        variant="body2"
-        noWrap
-        sx={{ fontWeight: 600, mt: 0.75, px: 0.25 }}
-      >
-        {name}
-      </Typography>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        {t('common.level', { level: character?.level ?? 1 })}
-      </Typography>
     </ButtonBase>
   )
 }

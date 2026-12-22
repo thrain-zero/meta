@@ -1,5 +1,5 @@
 import { MenuIcon, SearchIcon } from '@genshin-optimizer/common/svgicons'
-import { displayFont, tokens } from '@genshin-optimizer/common/ui'
+import { tokens } from '@genshin-optimizer/common/ui'
 import {
   Box,
   ButtonBase,
@@ -56,7 +56,6 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
             component="span"
             sx={{
               display: 'block',
-              fontFamily: displayFont,
               fontWeight: 700,
               fontSize: '1.375rem',
               letterSpacing: '0.06em',

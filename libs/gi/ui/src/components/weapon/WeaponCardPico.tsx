@@ -1,6 +1,5 @@
-import { CardThemed } from '@genshin-optimizer/common/ui'
+import { CardThemed, shade } from '@genshin-optimizer/common/ui'
 import { weaponAsset } from '@genshin-optimizer/gi/assets'
-import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useWeapon } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
@@ -11,6 +10,7 @@ import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Box, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { GetCalcDisplay, resolveInfo } from '../../util'
+import { TileLabel, tileArtSx } from '../item/TileLabel'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
 
 export function WeaponCardPico({ weaponId }: { weaponId: string }) {
@@ -42,7 +42,9 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
       sx={{
         height: '100%',
         maxWidth: 128,
-        borderRadius: 1.25,
+        borderRadius: 1,
+        bgcolor: '#ece5d8',
+        boxShadow: 'none',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
@@ -51,9 +53,9 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
       <Box
         className={`grad-${getWeaponStat(weapon.key).rarity}star`}
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignContent: 'flex-end',
+          ...tileArtSx,
+          position: 'relative',
+          aspectRatio: '1',
         }}
       >
         <WeaponNameTooltip weaponKey={weapon.key} addlText={tooltipAddl}>
@@ -61,41 +63,33 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
             component="img"
             src={weaponAsset(weapon.key, weapon.ascension >= 2)}
             sx={{
-              maxWidth: '100%',
-              maxHeight: '100%',
-              mt: 'auto',
+              display: 'block',
+              width: '100%',
+              height: '100%',
             }}
           />
         </WeaponNameTooltip>
+        {weaponHasRefinement(weapon.key) && (
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 1,
+              left: 1,
+              px: 0.5,
+              borderRadius: 1,
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              lineHeight: 1.5,
+              color: '#fff',
+              bgcolor: shade(0.6),
+              pointerEvents: 'none',
+            }}
+          >
+            R{weapon.refinement}
+          </Box>
+        )}
       </Box>
-      <Typography
-        sx={{
-          position: 'absolute',
-          fontSize: '0.8125rem',
-          lineHeight: 1,
-          textShadow: '0 0 3px #000, 0 0 5px #000',
-          pointerEvents: 'none',
-          p: 0.25,
-        }}
-      >
-        <strong>{getWeaponLevelString(weapon.level, weapon.ascension)}</strong>
-      </Typography>
-      {weaponHasRefinement(weapon.key) && (
-        <Typography
-          sx={{
-            position: 'absolute',
-            fontSize: '0.8125rem',
-            lineHeight: 1,
-            textShadow: '0 0 3px #000, 0 0 5px #000',
-            pointerEvents: 'none',
-            bottom: 0,
-            right: 0,
-            p: 0.25,
-          }}
-        >
-          <strong>R{weapon.refinement}</strong>
-        </Typography>
-      )}
+      <TileLabel>Lv.{weapon.level}</TileLabel>
     </CardThemed>
   )
 }

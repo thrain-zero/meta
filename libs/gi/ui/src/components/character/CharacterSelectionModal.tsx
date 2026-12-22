@@ -21,7 +21,6 @@ import {
   filterFunction,
   sortFunction,
 } from '@genshin-optimizer/common/util'
-import { characterAsset } from '@genshin-optimizer/gi/assets'
 import type {
   CharacterKey,
   ElementKey,
@@ -72,7 +71,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import { DataContext, SillyContext } from '../../context'
 import { commandSearchInputProps } from '../../util/commandPaletteSearch'
-import { iconAsset } from '../../util/iconAsset'
 import { ElementToggle, WeaponToggle } from '../toggles'
 import { CharacterCard } from './CharacterCard'
 import type { CharacterSortKey } from './CharacterSort'
@@ -81,6 +79,7 @@ import {
   characterSortConfigs,
   characterSortMap,
 } from './CharacterSort'
+import { CharacterCardHeader } from './card/CharacterCardHeader'
 import { useCharacterNameSearchFieldsCache } from './characterNameSearchFields'
 import { CharacterName } from './Trans'
 
@@ -587,12 +586,7 @@ function CharacterSelectionModalBase({
               <CloseIcon />
             </IconButton>
           </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 1,
-            }}
-          >
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             <TextField
               inputRef={searchInputRef}
               value={searchTerm}
@@ -601,7 +595,7 @@ function CharacterSelectionModalBase({
               }
               label={t('characterName')}
               size="small"
-              sx={{ height: '100%', mr: 'auto' }}
+              sx={{ mr: 'auto', flex: { xs: '1 1 100%', sm: '0 1 240px' } }}
               slotProps={{
                 input: {
                   sx: { height: '100%' },
@@ -801,108 +795,52 @@ const SelectionCard = memo(function SelectionCard({
 }) {
   const { gender } = useDBMeta()
   const character = useCharacter(characterKey)
-  const { silly } = useContext(SillyContext)
 
   const { level = 1, ascension = 0, constellation = 0 } = character ?? {}
-  const banner = characterAsset(characterKey, 'banner', gender)
   const rarity = getCharStat(characterKey).rarity
 
   return (
     <CardActionArea onClick={() => onSelect(characterKey)}>
-      <Box
-        className={!banner ? `grad-${rarity}star` : undefined}
-        sx={{
-          display: 'flex',
-          position: 'relative',
-          width: '100%',
-
-          '&::before': {
-            content: '""',
-            display: 'block',
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            width: '100%',
-            height: '100%',
-            opacity: 0.7,
-            backgroundImage: banner ? `url(${banner})` : undefined,
-            backgroundPosition: 'center',
-            backgroundSize: 'cover',
-          },
-        }}
-      >
-        <Box
-          sx={{
-            flexShrink: 1,
-            alignSelf: 'flex-end',
-            display: 'flex',
-            flexDirection: 'column',
-            zIndex: 1,
-            maxWidth: { xs: '33%', lg: '30%' },
-          }}
+      <CharacterCardHeader characterKey={characterKey}>
+        <Typography
+          noWrap
+          sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.125rem' } }}
         >
-          <Box
-            component="img"
-            src={iconAsset(characterKey, gender, silly)}
-            sx={{
-              width: '100%',
-              height: 'auto',
-              maxWidth: 256,
-              mt: 'auto',
-            }}
-          />
-        </Box>
-        <Box
-          sx={{
-            flexGrow: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            zIndex: 1,
-            justifyContent: 'space-evenly',
-            pr: 1,
-            pt: 1,
-          }}
-        >
-          <Typography variant="body2" sx={{ flexGrow: 1 }}>
-            <SqBadge
-              color={getCharEle(characterKey)}
-              sx={{ opacity: 0.85, textShadow: '0 0 5px gray' }}
-            >
-              <CharacterName characterKey={characterKey} gender={gender} />
-            </SqBadge>
-          </Typography>
-          {character ? (
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-              <Box sx={{ textShadow: '0 0 5px gray' }}>
-                <Typography
-                  variant="body2"
-                  component="span"
-                  sx={{
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  Lv. {level}
-                </Typography>
-                <Typography
-                  variant="body2"
-                  component="span"
-                  sx={{
-                    color: 'text.secondary',
-                  }}
-                >
-                  /{getCharMaxLevel(level, ascension)}
-                </Typography>
-              </Box>
-              <Typography variant="body2">C{constellation}</Typography>
+          <CharacterName characterKey={characterKey} gender={gender} />
+        </Typography>
+        {character ? (
+          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            <Box sx={{ textShadow: '0 0 5px gray' }}>
+              <Typography
+                variant="body2"
+                component="span"
+                sx={{
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Lv. {level}
+              </Typography>
+              <Typography
+                variant="body2"
+                component="span"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
+                /{getCharMaxLevel(level, ascension)}
+              </Typography>
             </Box>
-          ) : (
-            <Typography component="span" variant="body2">
-              <SqBadge>NEW</SqBadge>
-            </Typography>
-          )}
-          <StarsDisplay stars={rarity} colored />
+            <Typography variant="body2">C{constellation}</Typography>
+          </Box>
+        ) : (
+          <Typography component="span" variant="body2">
+            <SqBadge>NEW</SqBadge>
+          </Typography>
+        )}
+        <Box sx={{ fontSize: '1rem', lineHeight: 1, whiteSpace: 'nowrap' }}>
+          <StarsDisplay stars={rarity} colored inline />
         </Box>
-      </Box>
+      </CharacterCardHeader>
     </CardActionArea>
   )
 })

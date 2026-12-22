@@ -27,6 +27,7 @@ import type { FormEvent } from 'react'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CharacterAvatar } from '../character'
+import { UidScopeNotice } from './UidScopeNotice'
 
 const uidStorageKey = 'meta_uid'
 const profileUrl = (uid: string) => `https://enka.network/api/uid/${uid}`
@@ -287,6 +288,7 @@ export function UidImportCard({
         </>
       ) : (
         <>
+          <UidScopeNotice sx={{ mb: 2.5 }} />
           <Box
             component="form"
             onSubmit={find}

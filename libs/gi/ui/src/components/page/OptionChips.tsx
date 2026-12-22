@@ -52,7 +52,7 @@ export function OptionChips<T extends string | number>({
             gap: 0.5,
             minHeight: 34,
             px: 1,
-            borderRadius: '8px !important',
+            borderRadius: '999px !important',
             color: 'text.primary',
           }}
         >

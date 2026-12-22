@@ -1,9 +1,10 @@
-import { CardThemed, tokens } from '@genshin-optimizer/common/ui'
+import { CardThemed, shade, tokens } from '@genshin-optimizer/common/ui'
 import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
+import { TileLabel, tileArtSx } from '../item/TileLabel'
 import { ArtifactTooltip } from './ArtifactTooltip'
 
 export function ArtifactCardPico({
@@ -20,11 +21,12 @@ export function ArtifactCardPico({
         sx={{
           display: 'flex',
           flexDirection: 'column',
+          justifyContent: 'center',
           height: '100%',
-          borderRadius: 1.25,
+          borderRadius: 1,
           boxShadow: 'none',
           border: `1px dashed ${tokens.lineStrong}`,
-          bgcolor: 'rgba(5, 8, 24, 0.28)',
+          bgcolor: 'rgba(20, 24, 38, 0.25)',
         }}
       >
         <Box sx={{ width: '100%', pb: '100%', position: 'relative' }}>
@@ -55,43 +57,43 @@ export function ArtifactCardPico({
           display: 'flex',
           flexDirection: 'column',
           position: 'relative',
-          borderRadius: 1.25,
+          borderRadius: 1,
+          bgcolor: '#ece5d8',
+          boxShadow: 'none',
         }}
       >
         <Box
-          component="img"
           className={`grad-${rarity}star`}
-          src={artifactAsset(art.setKey, art.slotKey)}
-          sx={{
-            maxWidth: '100%',
-            maxHeight: '100%',
-          }}
-        />
-        <Typography
-          sx={{
-            position: 'absolute',
-            fontSize: '0.8125rem',
-            lineHeight: 1,
-            textShadow: '0 0 3px #000, 0 0 5px #000',
-            pointerEvents: 'none',
-            p: 0.25,
-          }}
+          sx={{ ...tileArtSx, position: 'relative', aspectRatio: '1' }}
         >
-          <strong>+{level}</strong>
-        </Typography>
-        <Typography
-          sx={{
-            position: 'absolute',
-            fontSize: '0.8125rem',
-            lineHeight: 1,
-            pointerEvents: 'none',
-            bottom: 0,
-            right: 0,
-            p: 0.25,
-          }}
-        >
-          <StatIcon statKey={mainStatKey} iconProps={{ fontSize: 'inherit' }} />
-        </Typography>
+          <Box
+            component="img"
+            alt=""
+            src={artifactAsset(art.setKey, art.slotKey)}
+            sx={{ display: 'block', width: '100%', height: '100%' }}
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 1,
+              left: 1,
+              display: 'grid',
+              placeItems: 'center',
+              width: 18,
+              height: 18,
+              borderRadius: '50%',
+              fontSize: '0.8125rem',
+              color: '#fff',
+              bgcolor: shade(0.6),
+            }}
+          >
+            <StatIcon
+              statKey={mainStatKey}
+              iconProps={{ fontSize: 'inherit' }}
+            />
+          </Box>
+        </Box>
+        <TileLabel>+{level}</TileLabel>
       </CardThemed>
     </ArtifactTooltip>
   )

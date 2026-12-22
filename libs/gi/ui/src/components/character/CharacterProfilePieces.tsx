@@ -2,10 +2,14 @@ import {
   FavoriteBorderIcon,
   FavoriteIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { ImgIcon, SqBadge, StarsDisplay } from '@genshin-optimizer/common/ui'
+import {
+  ImgIcon,
+  SqBadge,
+  StarsDisplay,
+  shade,
+} from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
-import { charCard } from '@genshin-optimizer/gi/char-cards'
 import type { AscensionKey } from '@genshin-optimizer/gi/consts'
 import { getCharLevelString } from '@genshin-optimizer/gi/consts'
 import {
@@ -33,6 +37,8 @@ import { grey, yellow } from '@mui/material/colors'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../context'
+import { elementBackdrop } from '../item/elementBackdrop'
+import { SplashArt } from '../item/SplashArt'
 import { CharacterName } from './Trans'
 
 export function CharacterCompactTalent() {
@@ -143,23 +149,16 @@ export function CharacterCompactConstSelector({
 }
 
 export function CharacterCoverArea() {
-  const {
-    character: { key: characterKey },
-  } = useContext(CharacterContext)
-  const { gender } = useDBMeta()
   const { data } = useContext(DataContext)
   const level = data.get(input.lvl).value
   const ascension = data.get(input.asc).value as AscensionKey
-  const card = charCard(characterKey, gender)
 
-  return <CoverArea src={card} level={level} ascension={ascension} />
+  return <CoverArea level={level} ascension={ascension} />
 }
 function CoverArea({
-  src,
   level,
   ascension,
 }: {
-  src: string
   level: number
   ascension: AscensionKey
 }) {
@@ -168,13 +167,15 @@ function CoverArea({
   } = useContext(CharacterContext)
 
   return (
-    <Box sx={{ display: 'flex', position: 'relative' }}>
-      <Box
-        src={src}
-        component="img"
-        alt=""
-        sx={{ width: '100%', height: 'auto' }}
-      />
+    <Box
+      sx={(theme) => ({
+        position: 'relative',
+        overflow: 'hidden',
+        aspectRatio: '3 / 4',
+        background: elementBackdrop(theme, getCharEle(characterKey)),
+      })}
+    >
+      <SplashArt characterKey={characterKey} height="138%" at={[50, 34]} />
       <Box
         sx={{
           position: 'absolute',
@@ -189,8 +190,7 @@ function CoverArea({
           gap: 0.25,
           color: '#fff',
           // Keeps the name readable over any artwork
-          background:
-            'linear-gradient(to top, rgba(13, 16, 22, 0.94) 35%, rgba(13, 16, 22, 0))',
+          background: `linear-gradient(to top, ${shade(0.92)} 30%, ${shade(0)})`,
         }}
       >
         <CharChip />
@@ -235,7 +235,7 @@ function LevelBadge({
       component="div"
       sx={{ p: 1, position: 'absolute', right: 0, top: 0 }}
     >
-      <SqBadge sx={{ bgcolor: 'rgba(13, 16, 22, 0.78)', color: '#fff' }}>
+      <SqBadge sx={{ bgcolor: shade(0.78), color: '#fff' }}>
         {getCharLevelString(level, ascension)}
       </SqBadge>
     </Typography>
@@ -254,8 +254,8 @@ function FavoriteButton() {
         sx={{
           m: 0.5,
           p: 0.75,
-          bgcolor: 'rgba(13, 16, 22, 0.6)',
-          '&:hover': { bgcolor: 'rgba(13, 16, 22, 0.8)' },
+          bgcolor: shade(0.55),
+          '&:hover': { bgcolor: shade(0.8) },
         }}
         color="error"
         aria-label={t('favorite')}

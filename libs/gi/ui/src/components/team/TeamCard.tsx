@@ -3,7 +3,12 @@ import {
   DeleteOutlinedIcon,
   PersonAddIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, SqBadge, tokens } from '@genshin-optimizer/common/ui'
+import {
+  CardThemed,
+  SqBadge,
+  shade,
+  tokens,
+} from '@genshin-optimizer/common/ui'
 import { artifactAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
@@ -124,7 +129,7 @@ const tile = {
   aspectRatio: '1',
   objectFit: 'contain',
   borderRadius: 1,
-  bgcolor: 'rgba(5, 8, 24, 0.35)',
+  bgcolor: 'rgba(20, 24, 38, 0.3)',
 } as const
 
 function Member({
@@ -175,7 +180,7 @@ function Member({
               left: 3,
               bottom: 3,
               fontSize: '0.8125rem',
-              bgcolor: 'rgba(5, 8, 24, 0.75)',
+              bgcolor: shade(0.75),
               color: 'text.primary',
             }}
           >
@@ -223,7 +228,7 @@ function Member({
             </Box>
           </Box>
         ) : (
-          <Box sx={{ ...tile, bgcolor: 'rgba(5, 8, 24, 0.2)' }} />
+          <Box sx={{ ...tile, bgcolor: 'rgba(20, 24, 38, 0.18)' }} />
         )}
       </Box>
     </ButtonBase>

@@ -95,7 +95,7 @@ function SlotTab({
         borderRadius: 1.25,
         textAlign: 'left',
         color: 'text.primary',
-        bgcolor: selected ? 'rgba(245, 207, 133, 0.14)' : 'transparent',
+        bgcolor: selected ? 'rgba(227, 200, 143, 0.14)' : 'transparent',
         boxShadow: `inset 0 0 0 1px ${selected ? tokens.accent : tokens.line}`,
         '& svg': { color: selected ? 'accent.main' : 'text.secondary' },
         '&:hover': { bgcolor: selected ? undefined : 'action.hover' },

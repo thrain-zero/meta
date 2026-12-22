@@ -191,7 +191,13 @@ export function SubstatInput({
             }
             disabled={!artifact}
             color={key ? 'success' : 'primary'}
-            sx={{ whiteSpace: 'nowrap' }}
+            sx={{
+              whiteSpace: 'nowrap',
+              minWidth: 0,
+              flexShrink: 1,
+              overflow: 'hidden',
+              justifyContent: 'flex-start',
+            }}
           >
             {key && (
               <MenuItem
@@ -230,6 +236,7 @@ export function SubstatInput({
             sx={{
               flexBasis: 30,
               flexGrow: 1,
+              minWidth: 62,
               padding: 0,
               div: {
                 width: '100%',
@@ -255,7 +262,9 @@ export function SubstatInput({
             }}
           />
           {!!rollData.length && (
-            <TextButton>{t('editor.substat.nextRolls')}</TextButton>
+            <TextButton sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+              {t('editor.substat.nextRolls')}
+            </TextButton>
           )}
           {rollData.map((v, i) => {
             let newValue = artDisplayValue(accurateValue + v, unit)

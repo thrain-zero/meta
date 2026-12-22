@@ -2,8 +2,8 @@ import {
   ConditionalWrapper,
   SqBadge,
   StarsDisplay,
+  shade,
 } from '@genshin-optimizer/common/ui'
-import { characterAsset } from '@genshin-optimizer/gi/assets'
 import type {
   AscensionKey,
   CharacterKey,
@@ -14,11 +14,12 @@ import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { input } from '@genshin-optimizer/gi/wr'
-import { alpha, Box, CardActionArea, Typography, useTheme } from '@mui/material'
+import { Box, CardActionArea, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
-import { DataContext, SillyContext } from '../../../context'
-import { iconAsset } from '../../../util/iconAsset'
+import { DataContext } from '../../../context'
+import { elementBackdrop } from '../../item/elementBackdrop'
+import { SplashArt } from '../../item/SplashArt'
 import { CharacterName } from '../Trans'
 
 export function CharacterCardHeader({
@@ -30,11 +31,6 @@ export function CharacterCardHeader({
   characterKey: CharacterKey
   onClick?: () => void
 }) {
-  const { gender } = useDBMeta()
-  const { silly } = useContext(SillyContext)
-  const charStat = getCharStat(characterKey)
-  const elementColor = useTheme().palette[getCharEle(characterKey)].main
-
   const actionWrapperFunc = useCallback(
     (children: ReactNode) => (
       <CardActionArea
@@ -46,60 +42,41 @@ export function CharacterCardHeader({
     ),
     [onClick]
   )
-  const banner = characterAsset(characterKey, 'banner', gender)
 
   return (
     <ConditionalWrapper condition={!!onClick} wrapper={actionWrapperFunc}>
       <Box
-        className={!banner ? `grad-${charStat.rarity}star` : undefined}
-        sx={{
-          display: 'flex',
+        sx={(theme) => ({
           position: 'relative',
+          overflow: 'hidden',
           width: '100%',
-
-          '&::before': {
+          minHeight: 168,
+          display: 'flex',
+          color: '#fff',
+          background: elementBackdrop(theme, getCharEle(characterKey)),
+          // Keeps the text readable over any artwork
+          '&::after': {
             content: '""',
-            display: 'block',
             position: 'absolute',
-            left: 0,
-            top: 0,
-            width: '100%',
-            height: '100%',
-            backgroundImage: [
-              `linear-gradient(100deg, ${alpha(elementColor, 0.55)}, rgba(16, 22, 43, 0.86) 58%)`,
-              ...(banner ? [`url(${banner})`] : []),
-            ].join(', '),
-            backgroundPosition: 'center',
-            backgroundSize: 'cover',
+            inset: 0,
+            background: `linear-gradient(90deg, ${shade(0.78)} 18%, ${shade(0.5)} 42%, ${shade(0)} 66%)`,
           },
-        }}
+        })}
       >
+        <SplashArt characterKey={characterKey} height="270%" at={[73, 40]} />
         <Box
-          component="img"
-          src={iconAsset(characterKey, gender, silly)}
           sx={{
-            flexShrink: 1,
-            alignSelf: 'flex-end',
-            display: 'flex',
-            flexDirection: 'column',
+            position: 'relative',
             zIndex: 1,
-            width: 112,
-            maxWidth: '36%',
-          }}
-          alt=""
-        />
-        <Box
-          sx={{
-            flexGrow: 1,
             minWidth: 0,
+            width: '64%',
             display: 'flex',
             flexDirection: 'column',
-            zIndex: 1,
-            justifyContent: 'center',
-            gap: 0.5,
-            py: 1.25,
-            pl: 1.25,
-            pr: 1.25,
+            justifyContent: 'flex-end',
+            gap: 0.625,
+            p: 1.5,
+            pr: 0,
+            textAlign: 'left',
           }}
         >
           {children}
@@ -142,17 +119,16 @@ export function CharacterCardHeaderContent({
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
         <Typography component="span" noWrap sx={{ color: valueColor }}>
           Lv. <strong>{characterLevel}</strong>
-          <Box component="span" sx={{ color: 'text.secondary' }}>
+          <Box component="span" sx={{ opacity: 0.75 }}>
             /{getCharMaxLevel(characterLevel, ascension)}
           </Box>
         </Typography>
         <SqBadge
           sx={{
-            bgcolor:
-              constellation === 6 ? 'accent.main' : 'rgba(5, 8, 24, 0.55)',
+            bgcolor: constellation === 6 ? 'accent.main' : shade(0.62),
             color:
               valueColor ??
-              (constellation === 6 ? 'accent.contrastText' : 'text.primary'),
+              (constellation === 6 ? 'accent.contrastText' : '#fff'),
           }}
         >
           C{constellation}
@@ -164,10 +140,8 @@ export function CharacterCardHeaderContent({
             key={key}
             sx={{
               minWidth: '2.2em',
-              bgcolor: boosted
-                ? 'rgba(102, 211, 164, 0.4)'
-                : 'rgba(5, 8, 24, 0.55)',
-              color: valueColor ?? 'text.primary',
+              bgcolor: boosted ? 'rgba(70, 140, 96, 0.8)' : shade(0.62),
+              color: valueColor ?? '#fff',
             }}
           >
             {value}

@@ -2169,17 +2169,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/hanken-grotesk@npm:5.3.1":
+"@fontsource/proza-libre@npm:^5.3.1":
   version: 5.3.1
-  resolution: "@fontsource-variable/hanken-grotesk@npm:5.3.1"
-  checksum: 74f5092042e4ac0563c0c60030f33919a16055df8e35185eb8f77c77d144c24c4e1f81356a6d17a30f72376312aa50e02b7348021197ed17d4e374c559c07ff7
-  languageName: node
-  linkType: hard
-
-"@fontsource/philosopher@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource/philosopher@npm:5.3.1"
-  checksum: eecc013daabf6fc380c09f07b752d467db61242aac3ec7408acee0750935ab04285409c4fe827c9af68601f2b6a122b0c961d4e9b54a0eeec2be3429479cf17c
+  resolution: "@fontsource/proza-libre@npm:5.3.1"
+  checksum: 970b7ebc24f2700419849fa69b3cfea35fbf9cef58ca0c0979b3124a56574fc2bfd1903e8fee43644d26072a2ff3674116aebc5cdcc475b9ad779daafeea773f
   languageName: node
   linkType: hard
 
@@ -8834,8 +8827,7 @@ __metadata:
     "@emotion/babel-plugin": 11.13.5
     "@emotion/react": 11.14.0
     "@emotion/styled": 11.14.1
-    "@fontsource-variable/hanken-grotesk": 5.3.1
-    "@fontsource/philosopher": ^5.3.1
+    "@fontsource/proza-libre": ^5.3.1
     "@mui/icons-material": 9.5.0
     "@mui/lab": 9.0.0-beta.10
     "@mui/material": 9.5.0

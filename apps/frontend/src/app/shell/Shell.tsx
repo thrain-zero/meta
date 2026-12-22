@@ -38,7 +38,6 @@ export function Shell({ children }: { children: ReactNode }) {
       sx={{
         display: 'flex',
         minHeight: '100vh',
-        bgcolor: tokens.canvas,
         color: 'text.primary',
       }}
     >

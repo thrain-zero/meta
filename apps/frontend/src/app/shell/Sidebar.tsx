@@ -1,5 +1,5 @@
 import { SearchIcon } from '@genshin-optimizer/common/svgicons'
-import { displayFont, tokens } from '@genshin-optimizer/common/ui'
+import { tokens } from '@genshin-optimizer/common/ui'
 import { Box, ButtonBase, Typography, useMediaQuery } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
@@ -32,7 +32,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
         height: '100vh',
         overflowY: 'auto',
         scrollbarWidth: 'none',
-        width: wide ? 256 : 104,
+        width: wide ? 276 : 104,
         flexShrink: 0,
         px: wide ? 1.5 : 1,
         py: 2,
@@ -63,7 +63,6 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
             component="span"
             sx={{
               display: 'block',
-              fontFamily: displayFont,
               fontSize: '1.625rem',
               letterSpacing: '0.06em',
               lineHeight: 1,
@@ -75,8 +74,8 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
             component="span"
             sx={{
               display: 'block',
-              fontSize: '0.875rem',
-              lineHeight: 1.25,
+              fontSize: '0.8125rem',
+              lineHeight: 1.3,
               color: 'text.secondary',
               mt: 0.25,
             }}
@@ -96,7 +95,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
           px: 1.25,
           py: 1,
           mb: 1,
-          borderRadius: 1,
+          borderRadius: 999,
           color: 'text.secondary',
           border: `1px solid ${tokens.lineStrong}`,
           '&:hover': { color: 'text.primary', bgcolor: 'action.hover' },
@@ -133,7 +132,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
                 px: 1.25,
                 pt: 1,
                 pb: 0.5,
-                color: 'text.secondary',
+                color: 'accent.main',
               }}
             >
               {t(i18nKey as 'shell:nav.inventory')}
@@ -165,13 +164,13 @@ function SidebarLink({ item, wide }: { item: NavItem; wide: boolean }) {
         gap: wide ? 1.5 : 0.25,
         px: wide ? 1.25 : 0.25,
         py: wide ? 1 : 0.75,
-        borderRadius: 1,
-        color: active ? 'text.primary' : 'text.secondary',
-        bgcolor: active ? 'rgba(245, 207, 133, 0.14)' : 'transparent',
-        '& svg': { color: active ? 'accent.main' : 'inherit', fontSize: 25 },
+        borderRadius: wide ? 999 : 2,
+        color: active ? tokens.actionInk : 'text.secondary',
+        bgcolor: active ? tokens.action : 'transparent',
+        '& svg': { fontSize: 25 },
         '&:hover': {
-          color: 'text.primary',
-          bgcolor: active ? 'rgba(245, 207, 133, 0.18)' : 'action.hover',
+          color: active ? tokens.actionInk : 'text.primary',
+          bgcolor: active ? tokens.actionHover : 'action.hover',
         },
       }}
     >
@@ -199,7 +198,7 @@ function SidebarLink({ item, wide }: { item: NavItem; wide: boolean }) {
           variant="caption"
           sx={{
             display: wide ? 'block' : 'none',
-            color: 'text.secondary',
+            pr: 0.5,
           }}
         >
           {counts[item.count]}

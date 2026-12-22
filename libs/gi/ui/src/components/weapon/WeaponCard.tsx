@@ -7,11 +7,9 @@ import {
 import {
   CardThemed,
   ConditionalWrapper,
-  ImgIcon,
-  SqBadge,
   StarsDisplay,
 } from '@genshin-optimizer/common/ui'
-import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
+import { weaponAsset, weaponSplash } from '@genshin-optimizer/gi/assets'
 import type {
   CharacterKey,
   LocationCharacterKey,
@@ -38,6 +36,13 @@ import { Suspense, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GetCalcDisplay, resolveInfo } from '../../util'
 import { LocationAutocomplete, LocationName } from '../character'
+import {
+  BannerStat,
+  EquippedStrip,
+  ItemBanner,
+  LevelTag,
+  Parchment,
+} from '../item'
 import { WeaponName } from './WeaponTrans'
 
 type Props = {
@@ -105,8 +110,12 @@ export function WeaponCardObj({
   const stats = [input.weapon.main, input.weapon.sub, input.weapon.sub2].map(
     (x) => UIData.get(x)
   )
-  const img = weaponAsset(weapon.key, ascension >= 2)
   const weaponStat = getWeaponStat(weapon.key)
+  // Catalysts are about as wide as they are tall, the rest are long
+  const compact = weaponTypeKey === 'catalyst'
+  const [main, ...subs] = stats
+    .map((node) => ({ node, ...resolveInfo(node.info) }))
+    .filter(({ name }) => name)
   return (
     <Suspense
       fallback={
@@ -130,79 +139,71 @@ export function WeaponCardObj({
           wrapper={wrapperFunc}
           falseWrapper={falseWrapperFunc}
         >
-          <Box
-            sx={{ position: 'relative', display: 'flex', gap: 1.5, p: 1.25 }}
-          >
-            <Box
-              className={`grad-${weaponStat.rarity}star`}
-              sx={{
-                width: 84,
-                height: 84,
-                flexShrink: 0,
-                borderRadius: 1.5,
-                overflow: 'hidden',
-                boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.14)',
-              }}
-            >
+          <ItemBanner
+            rarity={weaponStat.rarity}
+            title={<WeaponName weaponKey={weapon.key} />}
+            art={
               <Box
                 component="img"
-                src={img ?? ''}
+                src={
+                  weaponSplash(weapon.key) ??
+                  weaponAsset(weapon.key, ascension >= 2)
+                }
                 alt=""
                 loading="lazy"
-                sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
-              />
-            </Box>
-            <Box
-              sx={{
-                flexGrow: 1,
-                minWidth: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                gap: 0.25,
-              }}
-            >
-              <Typography
                 sx={{
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                  fontWeight: 680,
-                  lineHeight: 1.2,
-                  pr: onClick ? 0 : 4,
+                  position: 'absolute',
+                  right: compact ? '3%' : '25%',
+                  top: compact ? '50%' : '74%',
+                  height: compact ? 'auto' : 232,
+                  maxHeight: compact ? 122 : undefined,
+                  maxWidth: compact ? '44%' : undefined,
+                  transform: compact
+                    ? 'translateY(-50%)'
+                    : 'translate(50%, -50%) rotate(34deg)',
+                  filter: 'drop-shadow(0 3px 6px rgba(40, 24, 16, 0.45))',
                 }}
-              >
-                <WeaponName weaponKey={weapon.key} />
-              </Typography>
-              <Typography
-                variant="body2"
-                component="div"
-                sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
-              >
-                <ImgIcon
-                  size={1.35}
-                  src={imgAssets.weaponTypes[weaponTypeKey]}
-                  alt={t(`page_weapon:weaponType.${weaponTypeKey}`)}
-                />
-                <span>
-                  Lv. <strong>{level}</strong>
-                  <Box component="span" sx={{ color: 'text.secondary' }}>
-                    /{ascensionMaxLevel[ascension]}
-                  </Box>
-                </span>
-                <SqBadge
-                  title={t('page_weapon:refinement', { rank: refinement })
-                    .replace(/<[^>]*>/g, '')
-                    .trim()}
-                >
-                  R{refinement}
-                </SqBadge>
-              </Typography>
-              <Box sx={{ fontSize: '1rem', lineHeight: 1 }}>
-                <StarsDisplay stars={weaponStat.rarity} colored inline />
-              </Box>
+              />
+            }
+          >
+            {subs.map(({ node, name }) => (
+              <BannerStat
+                key={JSON.stringify(node.info)}
+                label={name}
+                value={GetCalcDisplay(node).valueString}
+              />
+            ))}
+            {main && (
+              <BannerStat
+                big
+                label={main.name}
+                value={GetCalcDisplay(main.node).valueString}
+              />
+            )}
+            <Box sx={{ fontSize: '1.125rem', lineHeight: 1, mt: 'auto' }}>
+              <StarsDisplay stars={weaponStat.rarity} colored inline />
             </Box>
+          </ItemBanner>
+        </ConditionalWrapper>
+        <Parchment
+          sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              flexGrow: 1,
+              minHeight: 46,
+              pl: 1.25,
+              pr: 0.75,
+            }}
+          >
+            <LevelTag>
+              Lv. {level}/{ascensionMaxLevel[ascension]}
+            </LevelTag>
+            <LevelTag>R{refinement}</LevelTag>
+            <Box sx={{ flexGrow: 1 }} />
             {!onClick && (
               <IconButton
                 size="small"
@@ -210,109 +211,58 @@ export function WeaponCardObj({
                 aria-label={t(lock ? 'ui:locked' : 'ui:unlocked')}
                 aria-pressed={lock}
                 onClick={() => database.weapons.set(id, { lock: !lock })}
-                sx={{
-                  position: 'absolute',
-                  right: 6,
-                  top: 6,
-                  opacity: lock ? 1 : 0.65,
-                }}
               >
                 {lock ? <Lock /> : <LockOpen />}
               </IconButton>
             )}
           </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              columnGap: 2,
-              rowGap: 0.25,
-              px: 1.5,
-              pb: 0.5,
-            }}
-          >
-            {stats.map((node) => {
-              const { name, icon } = resolveInfo(node.info)
-              if (!name) return null
-              return (
-                <Typography
-                  key={JSON.stringify(node.info)}
-                  variant="body2"
-                  component="div"
-                  sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
+          <EquippedStrip>
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+              {canEquip ? (
+                <LocationAutocomplete
+                  location={location}
+                  setLocation={setLocation}
+                  filter={filter}
+                  autoCompleteProps={{
+                    getOptionDisabled: (t) => !t.key,
+                    disableClearable: true,
+                  }}
+                />
+              ) : (
+                <LocationName location={location} />
+              )}
+            </Box>
+            <Box sx={{ display: 'flex', gap: 0.75 }}>
+              {!!onEdit && (
+                <Tooltip
+                  title={<Typography>{t('page_weapon:edit')}</Typography>}
+                  placement="top"
+                  arrow
                 >
-                  {icon}
-                  <Box component="span" sx={{ color: 'text.secondary' }}>
-                    {name}
-                  </Box>
-                  <strong>{GetCalcDisplay(node).valueString}</strong>
-                </Typography>
-              )
-            })}
-          </Box>
-        </ConditionalWrapper>
-        <Box
-          sx={{
-            p: 1,
-            display: 'flex',
-            gap: 1,
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Box sx={{ flexGrow: 1 }}>
-            {canEquip ? (
-              <LocationAutocomplete
-                location={location}
-                setLocation={setLocation}
-                filter={filter}
-                autoCompleteProps={{
-                  getOptionDisabled: (t) => !t.key,
-                  disableClearable: true,
-                }}
-              />
-            ) : (
-              <LocationName location={location} />
-            )}
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 1,
-              alignItems: 'stretch',
-              height: '100%',
-              '& .MuiButton-root': { minWidth: 0, height: '100%', px: 0.9 },
-            }}
-          >
-            {!!onEdit && (
-              <Tooltip
-                title={<Typography>{t('page_weapon:edit')}</Typography>}
-                placement="top"
-                arrow
-              >
+                  <Button
+                    size="small"
+                    aria-label={t('page_weapon:edit')}
+                    onClick={() => onEdit(id)}
+                  >
+                    <EditIcon />
+                  </Button>
+                </Tooltip>
+              )}
+              {!!onDelete && (
                 <Button
+                  color="secondary"
                   size="small"
-                  aria-label={t('page_weapon:edit')}
-                  onClick={() => onEdit(id)}
+                  aria-label={t('ui:delete')}
+                  onClick={() => onDelete(id)}
+                  disabled={!!location || lock}
                 >
-                  <EditIcon />
+                  <DeleteForeverIcon />
                 </Button>
-              </Tooltip>
-            )}
-            {!!onDelete && (
-              <Button
-                color="secondary"
-                size="small"
-                aria-label={t('ui:delete')}
-                onClick={() => onDelete(id)}
-                disabled={!!location || lock}
-              >
-                <DeleteForeverIcon />
-              </Button>
-            )}
-            {extraButtons}
-          </Box>
-        </Box>
+              )}
+              {extraButtons}
+            </Box>
+          </EquippedStrip>
+        </Parchment>
       </CardThemed>
     </Suspense>
   )

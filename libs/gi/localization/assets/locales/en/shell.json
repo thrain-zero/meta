@@ -405,7 +405,7 @@
   },
   "uid": {
     "title": "Import from UID",
-    "desc": "Brings in the characters shown on your in-game profile, with their weapon, artifacts, talents and constellations.",
+    "desc": "Copies characters from your in-game profile.",
     "label": "Your UID",
     "hint": "9 or 10 digits, at the bottom right of the game screen",
     "fetch": "Find characters",
@@ -437,6 +437,12 @@
       "busy": "Too many requests right now. Wait a minute and try again.",
       "network": "The profile service did not answer. Check your connection and try again.",
       "failed": "The import did not work, so nothing was changed."
+    },
+    "scope": {
+      "title": "Only part of your account comes in",
+      "in": "Included: characters in your in-game Character Showcase, with the weapon and artifacts they wear.",
+      "out": "Not included: your other characters, and any weapon or artifact that nobody in the showcase wears.",
+      "more": "Bring in everything with a scanner"
     }
   }
 }

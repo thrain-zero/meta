@@ -7,11 +7,7 @@ import {
   UidIcon,
   UploadIcon,
 } from '@genshin-optimizer/common/svgicons'
-import {
-  CardThemed,
-  displayFont,
-  ModalWrapper,
-} from '@genshin-optimizer/common/ui'
+import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { addSampleData, sampleInventoryName } from '@genshin-optimizer/gi/db'
@@ -22,9 +18,12 @@ import {
 } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterAvatar,
+  CharacterTile,
   DatabaseCard,
   PageHeader,
+  SplashArt,
   UidImportCard,
+  UidScopeNotice,
   UploadCard,
   useConfirm,
 } from '@genshin-optimizer/gi/ui'
@@ -78,14 +77,32 @@ function Welcome() {
         alignItems: 'start',
         maxWidth: 1240,
         mx: 'auto',
-        pt: { xs: 1, lg: 6 },
+        pt: { xs: 0, lg: 3 },
       }}
     >
       <Box>
+        <Box
+          sx={{
+            position: 'relative',
+            overflow: 'hidden',
+            height: { xs: 230, sm: 320 },
+            mb: 3,
+            borderRadius: 2,
+            boxShadow: 'inset 0 0 0 1px #cdb98f',
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              inset: 0,
+              borderRadius: 'inherit',
+              boxShadow: 'inset 0 0 0 5px #333c54, inset 0 0 0 6px #cdb98f',
+            },
+          }}
+        >
+          <SplashArt characterKey="Columbina" height="150%" at={[52, 48]} />
+        </Box>
         <Typography
           component="h1"
           sx={{
-            fontFamily: displayFont,
             fontSize: { xs: '2.375rem', sm: '3.25rem' },
             fontWeight: 700,
             lineHeight: 1.08,
@@ -160,6 +177,7 @@ function Welcome() {
         >
           {t('shell:home.uid')}
         </Button>
+        <UidScopeNotice />
         <UidImport
           open={importingUid}
           onClose={() => setImportingUid(false)}
@@ -382,14 +400,14 @@ function QuickOptimize() {
             sx={{
               display: 'grid',
               gridAutoFlow: { xs: 'column', sm: 'row' },
-              gridAutoColumns: '76px',
+              gridAutoColumns: '112px',
               gridTemplateColumns: {
-                sm: 'repeat(auto-fill, minmax(76px, 1fr))',
+                sm: 'repeat(auto-fill, minmax(112px, 1fr))',
               },
               gridTemplateRows: { sm: 'auto' },
               gridAutoRows: { sm: 0 },
               rowGap: 0,
-              columnGap: 1,
+              columnGap: 1.25,
               overflowX: { xs: 'auto', sm: 'hidden' },
               overflowY: 'hidden',
               mx: { xs: -2, sm: 0 },
@@ -401,26 +419,14 @@ function QuickOptimize() {
                 key={key}
                 component={RouterLink}
                 to={`/optimize/${key}`}
-                sx={{
-                  flexDirection: 'column',
-                  gap: 0.75,
-                  p: 0.5,
-                  overflow: 'hidden',
-                  borderRadius: 1.5,
-                  color: 'text.primary',
-                  '&:hover': { bgcolor: 'action.hover' },
-                }}
+                sx={{ overflow: 'hidden', borderRadius: 1.25 }}
               >
-                <CharacterAvatar characterKey={key} size={64} />
-                <Typography
-                  variant="caption"
-                  noWrap
-                  sx={{ maxWidth: '100%', fontWeight: 600 }}
-                >
-                  {t(
+                <CharacterTile
+                  characterKey={key}
+                  label={t(
                     `charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`
                   )}
-                </Typography>
+                />
               </ButtonBase>
             ))}
           </Box>

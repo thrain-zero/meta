@@ -27,10 +27,7 @@ import type {
   LocationKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
-import {
-  allElementWithPhyKeys,
-  allSubstatKeys,
-} from '@genshin-optimizer/gi/consts'
+import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedSubstat } from '@genshin-optimizer/gi/db'
 import { useArtifact, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
@@ -46,9 +43,7 @@ import {
   Box,
   Button,
   CardActionArea,
-  CardContent,
   CardHeader,
-  Chip,
   IconButton,
   Skeleton,
   SvgIcon,
@@ -60,6 +55,13 @@ import { useTranslation } from 'react-i18next'
 import { CloseIcon, ExcludeIcon } from '../../consts'
 import { BuildUsageList } from '../build/BuildUsageList'
 import { LocationAutocomplete, LocationName } from '../character'
+import {
+  BannerStat,
+  EquippedStrip,
+  ItemBanner,
+  LevelTag,
+  Parchment,
+} from '../item'
 import { PercentBadge } from '../PercentBadge'
 import { ArtifactSetTooltipContent } from './ArtifactSetTooltip'
 import {
@@ -68,7 +70,6 @@ import {
   ArtifactSetSlotName,
 } from './ArtifactTrans'
 import { SmolProgress } from './SmolProgress'
-import { artifactLevelVariant } from './util'
 
 type Data = {
   onClick?: () => void
@@ -183,7 +184,6 @@ export function ArtifactCardObj({
   const artifactValid = maxEfficiency !== 0
   const slotName = <ArtifactSetSlotName setKey={setKey} slotKey={slotKey} />
   const slotDesc = <ArtifactSetSlotDesc setKey={setKey} slotKey={slotKey} />
-  const ele = allElementWithPhyKeys.find((e) => mainStatKey.startsWith(e))
 
   return (
     <Suspense
@@ -211,162 +211,100 @@ export function ArtifactCardObj({
           wrapper={wrapperFunc}
           falseWrapper={falseWrapperFunc}
         >
-          <Box
-            sx={{
-              position: 'relative',
-              width: '100%',
-              display: 'flex',
-              gap: 1.5,
-              p: 1.25,
-              pb: 0.5,
-              textAlign: 'left',
-            }}
-          >
-            <Box
-              className={`grad-${rarity}star`}
-              sx={{
-                position: 'relative',
-                width: 84,
-                height: 84,
-                flexShrink: 0,
-                borderRadius: 1.5,
-                boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.14)',
-              }}
-            >
+          <ItemBanner
+            rarity={rarity}
+            title={
+              slotName ? (
+                <BootstrapTooltip title={slotDesc || ''} placement="top">
+                  <span>{slotName}</span>
+                </BootstrapTooltip>
+              ) : (
+                <Skeleton variant="text" width={100} />
+              )
+            }
+            art={
               <Box
                 component="img"
                 alt=""
                 loading="lazy"
                 src={artifactAsset(setKey, slotKey)}
-                sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
-              />
-              <Chip
-                size="small"
-                label={<strong>+{level}</strong>}
-                color={artifactLevelVariant(level)}
                 sx={{
                   position: 'absolute',
-                  left: -4,
-                  top: -4,
-                  height: 22,
-                  borderRadius: 1,
-                  '& .MuiChip-label': { px: 0.75 },
+                  right: '1%',
+                  top: '50%',
+                  height: 136,
+                  transform: 'translateY(-50%)',
+                  filter: 'drop-shadow(0 3px 8px rgba(40, 24, 16, 0.4))',
                 }}
               />
-            </Box>
-            <Box
-              sx={{
-                flexGrow: 1,
-                minWidth: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-              }}
-            >
-              {slotName ? (
-                <BootstrapTooltip title={slotDesc || ''} placement="top">
-                  <Typography
-                    noWrap
-                    sx={{
-                      fontWeight: 650,
-                      lineHeight: 1.25,
-                      pr: onClick || !onLockToggle ? 0 : 4,
-                    }}
-                  >
-                    {slotName}
-                  </Typography>
-                </BootstrapTooltip>
-              ) : (
-                <Skeleton variant="text" width={100} />
-              )}
-              <Typography
-                variant="body2"
-                component="div"
-                sx={{
-                  color: 'text.secondary',
-                  display: 'flex',
-                  gap: 0.75,
-                  alignItems: 'center',
-                  minWidth: 0,
-                }}
-              >
-                <StatIcon
-                  statKey={mainStatKey}
-                  iconProps={{
-                    fontSize: 'small',
-                    sx: { color: ele ? `${ele}.main` : 'text.primary' },
-                  }}
-                />
-                <Box
-                  component="span"
-                  sx={{
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {tk(mainStatKey)}
-                </Box>
-              </Typography>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'baseline',
-                  flexWrap: 'wrap',
-                  columnGap: 1,
-                }}
-              >
-                <Typography
-                  component="span"
-                  sx={{ fontSize: '1.5rem', fontWeight: 720, lineHeight: 1.2 }}
-                >
+            }
+          >
+            <Typography variant="caption" sx={{ lineHeight: 1.3 }}>
+              {t(`artifact:slotName.${slotKey}`)}
+            </Typography>
+            <Box sx={{ mt: 'auto', maxWidth: '100%' }}>
+              <BannerStat
+                big
+                label={
+                  <>
+                    <StatIcon
+                      statKey={mainStatKey}
+                      iconProps={iconInlineProps}
+                    />{' '}
+                    {tk(mainStatKey)}
+                  </>
+                }
+                value={
                   <ColorText
                     color={mainStatLevel !== level ? 'warning' : undefined}
                   >
                     {getMainStatDisplayStr(mainStatKey, rarity, mainStatLevel)}
                   </ColorText>
-                </Typography>
-                <Box component="span" sx={{ fontSize: '0.9375rem' }}>
-                  <StarsDisplay stars={rarity} colored inline />
-                </Box>
-              </Box>
+                }
+              />
             </Box>
-            {!onClick && !!onLockToggle && (
-              <IconButton
-                size="small"
-                color={lock ? 'primary' : 'inherit'}
-                aria-label={t(lock ? 'ui:locked' : 'ui:unlocked')}
-                aria-pressed={lock}
-                onClick={onLockToggle}
-                sx={{
-                  position: 'absolute',
-                  right: 6,
-                  top: 6,
-                  opacity: lock ? 1 : 0.65,
-                }}
-              >
-                {lock ? <Lock /> : <LockOpen />}
-              </IconButton>
-            )}
-            {excluded && (
-              <SvgIcon
-                color="primary"
-                sx={{ position: 'absolute', right: 10, bottom: 6 }}
-              >
-                <ExcludeIcon />
-              </SvgIcon>
-            )}
-          </Box>
-          <CardContent
+            <Box sx={{ fontSize: '1.125rem', lineHeight: 1, mt: 0.75 }}>
+              <StarsDisplay stars={rarity} colored inline />
+            </Box>
+          </ItemBanner>
+          <Parchment
             sx={{
               flexGrow: 1,
               display: 'flex',
               flexDirection: 'column',
-              pt: 1,
-              pb: '0!important',
               width: '100%',
+              px: 1.25,
+              py: 1,
             }}
           >
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                minHeight: 34,
+                mb: 0.5,
+              }}
+            >
+              <LevelTag>+{level}</LevelTag>
+              <Box sx={{ flexGrow: 1 }} />
+              {excluded && (
+                <SvgIcon color="primary">
+                  <ExcludeIcon />
+                </SvgIcon>
+              )}
+              {!onClick && !!onLockToggle && (
+                <IconButton
+                  size="small"
+                  color={lock ? 'primary' : 'inherit'}
+                  aria-label={t(lock ? 'ui:locked' : 'ui:unlocked')}
+                  aria-pressed={lock}
+                  onClick={onLockToggle}
+                >
+                  {lock ? <Lock /> : <LockOpen />}
+                </IconButton>
+              )}
+            </Box>
             {substats.map(
               (stat: ICachedSubstat) =>
                 !!stat.value && (
@@ -443,6 +381,7 @@ export function ArtifactCardObj({
             <Typography
               sx={{
                 color: 'success.main',
+                fontWeight: 600,
                 display: 'flex',
                 gap: 1,
                 alignItems: 'center',
@@ -471,73 +410,59 @@ export function ArtifactCardObj({
                 </SqBadge>
               )}
             </Typography>
-          </CardContent>
+          </Parchment>
         </ConditionalWrapper>
-        <Box
-          sx={{
-            p: 1,
-            display: 'flex',
-            gap: 1,
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Box sx={{ flexGrow: 1 }}>
-            {!hideLocation &&
-              (setLocation ? (
-                <LocationAutocomplete
-                  location={location}
-                  setLocation={setLocation}
-                />
-              ) : (
-                <LocationName location={location} />
-              ))}
-          </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 1,
-              alignItems: 'stretch',
-              height: '100%',
-              '& .MuiButton-root': { minWidth: 0, height: '100%', px: 0.9 },
-            }}
-          >
-            {!!onEdit && (
-              <BootstrapTooltip
-                title={<Typography>{t('artifact:edit')}</Typography>}
-                placement="top"
-                arrow
-              >
-                <Button
-                  size="small"
-                  aria-label={t('artifact:edit')}
-                  onClick={onEdit}
+        <Parchment>
+          <EquippedStrip>
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+              {!hideLocation &&
+                (setLocation ? (
+                  <LocationAutocomplete
+                    location={location}
+                    setLocation={setLocation}
+                  />
+                ) : (
+                  <LocationName location={location} />
+                ))}
+            </Box>
+            <Box sx={{ display: 'flex', gap: 0.75 }}>
+              {!!onEdit && (
+                <BootstrapTooltip
+                  title={<Typography>{t('artifact:edit')}</Typography>}
+                  placement="top"
+                  arrow
                 >
-                  <EditIcon />
-                </Button>
-              </BootstrapTooltip>
-            )}
-            {!!onDelete && (
-              <BootstrapTooltip
-                title={lock ? t('artifact:cantDeleteLock') : ''}
-                placement="top"
-              >
-                <span>
                   <Button
-                    color="secondary"
                     size="small"
-                    aria-label={t('ui:delete')}
-                    onClick={onDelete}
-                    disabled={lock}
+                    aria-label={t('artifact:edit')}
+                    onClick={onEdit}
                   >
-                    <DeleteForeverIcon />
+                    <EditIcon />
                   </Button>
-                </span>
-              </BootstrapTooltip>
-            )}
-            {extraButtons}
-          </Box>
-        </Box>
+                </BootstrapTooltip>
+              )}
+              {!!onDelete && (
+                <BootstrapTooltip
+                  title={lock ? t('artifact:cantDeleteLock') : ''}
+                  placement="top"
+                >
+                  <span>
+                    <Button
+                      color="secondary"
+                      size="small"
+                      aria-label={t('ui:delete')}
+                      onClick={onDelete}
+                      disabled={lock}
+                    >
+                      <DeleteForeverIcon />
+                    </Button>
+                  </span>
+                </BootstrapTooltip>
+              )}
+              {extraButtons}
+            </Box>
+          </EquippedStrip>
+        </Parchment>
       </CardThemed>
     </Suspense>
   )

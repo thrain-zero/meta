@@ -8,22 +8,22 @@ import {
   BootstrapTooltip,
   CardThemed,
   ConditionalWrapper,
-  SqBadge,
+  shade,
   tokens,
 } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { getCharLevelString } from '@genshin-optimizer/gi/consts'
 import {
   useCharacter,
   useCharMeta,
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
-import { Box, CardActionArea, Typography } from '@mui/material'
+import { Box, CardActionArea } from '@mui/material'
 import type { MouseEvent, ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
 import { SillyContext } from '../../context'
 import { iconAsset } from '../../util/iconAsset'
+import { TileLabel, tileArtSx } from '../item/TileLabel'
 
 export function CharacterCardPico({
   characterKey,
@@ -75,6 +75,9 @@ export function CharacterCardPico({
       <CardThemed
         sx={{
           maxWidth: 128,
+          borderRadius: 1,
+          bgcolor: '#ece5d8',
+          boxShadow: 'none',
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
@@ -86,63 +89,55 @@ export function CharacterCardPico({
         >
           <Box
             className={`grad-${getCharStat(characterKey).rarity}star`}
-            sx={{
-              display: 'flex',
-            }}
+            sx={{ ...tileArtSx, position: 'relative', display: 'flex' }}
           >
             <Box
               component="img"
               src={iconAsset(characterKey, gender, silly)}
               draggable={false}
               sx={{
-                maxWidth: '100%',
-                maxHeight: '100%',
+                width: '100%',
+                aspectRatio: '1',
               }}
             />
+            {!!character?.constellation && (
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: 2,
+                  left: 2,
+                  px: 0.5,
+                  borderRadius: 1,
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  lineHeight: 1.5,
+                  color: '#fff',
+                  bgcolor: shade(0.6),
+                }}
+              >
+                C{character.constellation}
+              </Box>
+            )}
           </Box>
-          {character && (
-            <Typography
+          <TileLabel>
+            {character ? `Lv.${character.level}` : '\u00a0'}
+          </TileLabel>
+          {!hideFav && (
+            <Box
               sx={{
                 position: 'absolute',
-                fontSize: '0.875rem',
-                lineHeight: 1,
-                opacity: 0.85,
-                pointerEvents: 'none',
-                top: 0,
+                top: 1,
+                right: 1,
+                color: '#fff',
+                lineHeight: 0,
               }}
             >
-              <strong>
-                <SqBadge color="primary">
-                  {getCharLevelString(character.level, character.ascension)}
-                </SqBadge>
-              </strong>
-            </Typography>
-          )}
-          {!hideFav && (
-            <Box sx={{ position: 'absolute', top: 0, right: 0 }}>
               {favorite ? (
                 <FavoriteIcon fontSize="small" />
               ) : (
                 <FavoriteBorderIcon fontSize="small" />
               )}
             </Box>
-          )}
-          {character && (
-            <Typography
-              sx={{
-                position: 'absolute',
-                fontSize: '0.875rem',
-                lineHeight: 1,
-                opacity: 0.85,
-                pointerEvents: 'none',
-                bottom: 0,
-                right: 0,
-              }}
-            >
-              <strong>
-                <SqBadge color="secondary">C{character.constellation}</SqBadge>
-              </strong>
-            </Typography>
           )}
         </ConditionalWrapper>
       </CardThemed>
@@ -161,7 +156,7 @@ export function BlankCharacterCardPico(_: { index: number }) {
         maxWidth: 128,
         boxShadow: 'none',
         border: `1px dashed ${tokens.lineStrong}`,
-        bgcolor: 'rgba(5, 8, 24, 0.28)',
+        bgcolor: 'rgba(20, 24, 38, 0.25)',
       }}
     >
       <PersonAddIcon sx={{ fontSize: 32, color: 'text.secondary' }} />

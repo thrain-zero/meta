@@ -164,11 +164,11 @@ function EmptySlot({
         borderRadius: 2,
         textAlign: 'left',
         border: `1.5px dashed ${tokens.lineStrong}`,
-        bgcolor: 'rgba(5, 8, 24, 0.22)',
+        bgcolor: 'rgba(20, 24, 38, 0.2)',
         transition: 'border-color 0.15s, background-color 0.15s',
         '&:hover': {
           borderColor: 'accent.main',
-          bgcolor: 'rgba(245, 207, 133, 0.07)',
+          bgcolor: 'rgba(236, 229, 216, 0.08)',
         },
       }}
     >
@@ -180,7 +180,7 @@ function EmptySlot({
           height: 60,
           flexShrink: 0,
           borderRadius: '50%',
-          bgcolor: 'rgba(226, 233, 255, 0.08)',
+          bgcolor: 'rgba(236, 229, 216, 0.1)',
           fontSize: 32,
           lineHeight: 0,
         }}
