@@ -9,6 +9,7 @@ import {
   BootstrapTooltip,
   CardThemed,
   InfoTooltip,
+  tokens,
   usePrev,
 } from '@genshin-optimizer/common/ui'
 import {
@@ -413,7 +414,7 @@ function Chart({
           scale="linear"
           unit={plotNodeInfo?.unit}
           domain={['auto', 'auto']}
-          tick={{ fill: '#526077' }}
+          tick={{ fill: tokens.textMuted }}
           type="number"
           tickFormatter={(n) => (n > 10000 ? n.toFixed() : n.toFixed(1))}
           label={
@@ -428,7 +429,7 @@ function Chart({
           domain={['auto', 'auto']}
           unit={valueNodeInfo?.unit}
           allowDecimals={false}
-          tick={{ fill: '#526077' }}
+          tick={{ fill: tokens.textMuted }}
           type="number"
           label={
             <Label fill="white" angle={-90} dx={-40}>

@@ -3,6 +3,7 @@ import {
   CloseIcon,
   InfoIcon,
 } from '@genshin-optimizer/common/svgicons'
+import { tokens } from '@genshin-optimizer/common/ui'
 import type { SxProps, Theme } from '@mui/material'
 import { Box, Link, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
@@ -17,8 +18,8 @@ export function UidScopeNotice({ sx }: { sx?: SxProps<Theme> }) {
         {
           borderRadius: 1.25,
           p: 2,
-          bgcolor: '#fff7ed',
-          border: '1px solid #fbd0a4',
+          bgcolor: tokens.accentSoft,
+          border: `1px solid ${tokens.accentLine}`,
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

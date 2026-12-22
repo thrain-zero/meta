@@ -7,4 +7,4 @@ export const elementBackdrop = (theme: Theme, element: ElementKey) =>
   `radial-gradient(90% 70% at 50% 30%, ${alpha(
     theme.palette[element].main,
     0.2
-  )}, transparent), #fff`
+  )}, transparent), ${theme.palette.background.paper}`

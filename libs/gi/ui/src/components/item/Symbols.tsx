@@ -55,6 +55,7 @@ export function WeaponTypeSymbol({
     <Box
       component="img"
       src={imgAssets[onTile ? 'weaponTypes' : 'weaponTypesInk'][type]}
+      className={onTile ? undefined : 'ink-symbol'}
       alt=""
       sx={{ width: size, height: size, flexShrink: 0, display: 'block' }}
     />

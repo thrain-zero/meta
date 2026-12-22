@@ -18,6 +18,7 @@ import { Link as RouterLink } from 'react-router-dom'
 import { brand } from '../brand'
 import { Logo } from './Logo'
 import { archive, help, mobileTabs, teams, weapons } from './nav'
+import { ThemeSwitch } from './ThemeSwitch'
 import { useCurrentPage, useInventoryCounts } from './useNavState'
 
 export const mobileNavHeight = 64
@@ -31,7 +32,7 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
       sx={{
         display: { xs: 'flex', md: 'none' },
         alignItems: 'center',
-        gap: 1,
+        gap: 0.25,
         px: 1.5,
         py: 0.75,
         position: 'sticky',
@@ -88,6 +89,7 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
       >
         <SearchIcon />
       </IconButton>
+      <ThemeSwitch />
     </Box>
   )
 }

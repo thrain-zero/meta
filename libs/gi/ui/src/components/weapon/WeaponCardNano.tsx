@@ -51,6 +51,7 @@ export function WeaponCardNano({
         <Box
           component="img"
           src={imgAssets.weaponTypesInk[weaponTypeKey]}
+          className="ink-symbol"
           sx={{ width: 40, height: 40, opacity: 0.6 }}
         />
       </Box>

@@ -18,6 +18,7 @@ import {
 import {
   CardThemed,
   ModalWrapper,
+  tokens,
   useConstObj,
   usePrev,
 } from '@genshin-optimizer/common/ui'
@@ -568,7 +569,7 @@ export default function TabBuild() {
         display: 'flex',
         flexDirection: 'column',
         gap: 1,
-        boxShadow: '0 -6px 24px rgb(15 23 42 / 12%)',
+        boxShadow: tokens.shadowStrong,
       }}
     >
       <Typography

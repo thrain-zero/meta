@@ -42,6 +42,7 @@ export function ArtifactCardPico({
             }}
             component="img"
             src={imgAssets.slot[key]}
+            className="ink-symbol"
           />
         </Box>
       </CardThemed>

@@ -11,16 +11,18 @@ export type CustomNumberInputProps = Omit<InputProps, 'onChange'> & {
   disableNegative?: boolean
 }
 
+import { tokens } from '../theme'
+
 export const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  backgroundColor: 'rgba(15, 23, 42, 0.05)',
+  backgroundColor: tokens.tint,
   color: theme.palette.text.primary,
   borderRadius: 6,
   transition: 'background-color 0.15s ease, box-shadow 0.15s ease',
   '&:hover': {
-    backgroundColor: 'rgba(15, 23, 42, 0.08)',
+    backgroundColor: tokens.tintStrong,
   },
   '&.Mui-focused': {
-    backgroundColor: '#fff',
+    backgroundColor: tokens.surface,
     boxShadow: `inset 0 0 0 1px ${theme.palette.primary.main}`,
   },
   '&.Mui-disabled': {

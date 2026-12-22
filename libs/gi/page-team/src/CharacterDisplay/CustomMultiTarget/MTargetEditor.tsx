@@ -8,6 +8,7 @@ import {
   CardThemed,
   DropdownButton,
   TextFieldLazy,
+  tokens,
   usePrev,
 } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
@@ -131,7 +132,7 @@ export default function MTargetEditor({
     <CardThemed
       bgt="light"
       sx={{
-        boxShadow: '0 0 16px rgb(15 23 42 / 18%)',
+        boxShadow: tokens.shadowStrong,
         position: 'sticky',
         bottom: '10px',
         zIndex: 1000,

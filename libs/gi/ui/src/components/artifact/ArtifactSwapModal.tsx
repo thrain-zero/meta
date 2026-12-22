@@ -157,7 +157,9 @@ export function ArtifactSwapModal({
           }}
         >
           <Typography variant="h6">
-            {slotKey ? <ImgIcon src={imgAssets.slot[slotKey]} /> : null}{' '}
+            {slotKey ? (
+              <ImgIcon src={imgAssets.slot[slotKey]} className="ink-symbol" />
+            ) : null}{' '}
             {t('tabEquip.swapArt')}
           </Typography>
           <IconButton onClick={onClose} sx={{ ml: 'auto' }}>

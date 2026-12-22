@@ -70,6 +70,7 @@ export function ArtifactCardNano({
         <Box
           component="img"
           src={imgAssets.slot[pSlotKey]}
+          className="ink-symbol"
           sx={{ width: 40, height: 40, opacity: 0.6 }}
         />
       </Box>

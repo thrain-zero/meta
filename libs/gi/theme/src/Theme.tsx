@@ -1,4 +1,5 @@
-import { theme as commonTheme } from '@genshin-optimizer/common/ui'
+import { themes as commonThemes } from '@genshin-optimizer/common/ui'
+import type { Theme } from '@mui/material'
 import { createTheme } from '@mui/material'
 
 declare module '@mui/material/styles' {
@@ -190,51 +191,60 @@ declare module '@mui/material/SvgIcon' {
   }
 }
 
-/** Deep enough to read as text on a white card */
+/** [deep enough for text on a white card, the game's own text color] */
 const gameColors = {
-  geo: '#b3762a',
-  dendro: '#558f12',
-  pyro: '#dd3f1b',
-  hydro: '#3a80c0',
-  cryo: '#1f8fb0',
-  electro: '#b92be8',
-  anemo: '#2b8586',
-  physical: '#5f6373',
-  vaporize: '#a3650c',
-  melt: '#a3650c',
-  spread: '#127a62',
-  aggravate: '#17708f',
-  overloaded: '#b83257',
-  superconduct: '#5b52b8',
-  electrocharged: '#8d37ad',
-  lunarcharged: '#8a3fa6',
-  shattered: '#1b7a78',
-  swirl: '#138060',
-  burning: '#b83c25',
-  crystallize: '#96650f',
-  heal: '#567c10',
-  bloom: '#2f7f26',
-  burgeon: '#7a6a10',
-  hyperbloom: '#22659a',
-  lunarbloom: '#3f7a38',
-  lunarcrystallize: '#857018',
-  stellarconduct: '#7650b0',
-  stellarcryo: '#1f7683',
-  stellarswirl: '#1f7f50',
+  geo: ['#b3762a', '#ffe699'],
+  dendro: ['#558f12', '#99ff88'],
+  pyro: ['#dd3f1b', '#ff9999'],
+  hydro: ['#3a80c0', '#80c0ff'],
+  cryo: ['#1f8fb0', '#99ffff'],
+  electro: ['#b92be8', '#ffacff'],
+  anemo: ['#2b8586', '#80ffd7'],
+  physical: ['#5f6373', '#c3cddb'],
+  vaporize: ['#a3650c', '#ffcb65'],
+  melt: ['#a3650c', '#ffcb65'],
+  spread: ['#127a62', '#3bc8a7'],
+  aggravate: ['#17708f', '#3ba0c8'],
+  overloaded: ['#b83257', '#ff9db3'],
+  superconduct: ['#5b52b8', '#b7b1ff'],
+  electrocharged: ['#8d37ad', '#e299fd'],
+  lunarcharged: ['#8a3fa6', '#ecb8ff'],
+  shattered: ['#1b7a78', '#98fffd'],
+  swirl: ['#138060', '#66ffcb'],
+  burning: ['#b83c25', '#ff8f73'],
+  crystallize: ['#96650f', '#f8ba4e'],
+  heal: ['#567c10', '#c0e86c'],
+  bloom: ['#2f7f26', '#7be070'],
+  burgeon: ['#7a6a10', '#c8b33b'],
+  hyperbloom: ['#22659a', '#6cb4ea'],
+  lunarbloom: ['#3f7a38', '#c8efc4'],
+  lunarcrystallize: ['#857018', '#fff2ba'],
+  stellarconduct: ['#7650b0', '#e4d1ff'],
+  stellarcryo: ['#1f7683', '#abf7ff'],
+  stellarswirl: ['#1f7f50', '#a1facc'],
 } as const
 
-export const theme = createTheme({
-  ...commonTheme,
-  palette: {
-    ...commonTheme.palette,
-    ...Object.fromEntries(
-      Object.entries(gameColors).map(([name, main]) => [
-        name,
-        commonTheme.palette.augmentColor({
-          color: { main, contrastText: '#fff' },
+const withGameColors = (base: Theme, column: 0 | 1) =>
+  createTheme({
+    ...base,
+    palette: {
+      ...base.palette,
+      ...Object.fromEntries(
+        Object.entries(gameColors).map(([name, colors]) => [
           name,
-        }),
-      ])
-    ),
-  },
-})
+          base.palette.augmentColor({
+            color: {
+              main: colors[column],
+              contrastText: column ? '#0f172a' : '#fff',
+            },
+            name,
+          }),
+        ])
+      ),
+    },
+  })
+
+export const themes = {
+  light: withGameColors(commonThemes.light, 0),
+  dark: withGameColors(commonThemes.dark, 1),
+}

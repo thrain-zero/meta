@@ -2,7 +2,7 @@ import {
   ConditionalWrapper,
   SqBadge,
   StarsDisplay,
-  shade,
+  tokens,
 } from '@genshin-optimizer/common/ui'
 import type {
   AscensionKey,
@@ -110,7 +110,7 @@ export function CharacterCardHeaderContent({
         </Typography>
         <SqBadge
           sx={{
-            bgcolor: constellation === 6 ? 'accent.main' : shade(0.08),
+            bgcolor: constellation === 6 ? 'accent.main' : tokens.tintStrong,
             color:
               valueColor ??
               (constellation === 6 ? 'accent.contrastText' : 'text.primary'),
@@ -125,7 +125,7 @@ export function CharacterCardHeaderContent({
             key={key}
             sx={{
               minWidth: '2.2em',
-              bgcolor: boosted ? '#d9efdc' : shade(0.08),
+              bgcolor: boosted ? tokens.good : tokens.tintStrong,
               color: valueColor ?? 'text.primary',
             }}
           >

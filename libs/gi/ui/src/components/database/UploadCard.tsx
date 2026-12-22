@@ -194,7 +194,7 @@ export function UploadCard({
             borderRadius: 1.5,
             border: '2px dashed',
             borderColor: dragging ? 'accent.main' : tokens.lineStrong,
-            bgcolor: dragging ? '#fff7ed' : 'transparent',
+            bgcolor: dragging ? tokens.accentSoft : 'transparent',
             cursor: 'pointer',
             textAlign: 'center',
             '&:hover': { borderColor: 'text.secondary' },

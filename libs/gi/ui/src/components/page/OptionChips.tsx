@@ -90,7 +90,7 @@ export function OptionChips<T extends string | number>({
                 selected && {
                   bgcolor: tokens.active,
                   borderColor: tokens.active,
-                  color: icon ? '#fff' : tokens.text,
+                  color: icon ? '#fff' : '#0f172a',
                 },
               ]}
             >

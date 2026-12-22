@@ -2,7 +2,12 @@ import {
   FavoriteBorderIcon,
   FavoriteIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { SqBadge, StarsDisplay, shade } from '@genshin-optimizer/common/ui'
+import {
+  SqBadge,
+  StarsDisplay,
+  shade,
+  tokens,
+} from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import type { AscensionKey } from '@genshin-optimizer/gi/consts'
 import { getCharLevelString } from '@genshin-optimizer/gi/consts'
@@ -117,7 +122,7 @@ export function CharacterCompactConstSelector({
           <CardActionArea
             onClick={() => setConstellation(i === constellation ? i - 1 : i)}
             style={{
-              border: `2px solid ${warning ? '#b86e00' : 'transparent'}`,
+              border: `2px solid ${warning ? tokens.star : 'transparent'}`,
               borderRadius: '10px',
               overflow: 'hidden',
             }}
@@ -227,8 +232,8 @@ function FavoriteButton() {
         sx={{
           m: 0.5,
           p: 0.75,
-          bgcolor: 'rgba(255, 255, 255, 0.85)',
-          '&:hover': { bgcolor: '#fff' },
+          bgcolor: tokens.bar,
+          '&:hover': { bgcolor: tokens.surface },
         }}
         color="error"
         aria-label={t('favorite')}

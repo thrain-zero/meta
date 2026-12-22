@@ -169,7 +169,7 @@ function EmptySlot({
         transition: 'border-color 0.15s, background-color 0.15s',
         '&:hover': {
           borderColor: 'accent.main',
-          bgcolor: '#fff7ed',
+          bgcolor: tokens.accentSoft,
         },
       }}
     >

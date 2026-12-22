@@ -14,3 +14,20 @@
 .grad-5star {
   background-image: linear-gradient(165deg, #fff6e8, #ffd79c);
 }
+
+/* The same on the dark theme */
+[data-theme="dark"] .grad-1star {
+  background-image: linear-gradient(165deg, #2b3446, #4a5568);
+}
+[data-theme="dark"] .grad-2star {
+  background-image: linear-gradient(165deg, #1f3a33, #35694f);
+}
+[data-theme="dark"] .grad-3star {
+  background-image: linear-gradient(165deg, #1d3550, #34688c);
+}
+[data-theme="dark"] .grad-4star {
+  background-image: linear-gradient(165deg, #332a55, #6a4a94);
+}
+[data-theme="dark"] .grad-5star {
+  background-image: linear-gradient(165deg, #4a3320, #a0692c);
+}

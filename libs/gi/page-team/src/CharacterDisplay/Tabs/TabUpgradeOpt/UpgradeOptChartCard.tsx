@@ -3,7 +3,7 @@ import {
   useForceUpdate,
 } from '@genshin-optimizer/common/react-util'
 import { CheckroomIcon } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, SqBadge } from '@genshin-optimizer/common/ui'
+import { CardThemed, SqBadge, tokens } from '@genshin-optimizer/common/ui'
 import { objMap, range } from '@genshin-optimizer/common/util'
 import {
   type ArtifactSlotKey,
@@ -390,7 +390,7 @@ function UpgradeOptChartCardGraph({
             <Label
               value={t('upOptChart.incLabel')}
               position="insideBottom"
-              style={{ fill: '#0f172a' }}
+              style={{ fill: tokens.text }}
               offset={-10}
             />
           </XAxis>
@@ -403,7 +403,7 @@ function UpgradeOptChartCardGraph({
               value={t('upOptChart.probLabel')}
               position="insideLeft"
               angle={-90}
-              style={{ fill: '#0f172a' }}
+              style={{ fill: tokens.text }}
             />
           </YAxis>
           <Legend verticalAlign="top" height={36} />

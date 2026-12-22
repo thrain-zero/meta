@@ -187,6 +187,7 @@ export function WeaponSelectionModal({
                             src={
                               imgAssets.weaponTypesInk?.[weaponStat.weaponType]
                             }
+                            className="ink-symbol"
                           />
                           <StarsDisplay stars={weaponStat.rarity} colored />
                         </Typography>

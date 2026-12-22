@@ -10,6 +10,7 @@ import {
   Skeleton,
 } from '@mui/material'
 import { Suspense, useCallback, useState } from 'react'
+import { tokens } from '../theme'
 
 export type DropdownButtonProps = Omit<ButtonProps, 'title'> & {
   title: React.ReactNode
@@ -74,7 +75,7 @@ export function DropdownButton({
                 mt: 0.5,
                 border: '1px solid',
                 borderColor: 'divider',
-                boxShadow: '0 12px 32px rgb(15 23 42 / 18%)',
+                boxShadow: tokens.shadowStrong,
                 overflow: 'auto',
               }}
             >

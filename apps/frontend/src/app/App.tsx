@@ -2,7 +2,7 @@ import { useDatabases } from '@genshin-optimizer/common/database-ui'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import '@genshin-optimizer/gi/i18n' // import to load translations
-import { theme } from '@genshin-optimizer/gi/theme'
+import { themes } from '@genshin-optimizer/gi/theme'
 import { CssBaseline, StyledEngineProvider, ThemeProvider } from '@mui/material'
 import type { ComponentType } from 'react'
 import { lazy, Suspense, useCallback, useMemo } from 'react'
@@ -10,6 +10,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ErrorBoundary from './ErrorBoundary'
 import PageHome from './pages/PageHome'
 import { Shell } from './shell/Shell'
+import { useThemeMode } from './themeMode'
 
 // biome-ignore lint/suspicious/noExplicitAny: page modules have varied props
 const page = (load: () => Promise<unknown>) =>
@@ -50,7 +51,7 @@ export default function App() {
   )
   return (
     <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme}>
+      <ThemeProvider theme={themes[useThemeMode()]}>
         <CssBaseline enableColorScheme />
         <DatabaseContext.Provider value={dbContextObj}>
           <Suspense fallback={null}>

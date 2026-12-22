@@ -1,9 +1,10 @@
 import type { ButtonProps } from '@mui/material'
 import { Button, styled } from '@mui/material'
+import { tokens } from '../theme'
 
 const DisabledButton = styled(Button)(({ theme }) => ({
   '&.Mui-disabled': {
-    backgroundColor: 'rgba(15, 23, 42, 0.05)',
+    backgroundColor: tokens.tint,
     color: theme.palette.text.primary,
   },
 }))

@@ -204,7 +204,7 @@ export function NodeFieldDisplay({
         ...(emphasize && {
           boxShadow: (theme: Theme) =>
             `inset 3px 0 0 ${theme.palette.accent.main}`,
-          bgcolor: '#fff1e0',
+          bgcolor: tokens.accentSoft,
         }),
         py: 0.25,
         textDecoration: strikethrough ? 'line-through' : undefined,

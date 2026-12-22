@@ -7,14 +7,23 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="manifest" href="./site.webmanifest" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
       content="Matrix of Eternally Transcendent Algorithms. Import your Genshin Impact inventory and find the strongest builds you can equip today. A free fan project."
     />
     <style>
       html { background: #f4f7fb; }
+      html[data-theme="dark"] { background: #070b14; color-scheme: dark; }
     </style>
+    <script>
+      // Set before the first paint. Keep in step with src/app/themeMode.ts
+      try {
+        var mode = localStorage.getItem('meta_theme')
+        if (mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.dataset.theme = 'dark'
+      } catch (e) {}
+    </script>
   </head>
   <body class="notranslate">
     <div id="root"></div>

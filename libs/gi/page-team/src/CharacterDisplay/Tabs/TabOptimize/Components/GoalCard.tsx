@@ -1,3 +1,4 @@
+import { tokens } from '@genshin-optimizer/common/ui'
 import {
   TeamCharacterContext,
   useDatabase,
@@ -106,8 +107,8 @@ export const GoalCard = memo(function GoalCard({
                   py: 0.75,
                   borderRadius: 1,
                   textAlign: 'left',
-                  bgcolor: '#f8fafc',
-                  '&:hover': { bgcolor: '#fff7ed' },
+                  bgcolor: tokens.tint,
+                  '&:hover': { bgcolor: tokens.accentSoft },
                 }}
               >
                 {header?.icon}

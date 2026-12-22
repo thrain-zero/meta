@@ -91,6 +91,7 @@ export function getDisplayHeader(
           <Box
             component="img"
             src={imgAssets.resonance.moonsign}
+            className="ink-symbol"
             sx={{
               width: '2em',
               height: 'auto',
@@ -99,6 +100,7 @@ export function getDisplayHeader(
           <Box
             component="img"
             src={imgAssets.resonance.moonsign}
+            className="ink-symbol"
             sx={{
               width: '2em',
               height: 'auto',

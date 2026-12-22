@@ -1,4 +1,5 @@
 import { ChevronRightIcon } from '@genshin-optimizer/common/svgicons'
+import { tokens } from '@genshin-optimizer/common/ui'
 import { Box, ButtonBase, Switch, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
@@ -33,8 +34,8 @@ export function OptionRow({
       disabled={disabled}
       sx={{
         ...rowSx,
-        bgcolor: '#f8fafc',
-        '&:hover': { bgcolor: '#fff7ed' },
+        bgcolor: tokens.tint,
+        '&:hover': { bgcolor: tokens.accentSoft },
         '&.Mui-disabled': { opacity: 0.5 },
       }}
     >

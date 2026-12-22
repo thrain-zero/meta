@@ -1,6 +1,6 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import '@genshin-optimizer/gi/i18n'
-import { theme } from '@genshin-optimizer/gi/theme'
+import { themes } from '@genshin-optimizer/gi/theme'
 import {
   Box,
   Button,
@@ -11,11 +11,12 @@ import {
 } from '@mui/material'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useThemeMode } from '../themeMode'
 
 export default function NewTab() {
   return (
     <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme}>
+      <ThemeProvider theme={themes[useThemeMode()]}>
         <CssBaseline enableColorScheme />
         <Suspense fallback={null}>
           <Message />

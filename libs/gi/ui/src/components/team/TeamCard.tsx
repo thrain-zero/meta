@@ -221,7 +221,7 @@ function Member({
                 fontSize: '0.8125rem',
                 fontWeight: 700,
                 lineHeight: 1,
-                textShadow: '0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff',
+                textShadow: `0 0 3px ${tokens.surface}, 0 0 3px ${tokens.surface}, 0 0 3px ${tokens.surface}`,
               }}
             >
               {best[1] < 4 ? (sets.length > 1 ? '2+2' : 2) : 4}

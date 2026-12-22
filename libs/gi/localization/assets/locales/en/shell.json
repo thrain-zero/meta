@@ -25,6 +25,12 @@
     "dendro": "Dendro",
     "physical": "Physical"
   },
+  "theme": {
+    "label": "Appearance",
+    "system": "System",
+    "light": "Day",
+    "dark": "Dark"
+  },
   "search": {
     "open": "Search",
     "short": "Search",

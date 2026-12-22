@@ -19,6 +19,7 @@ export function WeaponNameTooltip({ weaponKey, addlText, children }: Data) {
         <Typography>
           <ImgIcon
             src={imgAssets.weaponTypesInk[getWeaponStat(weaponKey).weaponType]}
+            className="ink-symbol"
             size={1.5}
           />
           <WeaponName weaponKey={weaponKey} />
