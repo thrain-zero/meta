@@ -1,10 +1,12 @@
+import {
+  DeleteIcon,
+  DifferenceIcon,
+  LockIcon,
+  LockOpenIcon,
+  PersonOffIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { ActionMenu, type useConfirm } from '@genshin-optimizer/gi/ui'
-import DeleteIcon from '@mui/icons-material/Delete'
-import DifferenceIcon from '@mui/icons-material/Difference'
-import LockIcon from '@mui/icons-material/Lock'
-import LockOpenIcon from '@mui/icons-material/LockOpen'
-import PersonOffIcon from '@mui/icons-material/PersonOff'
 import { useTranslation } from 'react-i18next'
 
 export function ArtifactBulkMenu({

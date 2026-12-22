@@ -1,3 +1,4 @@
+import { AddIcon } from '@genshin-optimizer/common/svgicons'
 import { objPathValue } from '@genshin-optimizer/common/util'
 import type { StatFilters } from '@genshin-optimizer/gi/db'
 import {
@@ -7,7 +8,6 @@ import {
 } from '@genshin-optimizer/gi/db-ui'
 import { DataContext, resolveInfo } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import AddIcon from '@mui/icons-material/Add'
 import { Box, Button } from '@mui/material'
 import { useCallback, useContext } from 'react'
 import { useTranslation } from 'react-i18next'

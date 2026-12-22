@@ -1,3 +1,4 @@
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   BootstrapTooltip,
   CardThemed,
@@ -16,7 +17,6 @@ import {
   WeaponCardPico,
 } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   Button,

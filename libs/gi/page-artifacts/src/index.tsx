@@ -1,4 +1,5 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
+import { AddIcon, CloseIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
 import type { SubstatKey } from '@genshin-optimizer/gi/consts'
@@ -23,8 +24,6 @@ import {
   artifactSortConfigs,
   artifactSortMap,
 } from '@genshin-optimizer/gi/util'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   Button,
@@ -211,7 +210,7 @@ export default function PageArtifact() {
             <InfiniteGrid
               ids={artifactIds}
               minWidth={260}
-              itemHeight={380}
+              itemHeight={320}
               renderItem={(id) => (
                 <ArtifactCard
                   artifactId={id}

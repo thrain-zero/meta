@@ -42,6 +42,7 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
       sx={{
         height: '100%',
         maxWidth: 128,
+        borderRadius: 1.25,
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
@@ -70,9 +71,9 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
       <Typography
         sx={{
           position: 'absolute',
-          fontSize: '0.75rem',
+          fontSize: '0.8125rem',
           lineHeight: 1,
-          opacity: 0.85,
+          textShadow: '0 0 3px #000, 0 0 5px #000',
           pointerEvents: 'none',
           p: 0.25,
         }}
@@ -83,9 +84,9 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
         <Typography
           sx={{
             position: 'absolute',
-            fontSize: '0.75rem',
+            fontSize: '0.8125rem',
             lineHeight: 1,
-            opacity: 0.85,
+            textShadow: '0 0 3px #000, 0 0 5px #000',
             pointerEvents: 'none',
             bottom: 0,
             right: 0,

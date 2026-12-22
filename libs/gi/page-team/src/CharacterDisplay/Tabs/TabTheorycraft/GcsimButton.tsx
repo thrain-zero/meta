@@ -1,4 +1,5 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { ContentPasteIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, CodeBlock, ImgIcon } from '@genshin-optimizer/common/ui'
 import { copyText, toDecimal } from '@genshin-optimizer/common/util'
 import type { MainStatKey, SubstatKey } from '@genshin-optimizer/gi/consts'
@@ -8,7 +9,6 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { CharacterContext } from '@genshin-optimizer/gi/db-ui'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
-import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import {
   Button,
   CardContent,

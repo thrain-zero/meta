@@ -2,16 +2,19 @@ import {
   useDataManagerKeys,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import { CardThemed, ImgIcon, ModalWrapper } from '@genshin-optimizer/common/ui'
-import { timeString } from '@genshin-optimizer/common/util'
-import { imgAssets } from '@genshin-optimizer/gi/assets'
+import {
+  ArrowForwardIcon,
+  UidIcon,
+  UploadIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
+  CardThemed,
+  displayFont,
+  ModalWrapper,
+} from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
-import {
-  addSampleData,
-  RESIN_MAX,
-  sampleInventoryName,
-} from '@genshin-optimizer/gi/db'
+import { addSampleData, sampleInventoryName } from '@genshin-optimizer/gi/db'
 import {
   DatabaseContext,
   useDatabase,
@@ -19,13 +22,12 @@ import {
 } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterAvatar,
+  DatabaseCard,
   PageHeader,
+  UidImportCard,
   UploadCard,
   useConfirm,
-  useResin,
 } from '@genshin-optimizer/gi/ui'
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
-import UploadIcon from '@mui/icons-material/Upload'
 import {
   Alert,
   Box,
@@ -39,10 +41,9 @@ import type { ReactNode } from 'react'
 import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
-import { brand } from '../brand'
 import { ScannerLink } from '../ScannerLink'
-import { artifacts, characters, teams, weapons } from '../shell/nav'
 import { useInventoryCounts } from '../shell/useNavState'
+import { uidRelayUrl } from '../uidRelay'
 import { findSetups } from './setups'
 
 const recentTeams = 6
@@ -64,6 +65,7 @@ function Welcome() {
   const database = useDatabase()
   const index = useDatabaseIndex()
   const navigate = useNavigate()
+  const [importingUid, setImportingUid] = useState(false)
   return (
     <Box
       sx={{
@@ -80,16 +82,13 @@ function Welcome() {
       }}
     >
       <Box>
-        <Typography sx={{ color: 'accent.main', fontWeight: 650, mb: 1.5 }}>
-          {brand.name}: {brand.longName}
-        </Typography>
         <Typography
           component="h1"
           sx={{
-            fontSize: { xs: '2rem', sm: '2.75rem' },
+            fontFamily: displayFont,
+            fontSize: { xs: '2.375rem', sm: '3.25rem' },
             fontWeight: 700,
-            lineHeight: 1.1,
-            letterSpacing: '-0.025em',
+            lineHeight: 1.08,
             textWrap: 'balance',
           }}
         >
@@ -152,6 +151,20 @@ function Welcome() {
         </Box>
       </Box>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Button
+          color="accent"
+          size="large"
+          startIcon={<UidIcon />}
+          onClick={() => setImportingUid(true)}
+          sx={{ py: 1.5, fontSize: '1.125rem' }}
+        >
+          {t('shell:home.uid')}
+        </Button>
+        <UidImport
+          open={importingUid}
+          onClose={() => setImportingUid(false)}
+          onDone={() => navigate('/optimize')}
+        />
         <UploadCard index={index} onReplace={() => navigate('/optimize')} />
         <ScannerLink />
         <Typography sx={{ color: 'text.secondary', mt: 1 }}>
@@ -171,6 +184,9 @@ function Welcome() {
           </Button>
         </Box>
       </Box>
+      <Box sx={{ gridColumn: '1 / -1' }}>
+        <DatabaseSection />
+      </Box>
     </Box>
   )
 }
@@ -181,6 +197,7 @@ function Dashboard() {
   const index = useDatabaseIndex()
   const { name: dbName } = useDBMeta()
   const [importing, setImporting] = useState(false)
+  const [importingUid, setImportingUid] = useState(false)
   const [message, setMessage] = useState('')
   const [confirm, confirmDialog] = useConfirm()
 
@@ -209,6 +226,14 @@ function Dashboard() {
           }}
         />
       </ModalWrapper>
+      <UidImport
+        open={importingUid}
+        onClose={() => setImportingUid(false)}
+        onDone={(count) => {
+          setImportingUid(false)
+          setMessage(t('shell:uid.done', { count }))
+        }}
+      />
       <Snackbar
         open={!!message}
         autoHideDuration={3500}
@@ -218,9 +243,21 @@ function Dashboard() {
       <PageHeader
         title={t('shell:home.title')}
         actions={
-          <Button startIcon={<UploadIcon />} onClick={() => setImporting(true)}>
-            {t('shell:home.update')}
-          </Button>
+          <>
+            <Button
+              startIcon={<UploadIcon />}
+              onClick={() => setImporting(true)}
+            >
+              {t('shell:home.update')}
+            </Button>
+            <Button
+              color="accent"
+              startIcon={<UidIcon />}
+              onClick={() => setImportingUid(true)}
+            >
+              {t('shell:home.uid')}
+            </Button>
+          </>
         }
       />
       {dbName === sampleInventoryName && (
@@ -236,25 +273,44 @@ function Dashboard() {
         </Alert>
       )}
       <QuickOptimize />
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            lg: 'minmax(0, 1fr) 340px',
-          },
-          gap: 3,
-          alignItems: 'start',
-        }}
-      >
-        <RecentTeams />
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Inventory />
-          <ScannerLink />
-          <Resin />
-        </Box>
-      </Box>
+      <DatabaseSection />
+      <RecentTeams />
+      <ScannerLink />
     </Box>
+  )
+}
+
+function UidImport({
+  open,
+  onClose,
+  onDone,
+}: {
+  open: boolean
+  onClose: () => void
+  onDone: (count: number) => void
+}) {
+  const index = useDatabaseIndex()
+  return (
+    <ModalWrapper open={open} onClose={onClose}>
+      <UidImportCard
+        index={index}
+        relayUrl={uidRelayUrl}
+        onClose={onClose}
+        onDone={onDone}
+      />
+    </ModalWrapper>
+  )
+}
+
+function DatabaseSection() {
+  const { t } = useTranslation('shell')
+  return (
+    <Section title={t('home.database')}>
+      <Typography sx={{ color: 'text.secondary', maxWidth: '72ch', mb: 1.5 }}>
+        {t('slots.desc')}
+      </Typography>
+      <DatabaseCard />
+    </Section>
   )
 }
 
@@ -274,7 +330,9 @@ function Section({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'baseline',
+          gap: 1,
           mb: 1.25,
+          '& > a': { flexShrink: 0 },
         }}
       >
         <Typography variant="h5" component="h2">
@@ -461,74 +519,5 @@ function RecentTeams() {
         </CardThemed>
       )}
     </Section>
-  )
-}
-
-function Inventory() {
-  const { t } = useTranslation(['shell', 'ui'])
-  const counts = useInventoryCounts()
-  return (
-    <Section title={t('shell:nav.inventory')}>
-      <CardThemed sx={{ p: 0.75 }}>
-        {[characters, artifacts, weapons, teams].map(
-          ({ to, icon, i18nKey, count }) => (
-            <ButtonBase
-              key={to}
-              component={RouterLink}
-              to={to}
-              sx={{
-                width: '100%',
-                gap: 1.5,
-                px: 1.25,
-                py: 1,
-                borderRadius: 1,
-                color: 'text.primary',
-                '& svg': { color: 'text.secondary' },
-                '&:hover': { bgcolor: 'action.hover' },
-              }}
-            >
-              {icon}
-              <Typography sx={{ flexGrow: 1, textAlign: 'left' }}>
-                {t(i18nKey as 'ui:tabs.teams')}
-              </Typography>
-              <Typography sx={{ fontWeight: 650 }}>{counts[count!]}</Typography>
-            </ButtonBase>
-          )
-        )}
-      </CardThemed>
-    </Section>
-  )
-}
-
-function Resin() {
-  const { t } = useTranslation('shell')
-  const { resin, nextAt, fullAt, now } = useResin()
-  return (
-    <CardThemed>
-      <ButtonBase
-        component={RouterLink}
-        to="/tools"
-        sx={{
-          width: '100%',
-          p: 1.75,
-          gap: 1.5,
-          color: 'text.primary',
-          textAlign: 'left',
-          '&:hover': { bgcolor: 'action.hover' },
-        }}
-      >
-        <ImgIcon src={imgAssets.resin.fragile} size={2} />
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography sx={{ fontWeight: 650 }}>
-            {resin} / {RESIN_MAX}
-          </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {nextAt === undefined
-              ? t('tools.resinFull')
-              : t('tools.resinFullIn', { time: timeString(fullAt - now) })}
-          </Typography>
-        </Box>
-      </ButtonBase>
-    </CardThemed>
   )
 }

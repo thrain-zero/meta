@@ -3,6 +3,7 @@ import {
   useDataManagerKeys,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
+import { AddIcon, PersonIcon } from '@genshin-optimizer/common/svgicons'
 import { ImgIcon, StarsDisplay } from '@genshin-optimizer/common/ui'
 import {
   catTotal,
@@ -43,8 +44,6 @@ import {
   SortControl,
   useCharSelectionCallback,
 } from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import PersonIcon from '@mui/icons-material/Person'
 import { Box, Button, Typography } from '@mui/material'
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -276,7 +275,7 @@ export default function PageCharacter() {
             <InfiniteGrid
               ids={shownKeys as CharacterKey[]}
               minWidth={270}
-              itemHeight={200}
+              itemHeight={180}
               renderItem={(charKey) => (
                 <CharacterCard
                   characterKey={charKey}

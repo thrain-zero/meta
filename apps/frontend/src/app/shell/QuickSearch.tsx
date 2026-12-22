@@ -1,11 +1,13 @@
 import { useDataManagerKeys } from '@genshin-optimizer/common/database-ui'
+import {
+  GroupsIcon,
+  SearchIcon,
+  TrendingUpIcon,
+} from '@genshin-optimizer/common/svgicons'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { iconAsset } from '@genshin-optimizer/gi/ui'
-import GroupsIcon from '@mui/icons-material/Groups'
-import SearchIcon from '@mui/icons-material/Search'
-import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import {
   Box,
   Dialog,

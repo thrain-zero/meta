@@ -1,6 +1,5 @@
+import { CheckroomIcon, TuneIcon } from '@genshin-optimizer/common/svgicons'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import TuneIcon from '@mui/icons-material/Tune'
 import { Box, Button, Tooltip } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useContext, useState } from 'react'

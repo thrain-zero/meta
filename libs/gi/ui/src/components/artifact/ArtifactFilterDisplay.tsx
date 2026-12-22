@@ -1,3 +1,4 @@
+import { LockIcon, LockOpenIcon } from '@genshin-optimizer/common/svgicons'
 import { InfoTooltipInline, StarsDisplay } from '@genshin-optimizer/common/ui'
 import { bulkCatTotal, objKeyMap } from '@genshin-optimizer/common/util'
 import {
@@ -11,8 +12,6 @@ import {
 import { useDatabase, useDisplayArtifact } from '@genshin-optimizer/gi/db-ui'
 import type { FilterOption } from '@genshin-optimizer/gi/schema'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
-import LockIcon from '@mui/icons-material/Lock'
-import LockOpenIcon from '@mui/icons-material/LockOpen'
 import { Box, Typography } from '@mui/material'
 import { Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'

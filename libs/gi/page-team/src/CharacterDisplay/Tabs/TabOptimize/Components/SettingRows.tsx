@@ -1,4 +1,4 @@
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import { ChevronRightIcon } from '@genshin-optimizer/common/svgicons'
 import { Box, ButtonBase, Switch, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useId } from 'react'

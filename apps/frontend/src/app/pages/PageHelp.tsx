@@ -1,5 +1,5 @@
+import { ExpandMoreIcon } from '@genshin-optimizer/common/svgicons'
 import { PageHeader } from '@genshin-optimizer/gi/ui'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
   AccordionDetails,

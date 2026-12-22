@@ -1,3 +1,7 @@
+import {
+  CheckBoxIcon,
+  CheckBoxOutlineBlankIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { DropdownButton, SqBadge } from '@genshin-optimizer/common/ui'
 import {
   deepClone,
@@ -13,8 +17,6 @@ import type {
   IDocumentConditionalExclusive,
   IDocumentConditionalMultiple,
 } from '@genshin-optimizer/gi/sheets'
-import CheckBoxIcon from '@mui/icons-material/CheckBox'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 import type { ButtonProps, Palette } from '@mui/material'
 import { Button, ButtonGroup, Divider, MenuItem } from '@mui/material'
 import type { ReactNode } from 'react'

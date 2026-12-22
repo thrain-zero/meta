@@ -1,5 +1,5 @@
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Alert,
   Box,

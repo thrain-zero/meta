@@ -70,7 +70,7 @@ export default function OptimizationTargetDisplay({
         </Box>
         <Box
           sx={{
-            fontSize: '0.8125rem',
+            fontSize: '0.9375rem',
             fontWeight: 500,
             lineHeight: 1.3,
             color: 'text.secondary',

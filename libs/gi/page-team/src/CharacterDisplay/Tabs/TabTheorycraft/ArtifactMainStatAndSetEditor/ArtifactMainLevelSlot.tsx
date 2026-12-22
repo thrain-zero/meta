@@ -1,4 +1,7 @@
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
+import {
+  iconInlineProps,
+  StarRoundedIcon,
+} from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   DropdownButton,
@@ -22,7 +25,6 @@ import {
   artDisplayValue,
   getMainStatDisplayValue,
 } from '@genshin-optimizer/gi/util'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import { Box, MenuItem } from '@mui/material'
 import InputAdornment from '@mui/material/InputAdornment'
 import { useCallback, useContext } from 'react'

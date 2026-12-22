@@ -1,3 +1,7 @@
+import {
+  FavoriteBorderIcon,
+  FavoriteIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ConditionalWrapper } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { CharacterContextObj } from '@genshin-optimizer/gi/db-ui'
@@ -7,8 +11,6 @@ import {
   useCharMeta,
   useDatabase,
 } from '@genshin-optimizer/gi/db-ui'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import {
   Box,
   CardActionArea,
@@ -107,7 +109,14 @@ export function CharacterCard({
           }}
         >
           <IconButton
-            sx={{ p: 0.75, '& svg': { fontSize: 18 } }}
+            sx={{
+              m: 0.5,
+              p: 0.5,
+              color: favorite ? 'accent.main' : 'text.primary',
+              bgcolor: 'rgba(5, 8, 24, 0.5)',
+              '&:hover': { bgcolor: 'rgba(5, 8, 24, 0.75)' },
+              '& svg': { fontSize: 18 },
+            }}
             aria-label={t('favorite')}
             aria-pressed={favorite}
             onClick={(_) =>

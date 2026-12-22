@@ -1,3 +1,8 @@
+import {
+  CheckroomIcon,
+  CloseIcon,
+  KeyboardDoubleArrowDownIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
@@ -8,9 +13,6 @@ import {
   useWeapon,
 } from '@genshin-optimizer/gi/db-ui'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import CloseIcon from '@mui/icons-material/Close'
-import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown'
 import {
   Box,
   Button,

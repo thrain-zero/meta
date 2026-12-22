@@ -1,4 +1,10 @@
 import {
+  ContentCopyIcon,
+  DeleteForeverIcon,
+  KeyboardArrowDownIcon,
+  KeyboardArrowUpIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   DropdownButton,
   TextFieldLazy,
@@ -30,10 +36,6 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { allInputPremodKeys } from '@genshin-optimizer/gi/wr-types'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import {
   Box,
   CardActionArea,

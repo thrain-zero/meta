@@ -1,4 +1,4 @@
-import { CardThemed } from '@genshin-optimizer/common/ui'
+import { CardThemed, tokens } from '@genshin-optimizer/common/ui'
 import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
@@ -17,18 +17,26 @@ export function ArtifactCardPico({
   if (!art)
     return (
       <CardThemed
-        sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          borderRadius: 1.25,
+          boxShadow: 'none',
+          border: `1px dashed ${tokens.lineStrong}`,
+          bgcolor: 'rgba(5, 8, 24, 0.28)',
+        }}
       >
         <Box sx={{ width: '100%', pb: '100%', position: 'relative' }}>
           <Box
             sx={{
               position: 'absolute',
-              width: '70%',
-              height: '70%',
+              width: '52%',
+              height: '52%',
               left: '50%',
               top: '50%',
               transform: 'translate(-50%, -50%)',
-              opacity: 0.7,
+              opacity: 0.6,
             }}
             component="img"
             src={imgAssets.slot[key]}
@@ -43,7 +51,12 @@ export function ArtifactCardPico({
   return (
     <ArtifactTooltip art={art}>
       <CardThemed
-        sx={{ display: 'flex', flexDirection: 'column', position: 'relative' }}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+          borderRadius: 1.25,
+        }}
       >
         <Box
           component="img"
@@ -57,9 +70,9 @@ export function ArtifactCardPico({
         <Typography
           sx={{
             position: 'absolute',
-            fontSize: '0.75rem',
+            fontSize: '0.8125rem',
             lineHeight: 1,
-            opacity: 0.85,
+            textShadow: '0 0 3px #000, 0 0 5px #000',
             pointerEvents: 'none',
             p: 0.25,
           }}
@@ -69,7 +82,7 @@ export function ArtifactCardPico({
         <Typography
           sx={{
             position: 'absolute',
-            fontSize: '0.75rem',
+            fontSize: '0.8125rem',
             lineHeight: 1,
             pointerEvents: 'none',
             bottom: 0,

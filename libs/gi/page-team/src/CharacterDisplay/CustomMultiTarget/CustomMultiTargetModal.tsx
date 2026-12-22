@@ -1,4 +1,9 @@
 import {
+  AddIcon,
+  CloseIcon,
+  DashboardCustomizeIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   InfoTooltip,
   ModalWrapper,
@@ -10,9 +15,6 @@ import { initCustomMultiTarget } from '@genshin-optimizer/gi/db'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { DataContext } from '@genshin-optimizer/gi/ui'
 import { UIData } from '@genshin-optimizer/gi/uidata'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize'
 import {
   Box,
   Button,

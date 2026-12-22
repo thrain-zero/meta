@@ -1,4 +1,4 @@
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
+import { StarRoundedIcon } from '@genshin-optimizer/common/svgicons'
 import { ColorText } from './ColorText'
 
 export function StarsDisplay<S extends number>({

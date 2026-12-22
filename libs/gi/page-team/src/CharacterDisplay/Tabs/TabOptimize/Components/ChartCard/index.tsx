@@ -1,5 +1,11 @@
 import { ReadOnlyTextArea } from '@genshin-optimizer/common/react-util'
 import {
+  CheckBoxIcon as CheckBox,
+  CheckBoxOutlineBlankIcon as CheckBoxOutlineBlank,
+  DownloadIcon as Download,
+  ReplayIcon as Replay,
+} from '@genshin-optimizer/common/svgicons'
+import {
   BootstrapTooltip,
   CardThemed,
   InfoTooltip,
@@ -25,12 +31,6 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { Info, InfoExtra, NumNode } from '@genshin-optimizer/gi/wr'
 import { input } from '@genshin-optimizer/gi/wr'
-import {
-  CheckBox,
-  CheckBoxOutlineBlank,
-  Download,
-  Replay,
-} from '@mui/icons-material'
 import {
   Button,
   CardContent,

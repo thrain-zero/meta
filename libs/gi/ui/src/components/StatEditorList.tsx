@@ -1,3 +1,4 @@
+import { DeleteForeverIcon } from '@genshin-optimizer/common/svgicons'
 import type { GeneralAutocompleteOption } from '@genshin-optimizer/common/ui'
 import {
   GeneralAutocomplete,
@@ -9,7 +10,6 @@ import { allMainStatKeys, allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import {
   Box,
   ButtonGroup,

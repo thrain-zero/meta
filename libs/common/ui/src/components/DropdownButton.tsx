@@ -1,4 +1,4 @@
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import { KeyboardArrowDownIcon } from '@genshin-optimizer/common/svgicons'
 import type { ButtonProps } from '@mui/material'
 import {
   Button,

@@ -1,3 +1,4 @@
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ImgIcon,
@@ -16,7 +17,6 @@ import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { WeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   CardActionArea,

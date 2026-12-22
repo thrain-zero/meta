@@ -1,3 +1,4 @@
+import { BarChartIcon, CommentIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
 import type {
@@ -13,8 +14,6 @@ import {
   DataContext,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import BarChartIcon from '@mui/icons-material/BarChart'
-import CommentIcon from '@mui/icons-material/Comment'
 import {
   Avatar,
   Box,

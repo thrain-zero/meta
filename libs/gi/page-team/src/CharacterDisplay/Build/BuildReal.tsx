@@ -1,4 +1,5 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ModalWrapper,
@@ -23,7 +24,6 @@ import {
   TeammateEquippedAlert,
   WeaponCardNano,
 } from '@genshin-optimizer/gi/ui'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   CardContent,

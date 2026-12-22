@@ -1,3 +1,9 @@
+import {
+  BlockIcon,
+  CheckBoxIcon as CheckBox,
+  CheckBoxOutlineBlankIcon as CheckBoxOutlineBlank,
+  ShowChartIcon,
+} from '@genshin-optimizer/common/svgicons'
 import type { ArtSetExclusionKey } from '@genshin-optimizer/gi/db'
 import { handleArtSetExclusion } from '@genshin-optimizer/gi/db'
 import {
@@ -5,9 +11,6 @@ import {
   useDatabase,
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
-import { CheckBox, CheckBoxOutlineBlank } from '@mui/icons-material'
-import BlockIcon from '@mui/icons-material/Block'
-import ShowChartIcon from '@mui/icons-material/ShowChart'
 import type { SxProps, Theme } from '@mui/material'
 import { Button, ButtonGroup } from '@mui/material'
 import { useContext } from 'react'

@@ -1,4 +1,12 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import {
+  AddIcon,
+  CloseIcon,
+  ContentCopyIcon,
+  ContentPasteIcon,
+  DeleteForeverIcon,
+  GroupAddIcon,
+} from '@genshin-optimizer/common/svgicons'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -12,12 +20,6 @@ import {
   EnemyExpandCard,
   TeamDelModal,
 } from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import ContentPasteIcon from '@mui/icons-material/ContentPaste'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import GroupAddIcon from '@mui/icons-material/GroupAdd'
 import type { ButtonProps } from '@mui/material'
 import { Box, Button, Grid, Typography } from '@mui/material'
 import type { ReactNode } from 'react'

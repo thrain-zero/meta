@@ -1,6 +1,11 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { useMediaQueryUp } from '@genshin-optimizer/common/react-util'
 import {
+  AddIcon,
+  CloseIcon,
+  StarRoundedIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ImgIcon,
   ModalWrapper,
@@ -22,9 +27,6 @@ import type {
 import { allRarityKeys } from '@genshin-optimizer/gi/consts'
 import { initialWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import {
   Box,
   Button,

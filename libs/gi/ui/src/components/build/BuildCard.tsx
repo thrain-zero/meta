@@ -1,10 +1,12 @@
+import {
+  CheckroomIcon,
+  ContentCopyIcon,
+  DeleteForeverIcon,
+  EditIcon,
+  InfoIcon,
+  ScienceIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import EditIcon from '@mui/icons-material/Edit'
-import InfoIcon from '@mui/icons-material/Info'
-import ScienceIcon from '@mui/icons-material/Science'
 import {
   Box,
   Button,

@@ -1,4 +1,9 @@
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
+import {
+  CheckBoxIcon,
+  CheckBoxOutlineBlankIcon,
+  ExpandMoreIcon,
+  iconInlineProps,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ColorText, StatInput } from '@genshin-optimizer/common/ui'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
@@ -7,9 +12,6 @@ import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
-import CheckBoxIcon from '@mui/icons-material/CheckBox'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { IconButtonProps } from '@mui/material'
 import {
   Box,

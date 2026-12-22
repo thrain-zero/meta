@@ -1,4 +1,5 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ImgIcon,
@@ -25,7 +26,6 @@ import {
   WeaponCardNanoObj,
 } from '@genshin-optimizer/gi/ui'
 import { artDisplayValue } from '@genshin-optimizer/gi/util'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   CardContent,

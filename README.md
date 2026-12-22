@@ -36,6 +36,9 @@ The build is a folder of static files, so any static host works. To use GitHub P
 | `apps/frontend/src/app` | Shell, navigation, search, Home, Optimize and Help |
 | `apps/frontend/src/app/brand.ts` | The site's name. Also change it in `apps/frontend/index.html`, `apps/frontend/public/site.webmanifest` and the `pageTitle` entries of `ui.json` |
 | `libs/gi/page-*` | One folder per page |
+| `libs/common/svgicons/src/icons` | Interface icons, from [Phosphor Icons](https://phosphoricons.com) (MIT) |
+| `libs/gi/good/src/enka` | Turns a player profile into inventory data |
+| `relay` | The small Cloudflare Worker behind Import from UID, with its setup guide |
 | `libs/gi/ui` | Shared components |
 | `libs/common/ui/src/theme` | Colours, type and spacing |
 | `libs/gi/localization/assets/locales/en/shell.json` | Text of the redesigned screens |
@@ -46,6 +49,10 @@ The build is a folder of static files, so any static host works. To use GitHub P
 New characters, weapons and artifact sets come from the original project. After they publish an update, copy the matching files from its `libs/gi` folder (`consts`, `stats`, `sheets`, `assets`, `dm-localization` and `localization`) and rebuild. Pictures here are stored as `.webp`, so convert new `.png` files and update their imports.
 
 Based on Genshin Optimizer 10.40.0 (commit 5ef2a363).
+
+## Import from UID
+
+Reads the characters a player shows on their in-game profile through [Enka.Network](https://enka.network). It needs the relay in [`relay`](relay/README.md) to work in one step. New characters, weapons and sets are recognised once their ids are in `libs/gi/dm/src/mapping`.
 
 ## License
 

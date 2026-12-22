@@ -18,8 +18,6 @@ const page = (load: () => Promise<unknown>) =>
 const PageOptimize = page(() => import('./pages/PageOptimize.js'))
 const PageHelp = page(() => import('./pages/PageHelp.js'))
 const PageArtifacts = page(() => import('@genshin-optimizer/gi/page-artifacts'))
-const PageTools = page(() => import('@genshin-optimizer/gi/page-tools'))
-const PageSettings = page(() => import('@genshin-optimizer/gi/page-settings'))
 const PageWeapons = page(() => import('@genshin-optimizer/gi/page-weapons'))
 const PageArchive = page(() => import('@genshin-optimizer/gi/page-archive'))
 const PageDocumentation = page(() => import('@genshin-optimizer/gi/page-doc'))
@@ -74,8 +72,6 @@ export default function App() {
                       <Route path=":teamId/*" element={<PageTeam />} />
                     </Route>
                     <Route path="/archive/*" element={<PageArchive />} />
-                    <Route path="/tools" element={<PageTools />} />
-                    <Route path="/setting" element={<PageSettings />} />
                     <Route path="/help" element={<PageHelp />} />
                     <Route path="/doc/*" element={<PageDocumentation />} />
                     <Route path="/scanner" element={<PageScanner />} />

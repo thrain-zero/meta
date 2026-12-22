@@ -1,3 +1,4 @@
+import { ExpandMoreIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ImgIcon, SqBadge } from '@genshin-optimizer/common/ui'
 import { colorToRgbaString, hexToColor } from '@genshin-optimizer/common/util'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
@@ -35,7 +36,6 @@ import {
   WeaponFullCardObj,
 } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
   AccordionDetails,

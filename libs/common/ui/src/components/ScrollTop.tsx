@@ -1,4 +1,4 @@
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
+import { KeyboardArrowUpIcon } from '@genshin-optimizer/common/svgicons'
 import { Box, Fab, useScrollTrigger, Zoom } from '@mui/material'
 
 export function ScrollTop() {

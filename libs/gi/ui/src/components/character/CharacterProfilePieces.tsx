@@ -1,3 +1,7 @@
+import {
+  FavoriteBorderIcon,
+  FavoriteIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { ImgIcon, SqBadge, StarsDisplay } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
@@ -17,8 +21,6 @@ import {
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import {
   Badge,
   Box,

@@ -1,4 +1,9 @@
 import {
+  CloseIcon,
+  DeleteForeverIcon,
+  InfoIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   BootstrapTooltip,
   CardThemed,
   ColorText,
@@ -7,9 +12,6 @@ import {
 import { notEmpty, toggleArr } from '@genshin-optimizer/common/util'
 import type { Team } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam, useTeamChar } from '@genshin-optimizer/gi/db-ui'
-import CloseIcon from '@mui/icons-material/Close'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import InfoIcon from '@mui/icons-material/Info'
 import {
   Alert,
   Box,

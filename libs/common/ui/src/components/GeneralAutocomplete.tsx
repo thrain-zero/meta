@@ -1,4 +1,4 @@
-import FavoriteIcon from '@mui/icons-material/Favorite'
+import { FavoriteIcon } from '@genshin-optimizer/common/svgicons'
 import type {
   AutocompleteProps,
   ChipProps,

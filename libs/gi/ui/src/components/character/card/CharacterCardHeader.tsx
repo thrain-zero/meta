@@ -14,12 +14,11 @@ import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { input } from '@genshin-optimizer/gi/wr'
-import { Box, CardActionArea, Typography } from '@mui/material'
+import { alpha, Box, CardActionArea, Typography, useTheme } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
 import { DataContext, SillyContext } from '../../../context'
 import { iconAsset } from '../../../util/iconAsset'
-import type { RollColorKey } from '../../artifact'
 import { CharacterName } from '../Trans'
 
 export function CharacterCardHeader({
@@ -34,6 +33,7 @@ export function CharacterCardHeader({
   const { gender } = useDBMeta()
   const { silly } = useContext(SillyContext)
   const charStat = getCharStat(characterKey)
+  const elementColor = useTheme().palette[getCharEle(characterKey)].main
 
   const actionWrapperFunc = useCallback(
     (children: ReactNode) => (
@@ -66,7 +66,7 @@ export function CharacterCardHeader({
             width: '100%',
             height: '100%',
             backgroundImage: [
-              'linear-gradient(90deg, rgba(17, 20, 27, 0.35), rgba(17, 20, 27, 0.82) 62%)',
+              `linear-gradient(100deg, ${alpha(elementColor, 0.55)}, rgba(16, 22, 43, 0.86) 58%)`,
               ...(banner ? [`url(${banner})`] : []),
             ].join(', '),
             backgroundPosition: 'center',
@@ -83,7 +83,7 @@ export function CharacterCardHeader({
             display: 'flex',
             flexDirection: 'column',
             zIndex: 1,
-            width: 104,
+            width: 112,
             maxWidth: '36%',
           }}
           alt=""
@@ -147,8 +147,13 @@ export function CharacterCardHeaderContent({
           </Box>
         </Typography>
         <SqBadge
-          color={`roll${constellation < 3 ? 3 : constellation}` as RollColorKey}
-          sx={{ color: valueColor }}
+          sx={{
+            bgcolor:
+              constellation === 6 ? 'accent.main' : 'rgba(5, 8, 24, 0.55)',
+            color:
+              valueColor ??
+              (constellation === 6 ? 'accent.contrastText' : 'text.primary'),
+          }}
         >
           C{constellation}
         </SqBadge>
@@ -159,7 +164,9 @@ export function CharacterCardHeaderContent({
             key={key}
             sx={{
               minWidth: '2.2em',
-              bgcolor: boosted ? 'rgba(95, 184, 146, 0.35)' : 'rgba(0,0,0,0.4)',
+              bgcolor: boosted
+                ? 'rgba(102, 211, 164, 0.4)'
+                : 'rgba(5, 8, 24, 0.55)',
               color: valueColor ?? 'text.primary',
             }}
           >
@@ -167,7 +174,7 @@ export function CharacterCardHeaderContent({
           </SqBadge>
         ))}
       </Box>
-      <Box sx={{ fontSize: '0.8125rem', lineHeight: 1 }}>
+      <Box sx={{ fontSize: '1rem', lineHeight: 1 }}>
         <StarsDisplay stars={charStat.rarity} colored inline />
       </Box>
     </>

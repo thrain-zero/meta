@@ -1,8 +1,10 @@
-import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
+import {
+  PeopleIcon as People,
+  WeaponsIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { PageHeader } from '@genshin-optimizer/gi/ui'
-import { People } from '@mui/icons-material'
 import { Box, Skeleton, Tab, Tabs } from '@mui/material'
 import type { ReactElement } from 'react'
 import { Suspense, useMemo } from 'react'
@@ -32,7 +34,7 @@ const artifacts: ArchiveTab = {
 }
 const weapons: ArchiveTab = {
   i18Key: 'tabs.weapons',
-  icon: <AnvilIcon />,
+  icon: <WeaponsIcon />,
   value: 'weapons',
   to: '/weapons',
 }

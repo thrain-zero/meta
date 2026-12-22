@@ -1,4 +1,4 @@
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
+import { MoreHorizIcon } from '@genshin-optimizer/common/svgicons'
 import {
   Button,
   Divider,

@@ -1,6 +1,5 @@
-import { tokens } from '@genshin-optimizer/common/ui'
-import MenuIcon from '@mui/icons-material/Menu'
-import SearchIcon from '@mui/icons-material/Search'
+import { MenuIcon, SearchIcon } from '@genshin-optimizer/common/svgicons'
+import { displayFont, tokens } from '@genshin-optimizer/common/ui'
 import {
   Box,
   ButtonBase,
@@ -18,19 +17,11 @@ import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { brand } from '../brand'
 import { Logo } from './Logo'
-import {
-  archive,
-  help,
-  mobileTabs,
-  settings,
-  teams,
-  tools,
-  weapons,
-} from './nav'
+import { archive, help, mobileTabs, teams, weapons } from './nav'
 import { useCurrentPage, useInventoryCounts } from './useNavState'
 
-export const mobileNavHeight = 60
-const moreItems = [weapons, teams, archive, tools, help, settings]
+export const mobileNavHeight = 64
+const moreItems = [weapons, teams, archive, help]
 
 export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation('shell')
@@ -59,10 +50,34 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
           textDecoration: 'none',
         }}
       >
-        <Logo size={26} />
-        <Typography variant="h6" component="span">
-          {brand.name}
-        </Typography>
+        <Logo size={42} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="span"
+            sx={{
+              display: 'block',
+              fontFamily: displayFont,
+              fontWeight: 700,
+              fontSize: '1.375rem',
+              letterSpacing: '0.06em',
+              lineHeight: 1,
+            }}
+          >
+            {brand.name}
+          </Typography>
+          <Typography
+            component="span"
+            sx={{
+              display: 'block',
+              fontSize: '0.8125rem',
+              lineHeight: 1.2,
+              color: 'text.secondary',
+              mt: 0.25,
+            }}
+          >
+            {brand.longName}
+          </Typography>
+        </Box>
       </Box>
       <IconButton
         onClick={onSearch}
@@ -177,13 +192,13 @@ function TabButton({
         flexDirection: 'column',
         gap: 0.25,
         color: active ? 'text.primary' : 'text.secondary',
-        '& svg': { color: active ? 'accent.main' : 'inherit', fontSize: 23 },
+        '& svg': { color: active ? 'accent.main' : 'inherit', fontSize: 25 },
       }}
     >
       {icon}
       <Typography
         noWrap
-        sx={{ fontSize: '0.71875rem', maxWidth: '100%', fontWeight: 600 }}
+        sx={{ fontSize: '0.8125rem', maxWidth: '100%', fontWeight: 600 }}
       >
         {label}
       </Typography>

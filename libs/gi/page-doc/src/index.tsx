@@ -1,3 +1,4 @@
+import { ArrowRightAltIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, CodeBlock, SqBadge } from '@genshin-optimizer/common/ui'
 import {
   allArtifactSetKeys,
@@ -8,7 +9,6 @@ import {
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { PageHeader, statPercent } from '@genshin-optimizer/gi/ui'
-import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
 import {
   Box,
   CardContent,

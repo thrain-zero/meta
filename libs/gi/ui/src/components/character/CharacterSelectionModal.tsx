@@ -4,6 +4,12 @@ import {
 } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
+  CloseIcon,
+  FavoriteBorderIcon,
+  FavoriteIcon,
+  SearchIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ModalWrapper,
   SortByButton,
@@ -35,10 +41,6 @@ import {
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
-import CloseIcon from '@mui/icons-material/Close'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
-import SearchIcon from '@mui/icons-material/Search'
 import type { TooltipProps } from '@mui/material'
 import {
   Box,

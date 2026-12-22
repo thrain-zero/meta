@@ -1,18 +1,19 @@
-import { AnvilIcon, DiscordIcon } from '@genshin-optimizer/common/svgicons'
+import {
+  BackpackIcon as Backpack,
+  ComputerIcon as Computer,
+  DiscordIcon,
+  DownloadIcon as Download,
+  EmojiEventsIcon as EmojiEvents,
+  InsertLinkIcon as InsertLink,
+  PersonSearchIcon as PersonSearch,
+  SendToMobileIcon as SendToMobile,
+  SportsEsportsIcon as SportsEsports,
+  WarningIcon as Warning,
+  WeaponsIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, SqBadge } from '@genshin-optimizer/common/ui'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { PageHeader } from '@genshin-optimizer/gi/ui'
-import {
-  Backpack,
-  Computer,
-  Download,
-  EmojiEvents,
-  InsertLink,
-  PersonSearch,
-  SendToMobile,
-  SportsEsports,
-  Warning,
-} from '@mui/icons-material'
 import {
   Box,
   CardActionArea,
@@ -197,7 +198,7 @@ export default function PageScanner() {
                 <SqBadge
                   sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                 >
-                  <AnvilIcon />
+                  <WeaponsIcon />
                   {t('tags.weapons') as string}
                 </SqBadge>
                 <SqBadge sx={{ display: 'flex', alignItems: 'center' }}>
@@ -306,7 +307,7 @@ export default function PageScanner() {
                 <SqBadge
                   sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                 >
-                  <AnvilIcon />
+                  <WeaponsIcon />
                   {t('tags.weapons') as string}
                 </SqBadge>
                 <Tooltip
@@ -416,7 +417,7 @@ export default function PageScanner() {
                 <SqBadge
                   sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                 >
-                  <AnvilIcon />
+                  <WeaponsIcon />
                   {t('tags.weapons') as string}
                 </SqBadge>
                 <SqBadge sx={{ display: 'flex', alignItems: 'center' }}>

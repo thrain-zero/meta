@@ -1,4 +1,9 @@
 import { useDataManagerEntries } from '@genshin-optimizer/common/database-ui'
+import {
+  AddIcon,
+  CloseIcon,
+  DeleteForeverIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ImgIcon } from '@genshin-optimizer/common/ui'
 import { objKeyMap } from '@genshin-optimizer/common/util'
 import {
@@ -16,9 +21,6 @@ import {
 import { getCharSheet } from '@genshin-optimizer/gi/sheets'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import { Box, Button, Grid, IconButton, Typography } from '@mui/material'
 import { useCallback, useContext, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'

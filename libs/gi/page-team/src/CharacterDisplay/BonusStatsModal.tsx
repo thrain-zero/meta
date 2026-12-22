@@ -1,3 +1,4 @@
+import { BarChartIcon, CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ColorText,
@@ -22,8 +23,6 @@ import {
 import type { ReadNode } from '@genshin-optimizer/gi/wr'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import { allInputPremodKeys } from '@genshin-optimizer/gi/wr-types'
-import BarChartIcon from '@mui/icons-material/BarChart'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Alert,
   Box,

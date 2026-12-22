@@ -1,5 +1,7 @@
+import { CloseIcon, ExpandMoreIcon } from '@genshin-optimizer/common/svgicons'
 import type { PaletteColor, Theme } from '@mui/material'
 import { alpha, createTheme } from '@mui/material'
+import { createElement } from 'react'
 
 declare module '@mui/material/styles' {
   interface Palette {
@@ -167,21 +169,21 @@ const defaultTheme = createTheme({
 })
 
 /**
- * Design tokens. One slate ramp for surfaces, warm ivory for text, and a single
- * brass accent that is reserved for "the thing to do next".
+ * Design tokens. One night-sky ramp for surfaces, warm ivory for text, and a
+ * single gold accent that is reserved for "the thing to do next".
  */
 export const tokens = {
-  canvas: '#11141b',
-  rail: '#0d1016',
-  surface: '#191d27',
-  surfaceSunken: '#141821',
-  surfaceRaised: '#222734',
-  line: 'rgba(236, 231, 220, 0.09)',
-  lineStrong: 'rgba(236, 231, 220, 0.18)',
-  text: '#ece7dc',
-  textMuted: '#a6abb9',
-  accent: '#dcb56b',
-  accentInk: '#1d1608',
+  canvas: '#10162b',
+  rail: '#0b1022',
+  surface: '#1a2242',
+  surfaceSunken: '#141b36',
+  surfaceRaised: '#242e55',
+  line: 'rgba(200, 214, 255, 0.13)',
+  lineStrong: 'rgba(200, 214, 255, 0.28)',
+  text: '#fdf9ef',
+  textMuted: '#c6cee6',
+  accent: '#f5cf85',
+  accentInk: '#231804',
 } as const
 
 const color = (name: string, main: string, contrastText?: string) =>
@@ -192,7 +194,7 @@ const color = (name: string, main: string, contrastText?: string) =>
 
 /** Colours that stay solid because the fill itself carries the information. */
 const solidColors = /^(roll|rarity)\d$/
-const ivory = (opacity: number) => `rgba(236, 231, 220, ${opacity})`
+const ivory = (opacity: number) => `rgba(226, 233, 255, ${opacity})`
 
 /** Quiet, tinted fill used for status colours, so they inform without shouting */
 export function softColors(theme: Theme, colorKey: string) {
@@ -215,7 +217,11 @@ const focusRing = {
 }
 
 function buttonStyles(theme: Theme, variant: string, c: string) {
-  const base = { borderRadius: 8, '&.Mui-focusVisible': focusRing }
+  const base = {
+    borderRadius: 8,
+    '&.MuiButton-sizeSmall': { fontSize: '0.9375rem' },
+    '&.Mui-focusVisible': focusRing,
+  }
   if (variant !== 'contained') {
     if (c !== 'primary' && c !== 'info') return base
     return {
@@ -262,14 +268,18 @@ function buttonStyles(theme: Theme, variant: string, c: string) {
   }
 }
 
+/** Headings and the site name. Scripts it lacks fall back to the body font. */
+export const displayFont =
+  'Philosopher, "Hanken Grotesk Variable", system-ui, sans-serif'
+
 export const theme = createTheme({
   shape: { borderRadius: 8 },
   palette: {
     mode: 'dark',
     primary: color('primary', tokens.accent, tokens.accentInk),
     accent: color('accent', tokens.accent, tokens.accentInk),
-    secondary: color('secondary', '#7c8496'),
-    success: color('success', '#5fb892', '#0c1f17'),
+    secondary: color('secondary', '#aab5d6'),
+    success: color('success', '#66d3a4', '#0c1f17'),
     warning: color('warning', '#e0a63f', '#201503'),
     error: color('error', '#e2726b', '#260a08'),
     info: color('info', '#86aee0', '#0b1626'),
@@ -288,19 +298,19 @@ export const theme = createTheme({
     twitter: color('twitter', '#55acee', '#ffffff'),
     keqing: color('keqing', '#584862'),
 
-    brand500: color('brand500', '#3a4258'),
+    brand500: color('brand500', '#3d4b85'),
     neutral100: color('neutral100', tokens.text),
-    neutral200: color('neutral200', '#d3d0c9'),
+    neutral200: color('neutral200', '#e6e3dc'),
     neutral300: color('neutral300', tokens.textMuted),
-    neutral400: color('neutral400', '#7f8597'),
-    neutral500: color('neutral500', '#3d4454'),
-    neutral600: color('neutral600', '#2b3140'),
+    neutral400: color('neutral400', '#93a0c4'),
+    neutral500: color('neutral500', '#3c4a7a'),
+    neutral600: color('neutral600', '#29345f'),
     neutral700: color('neutral700', tokens.surface),
     neutral800: color('neutral800', tokens.canvas),
     neutral900: color('neutral900', tokens.rail),
 
-    roll1: color('roll1', '#a3a7a9'),
-    roll2: color('roll2', '#6fa376'),
+    roll1: color('roll1', '#c3c9d8'),
+    roll2: color('roll2', '#93d69c'),
     roll3: color('roll3', '#8eea83'),
     roll4: color('roll4', '#31e09d'),
     roll5: color('roll5', '#27bbe4'),
@@ -325,15 +335,20 @@ export const theme = createTheme({
       '"Noto Sans Thai"',
       'sans-serif',
     ].join(','),
-    h4: { fontSize: '1.625rem', fontWeight: 650, letterSpacing: '-0.015em' },
-    h5: { fontSize: '1.25rem', fontWeight: 650, letterSpacing: '-0.01em' },
-    h6: { fontSize: '1.0625rem', fontWeight: 620, letterSpacing: '-0.005em' },
+    h4: { fontFamily: displayFont, fontSize: '2rem', fontWeight: 700 },
+    h5: { fontSize: '1.375rem', fontWeight: 680, letterSpacing: '-0.01em' },
+    h6: { fontSize: '1.1875rem', fontWeight: 650, letterSpacing: '-0.005em' },
     subtitle1: { fontWeight: 600 },
     subtitle2: { fontWeight: 600 },
-    body1: { fontSize: '0.9375rem' },
-    body2: { fontSize: '0.875rem' },
-    caption: { fontSize: '0.8125rem' },
-    button: { textTransform: 'none', fontWeight: 600, letterSpacing: 0 },
+    body1: { fontSize: '1.0625rem' },
+    body2: { fontSize: '1rem' },
+    caption: { fontSize: '0.9375rem' },
+    button: {
+      fontSize: '1rem',
+      textTransform: 'none',
+      fontWeight: 620,
+      letterSpacing: 0,
+    },
   },
   components: {
     MuiCssBaseline: {
@@ -393,7 +408,11 @@ export const theme = createTheme({
     },
     MuiToggleButton: {
       styleOverrides: {
-        root: { borderColor: tokens.line, fontWeight: 600 },
+        root: {
+          borderColor: tokens.line,
+          fontWeight: 600,
+          fontSize: '0.9375rem',
+        },
       },
     },
     MuiChip: {
@@ -401,7 +420,8 @@ export const theme = createTheme({
         root: ({ theme, ownerState }) => {
           const { color: c = 'default', variant } = ownerState
           if (variant === 'outlined') return {}
-          if (c === 'default') return { backgroundColor: ivory(0.1) }
+          if (c === 'default')
+            return { backgroundColor: ivory(0.1), fontSize: '0.9375rem' }
           return softColors(theme, c)
         },
       },
@@ -410,18 +430,18 @@ export const theme = createTheme({
       defaultProps: { enterTouchDelay: 300 },
       styleOverrides: {
         tooltip: {
-          backgroundColor: '#2c3344',
+          backgroundColor: '#2d3968',
           border: `1px solid ${tokens.lineStrong}`,
-          fontSize: '0.8125rem',
+          fontSize: '0.9375rem',
           padding: '8px 10px',
         },
-        arrow: { color: '#2c3344' },
+        arrow: { color: '#2d3968' },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          backgroundColor: 'rgba(0, 0, 0, 0.16)',
+          backgroundColor: 'rgba(5, 8, 24, 0.35)',
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: tokens.lineStrong,
           },
@@ -438,13 +458,53 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           '&:not(.MuiBackdrop-invisible)': {
-            backgroundColor: 'rgba(8, 10, 14, 0.72)',
+            backgroundColor: 'rgba(6, 9, 24, 0.76)',
           },
         },
       },
     },
+    MuiSelect: { defaultProps: { IconComponent: ExpandMoreIcon } },
+    MuiAutocomplete: {
+      defaultProps: {
+        popupIcon: createElement(ExpandMoreIcon),
+        clearIcon: createElement(CloseIcon, { fontSize: 'small' }),
+      },
+    },
     MuiAlert: {
-      styleOverrides: { root: { borderRadius: 10 } },
+      styleOverrides: {
+        root: ({ theme, ownerState }) => {
+          const main = theme.palette[ownerState.severity ?? 'success'].main
+          return {
+            borderRadius: 10,
+            alignItems: 'center',
+            fontSize: '1rem',
+            color: tokens.text,
+            backgroundColor: alpha(main, 0.12),
+            boxShadow: `inset 0 0 0 1px ${alpha(main, 0.35)}`,
+          }
+        },
+        action: { whiteSpace: 'nowrap', paddingTop: 0 },
+      },
+    },
+    MuiSnackbar: {
+      styleOverrides: {
+        root: {
+          [defaultTheme.breakpoints.down('md')]: {
+            bottom: 'calc(76px + env(safe-area-inset-bottom))',
+          },
+        },
+      },
+    },
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#2d3968',
+          color: tokens.text,
+          fontSize: '1rem',
+          borderRadius: 10,
+          boxShadow: `inset 0 0 0 1px ${tokens.accent}`,
+        },
+      },
     },
     MuiList: {
       styleOverrides: {

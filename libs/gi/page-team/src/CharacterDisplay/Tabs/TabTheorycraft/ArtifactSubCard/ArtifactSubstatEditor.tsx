@@ -1,3 +1,4 @@
+import { InfoIcon } from '@genshin-optimizer/common/svgicons'
 import {
   BootstrapTooltip,
   CardThemed,
@@ -9,7 +10,6 @@ import { artMaxLevel, type SubstatKey } from '@genshin-optimizer/gi/consts'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { artDisplayValue, getSubstatValue } from '@genshin-optimizer/gi/util'
-import InfoIcon from '@mui/icons-material/Info'
 import { Box, Slider, Stack, Typography } from '@mui/material'
 import InputAdornment from '@mui/material/InputAdornment'
 import { useCallback, useContext, useEffect, useState } from 'react'

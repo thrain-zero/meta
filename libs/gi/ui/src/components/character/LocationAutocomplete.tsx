@@ -1,4 +1,5 @@
 import { useDataManagerKeys } from '@genshin-optimizer/common/database-ui'
+import { BusinessCenterIcon } from '@genshin-optimizer/common/svgicons'
 import type { GeneralAutocompleteOption } from '@genshin-optimizer/common/ui'
 import { GeneralAutocomplete } from '@genshin-optimizer/common/ui'
 import type {
@@ -14,7 +15,6 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { Variant } from '@genshin-optimizer/gi/wr'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import type { AutocompleteProps } from '@mui/material'
 import { Box, Skeleton } from '@mui/material'
 import { Suspense, useCallback, useContext, useMemo } from 'react'

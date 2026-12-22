@@ -2,7 +2,13 @@
 
 import { useDataManagerEntries } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
+import {
+  DeleteForeverIcon,
+  EditIcon,
+  iconInlineProps,
+  LockIcon as Lock,
+  LockOpenIcon as LockOpen,
+} from '@genshin-optimizer/common/svgicons'
 import {
   BootstrapTooltip,
   CardThemed,
@@ -27,7 +33,7 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedSubstat } from '@genshin-optimizer/gi/db'
 import { useArtifact, useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
+import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   artDisplayValue,
   getArtifactEfficiency,
@@ -36,9 +42,6 @@ import {
   getSubstatValuesPercent,
   sortedSubstatRolls,
 } from '@genshin-optimizer/gi/util'
-import { Lock, LockOpen } from '@mui/icons-material'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import EditIcon from '@mui/icons-material/Edit'
 import {
   Box,
   Button,
@@ -187,7 +190,7 @@ export function ArtifactCardObj({
       fallback={
         <Skeleton
           variant="rectangular"
-          sx={{ width: '100%', height: '100%', minHeight: 350 }}
+          sx={{ width: '100%', height: '100%', minHeight: 260 }}
         />
       }
     >
@@ -209,21 +212,137 @@ export function ArtifactCardObj({
           falseWrapper={falseWrapperFunc}
         >
           <Box
-            className={`grad-${rarity}star`}
-            sx={{ position: 'relative', width: '100%' }}
+            sx={{
+              position: 'relative',
+              width: '100%',
+              display: 'flex',
+              gap: 1.5,
+              p: 1.25,
+              pb: 0.5,
+              textAlign: 'left',
+            }}
           >
+            <Box
+              className={`grad-${rarity}star`}
+              sx={{
+                position: 'relative',
+                width: 84,
+                height: 84,
+                flexShrink: 0,
+                borderRadius: 1.5,
+                boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.14)',
+              }}
+            >
+              <Box
+                component="img"
+                alt=""
+                loading="lazy"
+                src={artifactAsset(setKey, slotKey)}
+                sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              />
+              <Chip
+                size="small"
+                label={<strong>+{level}</strong>}
+                color={artifactLevelVariant(level)}
+                sx={{
+                  position: 'absolute',
+                  left: -4,
+                  top: -4,
+                  height: 22,
+                  borderRadius: 1,
+                  '& .MuiChip-label': { px: 0.75 },
+                }}
+              />
+            </Box>
+            <Box
+              sx={{
+                flexGrow: 1,
+                minWidth: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+              }}
+            >
+              {slotName ? (
+                <BootstrapTooltip title={slotDesc || ''} placement="top">
+                  <Typography
+                    noWrap
+                    sx={{
+                      fontWeight: 650,
+                      lineHeight: 1.25,
+                      pr: onClick || !onLockToggle ? 0 : 4,
+                    }}
+                  >
+                    {slotName}
+                  </Typography>
+                </BootstrapTooltip>
+              ) : (
+                <Skeleton variant="text" width={100} />
+              )}
+              <Typography
+                variant="body2"
+                component="div"
+                sx={{
+                  color: 'text.secondary',
+                  display: 'flex',
+                  gap: 0.75,
+                  alignItems: 'center',
+                  minWidth: 0,
+                }}
+              >
+                <StatIcon
+                  statKey={mainStatKey}
+                  iconProps={{
+                    fontSize: 'small',
+                    sx: { color: ele ? `${ele}.main` : 'text.primary' },
+                  }}
+                />
+                <Box
+                  component="span"
+                  sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tk(mainStatKey)}
+                </Box>
+              </Typography>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  flexWrap: 'wrap',
+                  columnGap: 1,
+                }}
+              >
+                <Typography
+                  component="span"
+                  sx={{ fontSize: '1.5rem', fontWeight: 720, lineHeight: 1.2 }}
+                >
+                  <ColorText
+                    color={mainStatLevel !== level ? 'warning' : undefined}
+                  >
+                    {getMainStatDisplayStr(mainStatKey, rarity, mainStatLevel)}
+                  </ColorText>
+                </Typography>
+                <Box component="span" sx={{ fontSize: '0.9375rem' }}>
+                  <StarsDisplay stars={rarity} colored inline />
+                </Box>
+              </Box>
+            </Box>
             {!onClick && !!onLockToggle && (
               <IconButton
+                size="small"
                 color={lock ? 'primary' : 'inherit'}
                 aria-label={t(lock ? 'ui:locked' : 'ui:unlocked')}
                 aria-pressed={lock}
                 onClick={onLockToggle}
                 sx={{
                   position: 'absolute',
-                  right: 0,
-                  bottom: 0,
-                  zIndex: 2,
-                  opacity: lock ? 1 : 0.6,
+                  right: 6,
+                  top: 6,
+                  opacity: lock ? 1 : 0.65,
                 }}
               >
                 {lock ? <Lock /> : <LockOpen />}
@@ -232,94 +351,11 @@ export function ArtifactCardObj({
             {excluded && (
               <SvgIcon
                 color="primary"
-                fontSize="large"
-                sx={{ position: 'absolute', right: 3, bottom: 3, zIndex: 2 }}
+                sx={{ position: 'absolute', right: 10, bottom: 6 }}
               >
                 <ExcludeIcon />
               </SvgIcon>
             )}
-            <Box sx={{ pt: 2, px: 2, position: 'relative', zIndex: 1 }}>
-              {/* header */}
-              <Box
-                component="div"
-                sx={{ display: 'flex', alignItems: 'center', gap: 0.4, mb: 1 }}
-              >
-                <Chip
-                  size="small"
-                  label={<strong>{` +${level}`}</strong>}
-                  color={artifactLevelVariant(level)}
-                />
-                {!slotName && <Skeleton variant="text" width={100} />}
-                {slotName && (
-                  <BootstrapTooltip title={slotDesc || ''} placement="top">
-                    <Typography
-                      noWrap
-                      sx={{
-                        px: 0.5,
-                        fontWeight: 650,
-                        textShadow: '0 1px 3px rgb(0 0 0 / 60%)',
-                      }}
-                    >
-                      {slotName}
-                    </Typography>
-                  </BootstrapTooltip>
-                )}
-              </Box>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: 'text.secondary',
-                  display: 'flex',
-                  gap: 0.5,
-                  alignItems: 'center',
-                }}
-              >
-                <SlotIcon
-                  iconProps={{ fontSize: 'inherit' }}
-                  slotKey={slotKey}
-                />
-                {t(`slotName.${slotKey}`)}
-              </Typography>
-              <Typography
-                variant="h6"
-                sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-              >
-                <StatIcon
-                  statKey={mainStatKey}
-                  iconProps={{ sx: { color: `${ele}.main` } }}
-                />
-                <span>{tk(mainStatKey)}</span>
-              </Typography>
-              <Typography variant="h5">
-                <strong>
-                  <ColorText
-                    color={mainStatLevel !== level ? 'warning' : undefined}
-                  >
-                    {getMainStatDisplayStr(mainStatKey, rarity, mainStatLevel)}
-                  </ColorText>
-                </strong>
-              </Typography>
-              <StarsDisplay stars={rarity} colored />
-              {/* {process.env.NODE_ENV === "development" && <Typography color="common.black">{id || `""`} </Typography>} */}
-            </Box>
-            <Box
-              sx={{ height: '100%', position: 'absolute', right: 0, top: 0 }}
-            >
-              <Box
-                component="img"
-                alt=""
-                loading="lazy"
-                src={artifactAsset(setKey, slotKey)}
-                sx={{
-                  width: 'auto',
-                  height: '110%',
-                  float: 'right',
-                  marginBottom: '-5%',
-                  marginTop: '-5%',
-                  marginRight: '-5%',
-                }}
-              />
-            </Box>
           </Box>
           <CardContent
             sx={{
@@ -463,7 +499,7 @@ export function ArtifactCardObj({
               gap: 1,
               alignItems: 'stretch',
               height: '100%',
-              '& .MuiButton-root': { minWidth: 0, height: '100%' },
+              '& .MuiButton-root': { minWidth: 0, height: '100%', px: 0.9 },
             }}
           >
             {!!onEdit && (
@@ -625,7 +661,7 @@ function SubstatDisplay({
             opacity: effOpacity,
             minWidth: 36,
             textAlign: 'right',
-            fontSize: '0.875rem',
+            fontSize: '0.9375rem',
           }}
         >
           {(efficiency * 100).toFixed()}%

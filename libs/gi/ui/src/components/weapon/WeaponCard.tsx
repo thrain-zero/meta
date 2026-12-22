@@ -1,7 +1,14 @@
 import {
+  DeleteForeverIcon,
+  EditIcon,
+  LockIcon as Lock,
+  LockOpenIcon as LockOpen,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ConditionalWrapper,
   ImgIcon,
+  SqBadge,
   StarsDisplay,
 } from '@genshin-optimizer/common/ui'
 import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
@@ -17,14 +24,10 @@ import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
 import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
-import { Lock, LockOpen } from '@mui/icons-material'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import EditIcon from '@mui/icons-material/Edit'
 import {
   Box,
   Button,
   CardActionArea,
-  CardContent,
   IconButton,
   Skeleton,
   Tooltip,
@@ -32,7 +35,7 @@ import {
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useMemo } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { GetCalcDisplay, resolveInfo } from '../../util'
 import { LocationAutocomplete, LocationName } from '../character'
 import { WeaponName } from './WeaponTrans'
@@ -109,7 +112,7 @@ export function WeaponCardObj({
       fallback={
         <Skeleton
           variant="rectangular"
-          sx={{ width: '100%', height: '100%', minHeight: 300 }}
+          sx={{ width: '100%', height: '100%', minHeight: 180 }}
         />
       }
     >
@@ -128,94 +131,125 @@ export function WeaponCardObj({
           falseWrapper={falseWrapperFunc}
         >
           <Box
-            className={`grad-${weaponStat.rarity}star`}
-            sx={{ position: 'relative', pt: 2, px: 2 }}
+            sx={{ position: 'relative', display: 'flex', gap: 1.5, p: 1.25 }}
           >
-            {!onClick && (
-              <IconButton
-                color={lock ? 'primary' : 'inherit'}
-                aria-label={t(lock ? 'ui:locked' : 'ui:unlocked')}
-                aria-pressed={lock}
-                onClick={() => database.weapons.set(id, { lock: !lock })}
-                sx={{
-                  position: 'absolute',
-                  right: 0,
-                  bottom: 0,
-                  zIndex: 2,
-                  opacity: lock ? 1 : 0.6,
-                }}
-              >
-                {lock ? <Lock /> : <LockOpen />}
-              </IconButton>
-            )}
-            <Box sx={{ position: 'relative', zIndex: 1 }}>
-              <Box
-                component="div"
-                sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}
-              >
-                <ImgIcon size={2} src={imgAssets.weaponTypes[weaponTypeKey]} />
-                <Typography
-                  noWrap
-                  sx={{ textShadow: '0 1px 3px rgb(0 0 0 / 60%)' }}
-                >
-                  <strong>
-                    <WeaponName weaponKey={weapon.key} />
-                  </strong>
-                </Typography>
-              </Box>
-              <Typography component="span" variant="h5">
-                Lv. {level}
-              </Typography>
-              <Typography
-                component="span"
-                variant="h5"
-                sx={{
-                  color: 'text.secondary',
-                }}
-              >
-                /{ascensionMaxLevel[ascension]}
-              </Typography>
-              <Typography variant="h6">
-                <Trans t={t} i18nKey={'refinement'}>
-                  Refinement <strong>{{ rank: refinement } as any}</strong>
-                </Trans>
-              </Typography>
-              <StarsDisplay stars={weaponStat.rarity} colored />
-            </Box>
             <Box
-              sx={{ height: '100%', position: 'absolute', right: 0, top: 0 }}
+              className={`grad-${weaponStat.rarity}star`}
+              sx={{
+                width: 84,
+                height: 84,
+                flexShrink: 0,
+                borderRadius: 1.5,
+                overflow: 'hidden',
+                boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.14)',
+              }}
             >
               <Box
                 component="img"
                 src={img ?? ''}
                 alt=""
                 loading="lazy"
-                sx={{
-                  width: 'auto',
-                  height: '100%',
-                  float: 'right',
-                }}
+                sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
               />
             </Box>
+            <Box
+              sx={{
+                flexGrow: 1,
+                minWidth: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                gap: 0.25,
+              }}
+            >
+              <Typography
+                sx={{
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                  fontWeight: 680,
+                  lineHeight: 1.2,
+                  pr: onClick ? 0 : 4,
+                }}
+              >
+                <WeaponName weaponKey={weapon.key} />
+              </Typography>
+              <Typography
+                variant="body2"
+                component="div"
+                sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
+              >
+                <ImgIcon
+                  size={1.35}
+                  src={imgAssets.weaponTypes[weaponTypeKey]}
+                  alt={t(`page_weapon:weaponType.${weaponTypeKey}`)}
+                />
+                <span>
+                  Lv. <strong>{level}</strong>
+                  <Box component="span" sx={{ color: 'text.secondary' }}>
+                    /{ascensionMaxLevel[ascension]}
+                  </Box>
+                </span>
+                <SqBadge
+                  title={t('page_weapon:refinement', { rank: refinement })
+                    .replace(/<[^>]*>/g, '')
+                    .trim()}
+                >
+                  R{refinement}
+                </SqBadge>
+              </Typography>
+              <Box sx={{ fontSize: '1rem', lineHeight: 1 }}>
+                <StarsDisplay stars={weaponStat.rarity} colored inline />
+              </Box>
+            </Box>
+            {!onClick && (
+              <IconButton
+                size="small"
+                color={lock ? 'primary' : 'inherit'}
+                aria-label={t(lock ? 'ui:locked' : 'ui:unlocked')}
+                aria-pressed={lock}
+                onClick={() => database.weapons.set(id, { lock: !lock })}
+                sx={{
+                  position: 'absolute',
+                  right: 6,
+                  top: 6,
+                  opacity: lock ? 1 : 0.65,
+                }}
+              >
+                {lock ? <Lock /> : <LockOpen />}
+              </IconButton>
+            )}
           </Box>
-          <CardContent>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              columnGap: 2,
+              rowGap: 0.25,
+              px: 1.5,
+              pb: 0.5,
+            }}
+          >
             {stats.map((node) => {
               const { name, icon } = resolveInfo(node.info)
               if (!name) return null
               return (
-                <Box key={JSON.stringify(node.info)} sx={{ display: 'flex' }}>
-                  <Typography
-                    sx={{
-                      flexGrow: 1,
-                    }}
-                  >
-                    {icon} {name}
-                  </Typography>
-                  <Typography>{GetCalcDisplay(node).valueString}</Typography>
-                </Box>
+                <Typography
+                  key={JSON.stringify(node.info)}
+                  variant="body2"
+                  component="div"
+                  sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
+                >
+                  {icon}
+                  <Box component="span" sx={{ color: 'text.secondary' }}>
+                    {name}
+                  </Box>
+                  <strong>{GetCalcDisplay(node).valueString}</strong>
+                </Typography>
               )
             })}
-          </CardContent>
+          </Box>
         </ConditionalWrapper>
         <Box
           sx={{
@@ -247,7 +281,7 @@ export function WeaponCardObj({
               gap: 1,
               alignItems: 'stretch',
               height: '100%',
-              '& .MuiButton-root': { minWidth: 0, height: '100%' },
+              '& .MuiButton-root': { minWidth: 0, height: '100%', px: 0.9 },
             }}
           >
             {!!onEdit && (

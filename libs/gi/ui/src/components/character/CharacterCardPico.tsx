@@ -1,11 +1,16 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
+  FavoriteBorderIcon,
+  FavoriteIcon,
+  PersonAddIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   BootstrapTooltip,
   CardThemed,
   ConditionalWrapper,
   SqBadge,
+  tokens,
 } from '@genshin-optimizer/common/ui'
-import { imgAssets } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharLevelString } from '@genshin-optimizer/gi/consts'
 import {
@@ -14,8 +19,6 @@ import {
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import { Box, CardActionArea, Typography } from '@mui/material'
 import type { MouseEvent, ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
@@ -101,7 +104,7 @@ export function CharacterCardPico({
             <Typography
               sx={{
                 position: 'absolute',
-                fontSize: '0.75rem',
+                fontSize: '0.875rem',
                 lineHeight: 1,
                 opacity: 0.85,
                 pointerEvents: 'none',
@@ -128,7 +131,7 @@ export function CharacterCardPico({
             <Typography
               sx={{
                 position: 'absolute',
-                fontSize: '0.75rem',
+                fontSize: '0.875rem',
                 lineHeight: 1,
                 opacity: 0.85,
                 pointerEvents: 'none',
@@ -147,21 +150,21 @@ export function CharacterCardPico({
   )
 }
 
-export function BlankCharacterCardPico({ index }: { index: number }) {
+export function BlankCharacterCardPico(_: { index: number }) {
   return (
     <CardThemed
       sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        py: '12.5%',
+        display: 'grid',
+        placeItems: 'center',
+        height: '100%',
+        aspectRatio: '1',
+        maxWidth: 128,
+        boxShadow: 'none',
+        border: `1px dashed ${tokens.lineStrong}`,
+        bgcolor: 'rgba(5, 8, 24, 0.28)',
       }}
     >
-      <Box
-        component="img"
-        src={imgAssets.team[`team${index + 1}` as keyof typeof imgAssets.team]}
-        sx={{ width: '75%', height: 'auto', opacity: 0.7 }}
-      />
+      <PersonAddIcon sx={{ fontSize: 32, color: 'text.secondary' }} />
     </CardThemed>
   )
 }

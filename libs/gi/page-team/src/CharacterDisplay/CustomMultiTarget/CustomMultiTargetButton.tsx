@@ -1,7 +1,7 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { DashboardCustomizeIcon } from '@genshin-optimizer/common/svgicons'
 import { SqBadge } from '@genshin-optimizer/common/ui'
 import { TeamCharacterContext } from '@genshin-optimizer/gi/db-ui'
-import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize'
 import type { ButtonProps } from '@mui/material'
 import { Box, Button } from '@mui/material'
 import { useContext } from 'react'

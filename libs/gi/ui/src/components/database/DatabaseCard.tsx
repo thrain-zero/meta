@@ -3,63 +3,137 @@ import {
   useDataManagerKeys,
 } from '@genshin-optimizer/common/database-ui'
 import {
-  CardThemed,
-  ModalWrapper,
-  TextFieldLazy,
-} from '@genshin-optimizer/common/ui'
+  CheckIcon,
+  ContentCopyIcon,
+  DatabaseIcon,
+  DeleteIcon,
+  DownloadIcon,
+  GroupsIcon,
+  PersonIcon,
+  WeaponsIcon,
+} from '@genshin-optimizer/common/svgicons'
+import { CardThemed, TextFieldLazy, tokens } from '@genshin-optimizer/common/ui'
 import { copyText, range } from '@genshin-optimizer/common/util'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import DeleteIcon from '@mui/icons-material/Delete'
-import DownloadIcon from '@mui/icons-material/Download'
-import UploadIcon from '@mui/icons-material/Upload'
-import { Box, Button, Chip, Snackbar, Typography } from '@mui/material'
+import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
+import { Box, Button, ButtonBase, Snackbar, Typography } from '@mui/material'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, useConfirm } from '../page'
-import { UploadCard } from './UploadCard'
 
-/** The four save slots, each holding a separate inventory. */
+/**
+ * The four saves, each holding a separate inventory. Tapping one switches to
+ * it. When read only, tapping just shows it, so its backup can be downloaded.
+ */
 export function DatabaseCard({ readOnly = false }: { readOnly?: boolean }) {
+  const { databases, database, setDatabase } = useContext(DatabaseContext)
+  const active = Math.max(0, databases.indexOf(database))
+  const [viewed, setViewed] = useState(active)
+  const shown = readOnly ? viewed : active
+
+  const pick = (index: number) => {
+    if (readOnly) return setViewed(index)
+    if (index === active) return
+    const next = databases[index]
+    database.toExtraLocalDB()
+    next.swapStorage(database)
+    setDatabase(index, next)
+  }
+
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: 'minmax(0, 1fr)',
-          sm: 'repeat(auto-fit, minmax(340px, 1fr))',
-        },
-        gap: 2,
-      }}
-    >
-      {range(0, 3).map((i) => (
-        <SaveSlot key={i} index={i} readOnly={readOnly} />
-      ))}
-    </Box>
+    <CardThemed>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'repeat(2, minmax(0, 1fr))',
+            sm: 'repeat(4, minmax(0, 1fr))',
+          },
+          gap: 1,
+          p: 1.25,
+          bgcolor: tokens.surfaceSunken,
+        }}
+      >
+        {range(0, 3).map((i) => (
+          <SlotTab
+            key={i}
+            index={i}
+            selected={i === shown}
+            onClick={() => pick(i)}
+          />
+        ))}
+      </Box>
+      <SlotPanel key={shown} index={shown} readOnly={readOnly} />
+    </CardThemed>
   )
 }
 
-function SaveSlot({ index, readOnly }: { index: number; readOnly: boolean }) {
-  const {
-    databases,
-    database: mainDB,
-    setDatabase,
-  } = useContext(DatabaseContext)
+function SlotTab({
+  index,
+  selected,
+  onClick,
+}: {
+  index: number
+  selected: boolean
+  onClick: () => void
+}) {
+  const { databases } = useContext(DatabaseContext)
+  const { t } = useTranslation('shell')
+  const database = databases[index]
+  const { name } = useDataEntryBase(database.dbMeta)
+  const count = useDataManagerKeys(database.chars).length
+  const Icon = selected ? CheckIcon : DatabaseIcon
+  return (
+    <ButtonBase
+      onClick={onClick}
+      aria-pressed={selected}
+      sx={{
+        justifyContent: 'flex-start',
+        gap: 1.25,
+        px: 1.5,
+        py: 1,
+        borderRadius: 1.25,
+        textAlign: 'left',
+        color: 'text.primary',
+        bgcolor: selected ? 'rgba(245, 207, 133, 0.14)' : 'transparent',
+        boxShadow: `inset 0 0 0 1px ${selected ? tokens.accent : tokens.line}`,
+        '& svg': { color: selected ? 'accent.main' : 'text.secondary' },
+        '&:hover': { bgcolor: selected ? undefined : 'action.hover' },
+      }}
+    >
+      <Icon />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography noWrap sx={{ fontWeight: 650, lineHeight: 1.25 }}>
+          {name}
+        </Typography>
+        <Typography
+          noWrap
+          variant="caption"
+          component="div"
+          sx={{ color: 'text.secondary', lineHeight: 1.3 }}
+        >
+          {count ? t('slots.characters', { count }) : t('slots.empty')}
+        </Typography>
+      </Box>
+    </ButtonBase>
+  )
+}
+
+function SlotPanel({ index, readOnly }: { index: number; readOnly: boolean }) {
+  const { databases } = useContext(DatabaseContext)
   const database = databases[index]
   const { name, lastEdit } = useDataEntryBase(database.dbMeta)
-  const current = mainDB === database
-  const { t } = useTranslation(['shell', 'ui', 'settings'])
-  const [uploadOpen, setUploadOpen] = useState(false)
+  const { t } = useTranslation(['shell', 'ui'])
   const [message, setMessage] = useState('')
   const [confirm, confirmDialog] = useConfirm()
 
   const counts = [
-    ['characters', useDataManagerKeys(database.chars).length],
-    ['artifacts', useDataManagerKeys(database.arts).length],
-    ['weapons', useDataManagerKeys(database.weapons).length],
-    ['teams', useDataManagerKeys(database.teams).length],
+    ['characters', PersonIcon, useDataManagerKeys(database.chars).length],
+    ['artifacts', FlowerIcon, useDataManagerKeys(database.arts).length],
+    ['weapons', WeaponsIcon, useDataManagerKeys(database.weapons).length],
+    ['teams', GroupsIcon, useDataManagerKeys(database.teams).length],
   ] as const
-  const hasData = counts.some(([, n]) => n)
+  const hasData = counts.some(([, , n]) => n)
 
   const copy = () =>
     copyText(JSON.stringify(database.exportGOOD())).then((ok) =>
@@ -96,94 +170,81 @@ function SaveSlot({ index, readOnly }: { index: number; readOnly: boolean }) {
       },
     })
 
-  const switchTo = () => {
-    if (current) return
-    mainDB.toExtraLocalDB()
-    database.swapStorage(mainDB)
-    setDatabase(index, database)
-  }
-
   return (
-    <CardThemed
+    <Box
       sx={{
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        p: 2,
-        ...(current && {
-          boxShadow: (theme) => `inset 0 0 0 2px ${theme.palette.accent.main}`,
-        }),
+        p: { xs: 1.5, sm: 2 },
       }}
     >
       {confirmDialog}
-      <ModalWrapper open={uploadOpen} onClose={() => setUploadOpen(false)}>
-        <UploadCard
-          index={index}
-          onReplace={() => {
-            setUploadOpen(false)
-            setMessage(t('shell:import.done'))
-          }}
-          onClose={() => setUploadOpen(false)}
-        />
-      </ModalWrapper>
       <Snackbar
         open={!!message}
         autoHideDuration={3500}
         onClose={() => setMessage('')}
         message={message}
       />
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'repeat(2, minmax(0, 1fr))',
+            sm: 'repeat(4, minmax(0, 1fr))',
+          },
+          gap: 0.5,
+        }}
+      >
+        {counts.map(([key, Icon, count]) => (
+          <ButtonBase
+            key={key}
+            href={`#/${key}`}
+            disabled={readOnly}
+            sx={{
+              justifyContent: 'flex-start',
+              gap: 1.25,
+              p: 1,
+              borderRadius: 1.25,
+              color: 'text.primary',
+              '& svg': { color: 'accent.main', fontSize: 28 },
+              '&:hover': { bgcolor: 'action.hover' },
+            }}
+          >
+            <Icon />
+            <Box sx={{ textAlign: 'left', minWidth: 0 }}>
+              <Typography
+                component="div"
+                sx={{ fontSize: '1.25rem', fontWeight: 700, lineHeight: 1.15 }}
+              >
+                {count}
+              </Typography>
+              <Typography
+                variant="caption"
+                component="div"
+                noWrap
+                sx={{ color: 'text.secondary', lineHeight: 1.25 }}
+              >
+                {t(`ui:tabs.${key}`)}
+              </Typography>
+            </Box>
+          </ButtonBase>
+        ))}
+      </Box>
+      <Box
+        sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}
+      >
         <TextFieldLazy
           size="small"
-          fullWidth
-          label={t('shell:slots.name', { index: index + 1 })}
+          label={t('shell:slots.name')}
           value={name}
           disabled={readOnly}
           onChange={(name) => {
             database.dbMeta.set({ name })
             database.toExtraLocalDB()
           }}
+          sx={{ flex: '1 1 200px', maxWidth: { sm: 300 } }}
         />
-        {current ? (
-          <Chip label={t('shell:slots.inUse')} color="primary" />
-        ) : (
-          <Button disabled={readOnly} onClick={switchTo} sx={{ flexShrink: 0 }}>
-            {t('shell:slots.use')}
-          </Button>
-        )}
-      </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)' }}>
-        {counts.map(([key, count]) => (
-          <Box key={key} sx={{ minWidth: 0 }}>
-            <Typography variant="h6" component="div">
-              {count}
-            </Typography>
-            <Typography
-              variant="caption"
-              component="div"
-              noWrap
-              sx={{ color: 'text.secondary' }}
-            >
-              {t(`ui:tabs.${key}`)}
-            </Typography>
-          </Box>
-        ))}
-      </Box>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        {hasData && lastEdit
-          ? t('shell:slots.saved', {
-              date: new Date(lastEdit).toLocaleString(),
-            })
-          : t('shell:slots.empty')}
-      </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 'auto' }}>
-        <Button
-          startIcon={<UploadIcon />}
-          onClick={() => setUploadOpen(true)}
-          disabled={readOnly}
-        >
-          {t('shell:slots.import')}
-        </Button>
         <Button
           startIcon={<DownloadIcon />}
           onClick={download}
@@ -212,7 +273,17 @@ function SaveSlot({ index, readOnly }: { index: number; readOnly: boolean }) {
             },
           ]}
         />
+        {hasData && lastEdit > 0 && (
+          <Typography
+            variant="caption"
+            sx={{ color: 'text.secondary', ml: { sm: 'auto' } }}
+          >
+            {t('shell:slots.saved', {
+              date: new Date(lastEdit).toLocaleString(),
+            })}
+          </Typography>
+        )}
       </Box>
-    </CardThemed>
+    </Box>
   )
 }

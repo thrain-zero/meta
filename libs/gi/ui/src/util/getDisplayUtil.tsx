@@ -1,3 +1,8 @@
+import {
+  BarChartIcon,
+  DashboardCustomizeIcon,
+  GroupsIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { ColorText, ImgIcon } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import {
@@ -16,9 +21,6 @@ import { getCharSheet } from '@genshin-optimizer/gi/sheets'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import type { DisplaySub } from '@genshin-optimizer/gi/wr'
 import { input } from '@genshin-optimizer/gi/wr'
-import BarChartIcon from '@mui/icons-material/BarChart'
-import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize'
-import GroupsIcon from '@mui/icons-material/Groups'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import { ArtifactSetName, WeaponName } from '../components'

@@ -1,3 +1,4 @@
+import { KeyboardArrowDownIcon } from '@genshin-optimizer/common/svgicons'
 import type { CardBackgroundColor } from '@genshin-optimizer/common/ui'
 import {
   CardHeaderCustom,
@@ -11,7 +12,6 @@ import type {
   IDocumentHeader,
   IDocumentText,
 } from '@genshin-optimizer/gi/sheets'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import type { SxProps } from '@mui/material'
 import { Box, Collapse, Divider, Typography } from '@mui/material'
 import { useContext, useState } from 'react'

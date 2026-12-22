@@ -1,4 +1,4 @@
-import SortIcon from '@mui/icons-material/Sort'
+import { SortIcon } from '@genshin-optimizer/common/svgicons'
 import type { ButtonGroupProps } from '@mui/material'
 import { Box, Button, ButtonGroup, MenuItem } from '@mui/material'
 import { Trans, useTranslation } from 'react-i18next'

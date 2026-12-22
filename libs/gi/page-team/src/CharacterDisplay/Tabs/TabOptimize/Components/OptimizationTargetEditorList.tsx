@@ -1,13 +1,13 @@
+import {
+  CheckBoxIcon as CheckBox,
+  CheckBoxOutlineBlankIcon as CheckBoxOutlineBlank,
+  DeleteForeverIcon as DeleteForever,
+} from '@genshin-optimizer/common/svgicons'
 import { NumberInputLazy } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
 import type { StatFilterSetting, StatFilters } from '@genshin-optimizer/gi/db'
 import { DataContext, resolveInfo } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import {
-  CheckBox,
-  CheckBoxOutlineBlank,
-  DeleteForever,
-} from '@mui/icons-material'
 import {
   Box,
   Button,

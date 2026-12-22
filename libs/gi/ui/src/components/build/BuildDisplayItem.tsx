@@ -4,6 +4,14 @@ import {
 } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
+  CheckBoxIcon,
+  CheckBoxOutlineBlankIcon,
+  CheckroomIcon as Checkroom,
+  CheckroomIcon,
+  ChevronRightIcon as ChevronRight,
+  ExpandMoreIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   BootstrapTooltip,
   CardThemed,
   ModalWrapper,
@@ -31,11 +39,6 @@ import {
 } from '@genshin-optimizer/gi/db-ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import { Checkroom, ChevronRight } from '@mui/icons-material'
-import CheckBoxIcon from '@mui/icons-material/CheckBox'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import type { Theme } from '@mui/material'
 import { Box, Button, CardContent, Skeleton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'

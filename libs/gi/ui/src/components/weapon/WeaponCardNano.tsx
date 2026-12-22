@@ -1,3 +1,4 @@
+import { BusinessCenterIcon } from '@genshin-optimizer/common/svgicons'
 import {
   BootstrapTooltip,
   ConditionalWrapper,
@@ -13,7 +14,6 @@ import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
 import { dataObjForWeapon, input } from '@genshin-optimizer/gi/wr'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import { Box, CardActionArea, Chip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useMemo } from 'react'
@@ -51,7 +51,7 @@ export function WeaponCardNano({
         <Box
           component="img"
           src={imgAssets.weaponTypes[weaponTypeKey]}
-          sx={{ width: '25%', height: 'auto', opacity: 0.7 }}
+          sx={{ width: 40, height: 40, opacity: 0.6 }}
         />
       </Box>
     )

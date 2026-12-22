@@ -1,4 +1,5 @@
 import { useDataEntryBase } from '@genshin-optimizer/common/database-ui'
+import { SearchIcon, StarRoundedIcon } from '@genshin-optimizer/common/svgicons'
 import { ColorText, ImgIcon, useInfScroll } from '@genshin-optimizer/common/ui'
 import { handleMultiSelect } from '@genshin-optimizer/common/util'
 import { artifactDefIcon } from '@genshin-optimizer/gi/assets'
@@ -8,8 +9,6 @@ import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { i18n, Translate } from '@genshin-optimizer/gi/i18n'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { ArtifactSetName } from '@genshin-optimizer/gi/ui'
-import SearchIcon from '@mui/icons-material/Search'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import type { Palette } from '@mui/material'
 import {
   Box,

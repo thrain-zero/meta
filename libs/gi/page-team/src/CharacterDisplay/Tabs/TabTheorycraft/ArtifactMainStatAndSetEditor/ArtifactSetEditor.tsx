@@ -1,4 +1,8 @@
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
+import {
+  ClearIcon,
+  InfoIcon,
+  iconInlineProps,
+} from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   DropdownButton,
@@ -12,8 +16,6 @@ import {
   ArtifactSetTooltip,
   SetEffectDisplay,
 } from '@genshin-optimizer/gi/ui'
-import ClearIcon from '@mui/icons-material/Clear'
-import InfoIcon from '@mui/icons-material/Info'
 import { Box, Button, ButtonGroup, MenuItem, Stack } from '@mui/material'
 import { useCallback, useContext, useMemo } from 'react'
 import { BuildTcContext } from '../../../../BuildTcContext'

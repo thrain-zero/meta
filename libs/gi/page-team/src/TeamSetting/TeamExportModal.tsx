@@ -1,3 +1,4 @@
+import { CloseIcon, InfoIcon } from '@genshin-optimizer/common/svgicons'
 import {
   BootstrapTooltip,
   CardThemed,
@@ -28,8 +29,6 @@ import {
   OptimizationTargetDisplay,
   useCharData,
 } from '@genshin-optimizer/gi/ui'
-import CloseIcon from '@mui/icons-material/Close'
-import InfoIcon from '@mui/icons-material/Info'
 import {
   Alert,
   Box,

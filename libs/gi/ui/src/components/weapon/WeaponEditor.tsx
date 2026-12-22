@@ -1,5 +1,10 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
+  CloseIcon,
+  LockIcon as Lock,
+  LockOpenIcon as LockOpen,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ModalWrapper,
   StarsDisplay,
@@ -26,8 +31,6 @@ import {
 } from '@genshin-optimizer/gi/stats'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
 import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
-import { Lock, LockOpen } from '@mui/icons-material'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   Button,

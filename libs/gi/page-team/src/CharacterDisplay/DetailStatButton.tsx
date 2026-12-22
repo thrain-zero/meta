@@ -1,7 +1,7 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { BarChartIcon } from '@genshin-optimizer/common/svgicons'
 import { SqBadge } from '@genshin-optimizer/common/ui'
 import { TeamCharacterContext } from '@genshin-optimizer/gi/db-ui'
-import BarChartIcon from '@mui/icons-material/BarChart'
 import type { ButtonProps } from '@mui/material'
 import { Button } from '@mui/material'
 import { useContext } from 'react'

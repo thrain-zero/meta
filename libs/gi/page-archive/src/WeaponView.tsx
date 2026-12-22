@@ -1,3 +1,4 @@
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ModalWrapper,
@@ -17,7 +18,6 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   CardContent,

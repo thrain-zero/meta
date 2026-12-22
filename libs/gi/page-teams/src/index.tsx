@@ -2,6 +2,11 @@ import {
   useDataEntryBase,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
+import {
+  AddIcon,
+  GroupsIcon,
+  UploadIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { useTitle } from '@genshin-optimizer/common/ui'
 import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
 import {
@@ -18,9 +23,6 @@ import {
   SortControl,
   TeamCard,
 } from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import GroupsIcon from '@mui/icons-material/Groups'
-import UploadIcon from '@mui/icons-material/Upload'
 import {
   Alert,
   Box,
@@ -155,8 +157,8 @@ export default function PageTeams() {
           {teamIds.length ? (
             <InfiniteGrid
               ids={teamIds}
-              minWidth={340}
-              itemHeight={360}
+              minWidth={270}
+              itemHeight={210}
               renderItem={(teamId) => (
                 <TeamCard
                   teamId={teamId}

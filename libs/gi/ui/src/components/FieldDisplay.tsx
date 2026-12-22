@@ -1,3 +1,4 @@
+import { GroupsIcon, HelpIcon } from '@genshin-optimizer/common/svgicons'
 import {
   BootstrapTooltip,
   type CardBackgroundColor,
@@ -14,8 +15,6 @@ import type {
   IFieldDisplay,
 } from '@genshin-optimizer/gi/sheets'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import GroupsIcon from '@mui/icons-material/Groups'
-import HelpIcon from '@mui/icons-material/Help'
 import type { ListProps, PaletteColor, Theme } from '@mui/material'
 import {
   Box,
@@ -204,7 +203,7 @@ export function NodeFieldDisplay({
         ...(emphasize && {
           boxShadow: (theme: Theme) =>
             `inset 3px 0 0 ${theme.palette.accent.main}`,
-          bgcolor: 'rgba(220, 181, 107, 0.14)',
+          bgcolor: 'rgba(245, 207, 133, 0.14)',
         }),
         py: 0.25,
         textDecoration: strikethrough ? 'line-through' : undefined,

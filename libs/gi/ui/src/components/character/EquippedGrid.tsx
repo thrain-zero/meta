@@ -1,6 +1,6 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, ImgIcon } from '@genshin-optimizer/common/ui'
+import { AddIcon, SwapHorizIcon } from '@genshin-optimizer/common/svgicons'
+import { ImgIcon, tokens } from '@genshin-optimizer/common/ui'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSlotKey,
@@ -8,16 +8,15 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
-import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import {
   Box,
   Button,
-  CardContent,
-  Divider,
+  ButtonBase,
   Grid,
   Tooltip,
   Typography,
 } from '@mui/material'
+import type { ReactNode } from 'react'
 import { Suspense, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArtifactCard, ArtifactEditor } from '../artifact'
@@ -141,6 +140,64 @@ export function EquippedGrid({
     </Box>
   )
 }
+/** Compact stand-in for a slot with nothing in it */
+function EmptySlot({
+  icon,
+  label,
+  hint,
+  onClick,
+}: {
+  icon: ReactNode
+  label: string
+  hint: string
+  onClick: () => void
+}) {
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={{
+        width: '100%',
+        minHeight: 108,
+        justifyContent: 'flex-start',
+        gap: 1.75,
+        p: 1.5,
+        borderRadius: 2,
+        textAlign: 'left',
+        border: `1.5px dashed ${tokens.lineStrong}`,
+        bgcolor: 'rgba(5, 8, 24, 0.22)',
+        transition: 'border-color 0.15s, background-color 0.15s',
+        '&:hover': {
+          borderColor: 'accent.main',
+          bgcolor: 'rgba(245, 207, 133, 0.07)',
+        },
+      }}
+    >
+      <Box
+        sx={{
+          display: 'grid',
+          placeItems: 'center',
+          width: 60,
+          height: 60,
+          flexShrink: 0,
+          borderRadius: '50%',
+          bgcolor: 'rgba(226, 233, 255, 0.08)',
+          fontSize: 32,
+          lineHeight: 0,
+        }}
+      >
+        {icon}
+      </Box>
+      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+        <Typography sx={{ fontWeight: 650 }}>{label}</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {hint}
+        </Typography>
+      </Box>
+      <AddIcon sx={{ color: 'accent.main' }} />
+    </ButtonBase>
+  )
+}
+
 export function WeaponSwapCard({
   weaponId,
   weaponTypeKey,
@@ -150,46 +207,24 @@ export function WeaponSwapCard({
   weaponTypeKey: WeaponTypeKey
   onChangeId: (id: string) => void
 }) {
-  const { t } = useTranslation('page_weapon')
+  const { t } = useTranslation(['page_weapon', 'shell'])
   const [show, onOpen, onClose] = useBoolState()
   return (
-    <CardThemed
-      bgt="light"
-      sx={{
-        height: '100%',
-        width: '100%',
-        minHeight: 300,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <CardContent>
-        <Typography>
-          <ImgIcon src={imgAssets.weaponTypes[weaponTypeKey]} />{' '}
-          {t(`weaponType.${weaponTypeKey}`)}
-        </Typography>
-      </CardContent>
-      <Divider />
-      <Box
-        sx={{
-          flexGrow: 1,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <WeaponSwapModal
-          weaponId={weaponId}
-          weaponTypeKey={weaponTypeKey}
-          show={show}
-          onClose={onClose}
-          onChangeId={onChangeId}
-        />
-        <Button onClick={onOpen} color="info" sx={{ borderRadius: '1em' }}>
-          <SwapHorizIcon sx={{ height: 100, width: 100 }} />
-        </Button>
-      </Box>
-    </CardThemed>
+    <>
+      <WeaponSwapModal
+        weaponId={weaponId}
+        weaponTypeKey={weaponTypeKey}
+        show={show}
+        onClose={onClose}
+        onChangeId={onChangeId}
+      />
+      <EmptySlot
+        icon={<ImgIcon src={imgAssets.weaponTypes[weaponTypeKey]} alt="" />}
+        label={t(`page_weapon:weaponType.${weaponTypeKey}`)}
+        hint={t('shell:equip.weapon')}
+        onClick={onOpen}
+      />
+    </>
   )
 }
 
@@ -201,45 +236,25 @@ export function ArtSwapCard({
   onChangeId: (id: string | null) => void
 }) {
   const [show, onOpen, onClose] = useBoolState()
-  const { t } = useTranslation('artifact')
+  const { t } = useTranslation(['artifact', 'shell'])
   return (
-    <CardThemed
-      bgt="light"
-      sx={{
-        height: '100%',
-        width: '100%',
-        minHeight: 300,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <CardContent>
-        <Typography>
-          <SlotIcon iconProps={iconInlineProps} slotKey={slotKey} />{' '}
-          {t(`slotName.${slotKey}`)}
-        </Typography>
-      </CardContent>
-      <Divider />
-      <Box
-        sx={{
-          flexGrow: 1,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <ArtifactSwapModal
-          artId=""
-          slotKey={slotKey}
-          show={show}
-          onClose={onClose}
-          onChangeId={onChangeId}
-        />
-        <Button onClick={onOpen} color="info" sx={{ borderRadius: '1em' }}>
-          <SwapHorizIcon sx={{ height: 100, width: 100 }} />
-        </Button>
-      </Box>
-    </CardThemed>
+    <>
+      <ArtifactSwapModal
+        artId=""
+        slotKey={slotKey}
+        show={show}
+        onClose={onClose}
+        onChangeId={onChangeId}
+      />
+      <EmptySlot
+        icon={
+          <SlotIcon iconProps={{ fontSize: 'inherit' }} slotKey={slotKey} />
+        }
+        label={t(`artifact:slotName.${slotKey}`)}
+        hint={t('shell:equip.artifact')}
+        onClick={onOpen}
+      />
+    </>
   )
 }
 function ArtifactSwapButton({

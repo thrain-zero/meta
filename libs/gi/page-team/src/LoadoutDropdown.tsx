@@ -1,4 +1,5 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { PersonIcon } from '@genshin-optimizer/common/svgicons'
 import type { DropdownButtonProps } from '@genshin-optimizer/common/ui'
 import {
   CardThemed,
@@ -8,7 +9,6 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
-import PersonIcon from '@mui/icons-material/Person'
 import {
   Box,
   Button,

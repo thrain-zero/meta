@@ -1,5 +1,14 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
+import {
+  BlockIcon,
+  CheckBoxIcon as CheckBox,
+  CheckBoxOutlineBlankIcon as CheckBoxOutlineBlank,
+  CloseIcon,
+  iconInlineProps,
+  ReplayIcon as Replay,
+  ShowChartIcon,
+  StarRoundedIcon,
+} from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ColorText,
@@ -48,11 +57,6 @@ import { UIData } from '@genshin-optimizer/gi/uidata'
 import { setKeysByRarities } from '@genshin-optimizer/gi/util'
 import { constant } from '@genshin-optimizer/gi/wr'
 import { allNonstackBuffs } from '@genshin-optimizer/gi/wr-types'
-import { CheckBox, CheckBoxOutlineBlank, Replay } from '@mui/icons-material'
-import BlockIcon from '@mui/icons-material/Block'
-import CloseIcon from '@mui/icons-material/Close'
-import ShowChartIcon from '@mui/icons-material/ShowChart'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import {
   Box,
   Button,

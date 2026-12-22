@@ -1,4 +1,9 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  CloseIcon,
+  ContentPasteIcon,
+  UploadFileIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, tokens } from '@genshin-optimizer/common/ui'
 import {
   ArtCharDatabase,
@@ -7,9 +12,6 @@ import {
   type MergeResultCounter,
 } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
-import CloseIcon from '@mui/icons-material/Close'
-import ContentPasteIcon from '@mui/icons-material/ContentPaste'
-import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   Alert,
   Box,
@@ -192,7 +194,7 @@ export function UploadCard({
             borderRadius: 1.5,
             border: '2px dashed',
             borderColor: dragging ? 'accent.main' : tokens.lineStrong,
-            bgcolor: dragging ? 'rgba(220, 181, 107, 0.08)' : 'transparent',
+            bgcolor: dragging ? 'rgba(245, 207, 133, 0.08)' : 'transparent',
             cursor: 'pointer',
             textAlign: 'center',
             '&:hover': { borderColor: 'text.secondary' },

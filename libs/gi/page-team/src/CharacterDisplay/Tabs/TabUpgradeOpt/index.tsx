@@ -1,5 +1,9 @@
 import { useForceUpdate } from '@genshin-optimizer/common/react-util'
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
+import {
+  AddIcon,
+  ExpandMoreIcon,
+  iconInlineProps,
+} from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ImgIcon,
@@ -60,8 +64,6 @@ import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { dynamicData, mergeData, optimize } from '@genshin-optimizer/gi/wr'
-import AddIcon from '@mui/icons-material/Add'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
   AccordionDetails,

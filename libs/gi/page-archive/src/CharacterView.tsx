@@ -1,3 +1,4 @@
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -11,7 +12,6 @@ import {
   CharIconSide,
   DocumentDisplay,
 } from '@genshin-optimizer/gi/ui'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   CardContent,

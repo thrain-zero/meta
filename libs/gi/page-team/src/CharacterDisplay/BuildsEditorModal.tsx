@@ -1,3 +1,8 @@
+import {
+  AddIcon,
+  CheckroomIcon,
+  CloseIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -5,9 +10,6 @@ import {
   EquippedBuildInfoAlert,
   TCBuildInfoAlert,
 } from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   Button,

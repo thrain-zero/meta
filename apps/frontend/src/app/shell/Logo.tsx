@@ -1,33 +1,72 @@
 import { Box } from '@mui/material'
+import { useId } from 'react'
 
-const nodes = [
-  [8, 23.5],
-  [8, 8.5],
-  [16, 18],
-  [24, 8.5],
-  [24, 23.5],
-] as const
-
-/** An "M" drawn as linked points, for the matrix in the site's name. */
+/**
+ * Celestia's floating island under a thinking star: the star is an open eye
+ * and its orbits are the paths of an atom or a neural network.
+ * Keep in step with public/favicon.svg.
+ */
 export function Logo({ size = 28 }: { size?: number }) {
+  // Several logos can be on the page, and hidden ones cannot share gradients
+  const id = useId()
   return (
     <Box
       component="svg"
-      viewBox="0 0 32 32"
+      viewBox="0 0 64 64"
       aria-hidden
       sx={{ width: size, height: size, flexShrink: 0, display: 'block' }}
     >
-      <rect width="32" height="32" rx="9" fill="#dcb56b" />
-      <polyline
-        points={nodes.map((n) => n.join(',')).join(' ')}
+      <defs>
+        <radialGradient id={`${id}sky`} cx=".5" cy=".36" r=".72">
+          <stop offset="0" stopColor="#5468c8" />
+          <stop offset=".5" stopColor="#243072" />
+          <stop offset="1" stopColor="#0d1235" />
+        </radialGradient>
+        <linearGradient id={`${id}gold`} x1="0" y1="0" x2=".7" y2="1">
+          <stop offset="0" stopColor="#fff1c9" />
+          <stop offset=".5" stopColor="#f2cb7c" />
+          <stop offset="1" stopColor="#bd873c" />
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="32" r="30.5" fill={`url(#${id}sky)`} />
+      <circle
+        cx="32"
+        cy="32"
+        r="29.2"
         fill="none"
-        stroke="#1d1608"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
+        stroke={`url(#${id}gold)`}
+        strokeWidth="2.6"
       />
-      {nodes.map(([cx, cy]) => (
-        <circle key={`${cx},${cy}`} cx={cx} cy={cy} r="2.7" fill="#1d1608" />
-      ))}
+      <g fill="none" stroke="#a9dcff" strokeWidth="1.7">
+        <ellipse
+          cx="32"
+          cy="24.5"
+          rx="19"
+          ry="7"
+          transform="rotate(-24 32 24.5)"
+        />
+        <ellipse
+          cx="32"
+          cy="24.5"
+          rx="19"
+          ry="7"
+          transform="rotate(24 32 24.5)"
+        />
+      </g>
+      <path
+        d="M32 7.5 35.2 21.3 45 24.5 35.2 27.7 32 41.5 28.8 27.7 19 24.5 28.8 21.3Z"
+        fill="#fffaf0"
+      />
+      <circle cx="32" cy="24.5" r="2.6" fill="#243072" />
+      <path
+        d="M13.5 41.5 20 39.5 25 41 32 39.5 39 41 44 39.5 50.5 41.5 45 46.5 40 47.5 36.5 53.5 32 59 28 52.5 23.5 48 18.5 46.5Z"
+        fill={`url(#${id}gold)`}
+      />
+      <path
+        d="M32 39.5V59L28 52.5 23.5 48 18.5 46.5 13.5 41.5 20 39.5 25 41Z"
+        fill="#fff"
+        opacity=".25"
+      />
     </Box>
   )
 }

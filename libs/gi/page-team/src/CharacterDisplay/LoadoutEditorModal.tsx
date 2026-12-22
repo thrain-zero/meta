@@ -1,3 +1,4 @@
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ModalWrapper,
@@ -7,7 +8,6 @@ import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { LoadoutIcon, LoadoutInfoAlert } from '@genshin-optimizer/gi/ui'
-import CloseIcon from '@mui/icons-material/Close'
 import { CardContent, CardHeader, Divider, IconButton } from '@mui/material'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'

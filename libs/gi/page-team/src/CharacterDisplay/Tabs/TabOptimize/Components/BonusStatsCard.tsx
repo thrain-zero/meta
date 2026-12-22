@@ -1,4 +1,5 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { BarChartIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { TeamCharacterContext } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -8,7 +9,6 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import BarChartIcon from '@mui/icons-material/BarChart'
 import { Button, CardHeader, Divider } from '@mui/material'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'

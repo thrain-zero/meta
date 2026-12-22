@@ -5,7 +5,6 @@
     "inventory": "Inventory",
     "reference": "Reference",
     "help": "Help",
-    "data": "Settings",
     "more": "More"
   },
   "common": {
@@ -69,7 +68,9 @@
     "sampleNote": "You are exploring a sample inventory with made-up artifacts.",
     "sampleClear": "Clear the sample",
     "sampleClearTitle": "Clear the sample inventory?",
-    "sampleClearBody": "Everything in this save slot is removed, including teams you made while exploring."
+    "sampleClearBody": "Everything in this save slot is removed, including teams you made while exploring.",
+    "uid": "Import from UID",
+    "database": "Database"
   },
   "optimize": {
     "title": "Who do you want to optimize?",
@@ -107,14 +108,14 @@
     "optMerge": "Match items I already have, so upgrades are not duplicated",
     "confirm": "Import inventory",
     "done": "Inventory imported",
-    "storageFull": "Your browser has no room left for this inventory, so nothing was changed. Erase an unused save slot in Data & settings and try again."
+    "storageFull": "Your browser has no room left for this inventory, so nothing was changed. Erase an unused save slot under Database on the Home page and try again."
   },
   "slots": {
     "title": "Save slots",
-    "desc": "Keep separate inventories, for example for a second account. Everything is stored in this browser only, so download a backup now and then.",
-    "name": "Slot {{index}} name",
+    "desc": "Four separate saves, for example one per account. They are kept in this browser only, so download a backup now and then.",
+    "name": "Name of this save",
     "inUse": "In use",
-    "use": "Switch to this",
+    "use": "Tap to switch",
     "saved": "Last changed {{date}}",
     "empty": "Empty",
     "import": "Import",
@@ -124,15 +125,9 @@
     "copyFailed": "Your browser blocked the clipboard. Use Download backup instead.",
     "erase": "Erase this slot",
     "eraseTitle": "Erase \"{{name}}\"?",
-    "eraseBody": "Characters, artifacts, weapons and teams in this slot are deleted for good. Download a backup first if you might need them."
-  },
-  "settings": {
-    "title": "Data & settings",
-    "language": "Language",
-    "languageDesc": "Game names are translated in every language. Some newer screens are English only.",
-    "storage": "Browser storage",
-    "traveler": "Traveler",
-    "travelerDesc": "Used for names and pictures."
+    "eraseBody": "Characters, artifacts, weapons and teams in this slot are deleted for good. Download a backup first if you might need them.",
+    "characters_one": "{{count}} character",
+    "characters_other": "{{count}} characters"
   },
   "filters": {
     "title": "Filters",
@@ -204,7 +199,8 @@
     "emptyBody": "Put characters together to include their buffs in the damage numbers.",
     "search": "Search teams",
     "with": "With characters",
-    "importFailed": "This is not a team export. Copy the text from \"Export Team\" and paste it here."
+    "importFailed": "This is not a team export. Copy the text from \"Export Team\" and paste it here.",
+    "emptySlot": "Empty spot"
   },
   "bulk": {
     "menu": "Bulk actions",
@@ -304,18 +300,6 @@
     "effects": "Team effects",
     "effectsHelp": "Resonance and reactions apply automatically. Tick the ones that depend on the situation."
   },
-  "tools": {
-    "desc": "Small helpers for daily play.",
-    "resin": "Resin",
-    "resinFull": "Resin is full",
-    "resinNext": "Next point in {{next}}. Full on {{full}}.",
-    "resinFullIn": "Full in {{time}}",
-    "resinEmpty": "Empty",
-    "resinFill": "Full",
-    "resinNote": "Type your current resin, then tap a cost when you spend it. This can be up to 8 minutes behind the game.",
-    "serverTime": "Server time",
-    "reset": "Daily reset in {{time}}. You regain {{resin}} resin before then."
-  },
   "help": {
     "desc": "Short answers to common questions.",
     "scanner": "Automatic scanners",
@@ -348,7 +332,7 @@
     },
     "data": {
       "q": "Where is my data stored?",
-      "a": "Only in this browser. Nothing is uploaded and there are no accounts, ads or tracking. Clearing your browser data erases it, so download a backup from Data & settings."
+      "a": "Only in this browser. Nothing is uploaded and there are no accounts, ads or tracking. Clearing your browser data erases it, so download a backup from Database on the Home page."
     },
     "move": {
       "q": "Can I bring my teams over from Genshin Optimizer?",
@@ -413,5 +397,46 @@
       "text": "On PC, a scanner app can read your whole inventory for you."
     }
   },
-  "copyFailed": "Your browser blocked the clipboard, so nothing was copied."
+  "copyFailed": "Your browser blocked the clipboard, so nothing was copied.",
+  "equip": {
+    "weapon": "Choose a weapon",
+    "artifact": "Choose an artifact",
+    "empty": "Empty"
+  },
+  "uid": {
+    "title": "Import from UID",
+    "desc": "Brings in the characters shown on your in-game profile, with their weapon, artifacts, talents and constellations.",
+    "label": "Your UID",
+    "hint": "9 or 10 digits, at the bottom right of the game screen",
+    "fetch": "Find characters",
+    "loading": "Reading profile",
+    "setup": "In the game, open your profile, add characters to the showcase and turn on \"Show Character Details\". Changes can take a few minutes to appear.",
+    "invalid": "That does not look like a UID. It has 9 or 10 digits.",
+    "manualTitle": "One extra step for now",
+    "manualDesc": "Open your profile data in a new tab, select everything on that page, copy it, and paste it here.",
+    "manualOpen": "Open my profile data",
+    "manualLabel": "Paste the copied text",
+    "manualBad": "This is not profile data. Copy the whole page, from the first { to the last }.",
+    "found": "{{name}}, Adventure Rank {{level}}",
+    "foundNoName": "Profile found",
+    "pick": "Untick anyone you do not want to bring in.",
+    "keeps": "Everything else in your database stays. Characters, weapons and artifacts you already have are updated.",
+    "gear_one": "{{count}} artifact",
+    "gear_other": "{{count}} artifacts",
+    "skipped": "Not supported yet and left out: {{items}}",
+    "talentsUnknown": "Talent levels could not be read for {{names}}. Set them on their character page.",
+    "confirm_one": "Import {{count}} character",
+    "confirm_other": "Import {{count}} characters",
+    "done_one": "{{count}} character imported",
+    "done_other": "{{count}} characters imported",
+    "back": "Use a different UID",
+    "error": {
+      "hidden": "This profile shows no character details. Turn on \"Show Character Details\" in the game, wait a few minutes and try again.",
+      "notFound": "No player has this UID. Check the digits and try again.",
+      "maintenance": "Profiles cannot be read while the game is being updated. Try again after maintenance.",
+      "busy": "Too many requests right now. Wait a minute and try again.",
+      "network": "The profile service did not answer. Check your connection and try again.",
+      "failed": "The import did not work, so nothing was changed."
+    }
+  }
 }

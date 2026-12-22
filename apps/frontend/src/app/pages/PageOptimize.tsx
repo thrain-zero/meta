@@ -2,6 +2,11 @@ import {
   useDataManagerKeys,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
+import {
+  AddIcon,
+  CloseIcon,
+  PersonAddIcon,
+} from '@genshin-optimizer/common/svgicons'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import {
   allElementKeys,
@@ -17,9 +22,6 @@ import {
   PageHeader,
   SearchField,
 } from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import PersonAddIcon from '@mui/icons-material/PersonAdd'
 import {
   Box,
   Button,

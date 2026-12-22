@@ -4,6 +4,11 @@ import {
   useMediaQueryUp,
 } from '@genshin-optimizer/common/react-util'
 import {
+  AddIcon,
+  CloseIcon,
+  RemoveCircleIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ImgIcon,
   ModalWrapper,
@@ -22,9 +27,6 @@ import {
   initialFilterOption,
 } from '@genshin-optimizer/gi/schema'
 import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import RemoveCircleIcon from '@mui/icons-material/RemoveCircle'
 import {
   Box,
   Button,

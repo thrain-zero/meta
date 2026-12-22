@@ -72,7 +72,7 @@ function ErrorPage({ error }: { error: Error }) {
           component="pre"
           sx={{
             overflowX: 'auto',
-            fontSize: '0.8125rem',
+            fontSize: '0.9375rem',
             whiteSpace: 'pre-wrap',
           }}
         >

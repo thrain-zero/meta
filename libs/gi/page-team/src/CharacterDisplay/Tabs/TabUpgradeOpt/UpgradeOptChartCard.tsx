@@ -2,6 +2,7 @@ import {
   useBoolState,
   useForceUpdate,
 } from '@genshin-optimizer/common/react-util'
+import { CheckroomIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, SqBadge } from '@genshin-optimizer/common/ui'
 import { objMap, range } from '@genshin-optimizer/common/util'
 import {
@@ -23,7 +24,6 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
 import {
   Box,
   Button,

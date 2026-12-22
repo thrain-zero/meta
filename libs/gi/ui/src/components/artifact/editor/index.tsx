@@ -1,5 +1,18 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import {
+  AddIcon as Add,
+  ChevronRightIcon as ChevronRight,
+  CloseIcon,
+  DeleteForeverIcon,
+  HelpIcon,
+  LockIcon,
+  LockOpenIcon,
+  PhotoCameraIcon as PhotoCamera,
+  ReplayIcon as Replay,
+  ShuffleIcon as Shuffle,
+  UpdateIcon as Update,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   DropdownButton,
   ImgIcon,
@@ -34,19 +47,6 @@ import {
   getMainStatDisplayStr,
   randomizeArtifact,
 } from '@genshin-optimizer/gi/util'
-import {
-  Add,
-  ChevronRight,
-  PhotoCamera,
-  Replay,
-  Shuffle,
-  Update,
-} from '@mui/icons-material'
-import CloseIcon from '@mui/icons-material/Close'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import HelpIcon from '@mui/icons-material/Help'
-import LockIcon from '@mui/icons-material/Lock'
-import LockOpenIcon from '@mui/icons-material/LockOpen'
 import {
   Alert,
   Box,

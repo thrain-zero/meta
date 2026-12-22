@@ -3,6 +3,7 @@ import {
   useBoolState,
   useMediaQueryUp,
 } from '@genshin-optimizer/common/react-util'
+import { AddIcon, CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   InfoTooltip,
@@ -25,8 +26,6 @@ import {
   OptimizationIcon,
 } from '@genshin-optimizer/gi/ui'
 import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   Button,

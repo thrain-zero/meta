@@ -1,3 +1,4 @@
+import { BusinessCenterIcon } from '@genshin-optimizer/common/svgicons'
 import {
   BootstrapTooltip,
   ColorText,
@@ -14,7 +15,6 @@ import {
   artDisplayValue,
   getMainStatDisplayStr,
 } from '@genshin-optimizer/gi/util'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import {
   alpha,
   Box,
@@ -70,7 +70,7 @@ export function ArtifactCardNano({
         <Box
           component="img"
           src={imgAssets.slot[pSlotKey]}
-          sx={{ width: '25%', height: 'auto', opacity: 0.7 }}
+          sx={{ width: 40, height: 40, opacity: 0.6 }}
         />
       </Box>
     )

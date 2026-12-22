@@ -1,7 +1,9 @@
+import {
+  CheckBoxIcon,
+  CheckBoxOutlineBlankIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { DropdownButton, SqBadge } from '@genshin-optimizer/common/ui'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
-import CheckBoxIcon from '@mui/icons-material/CheckBox'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 import type { ButtonGroupProps } from '@mui/material'
 import { Button, ButtonGroup, MenuItem } from '@mui/material'
 import { useContext } from 'react'

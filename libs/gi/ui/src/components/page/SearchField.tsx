@@ -1,5 +1,4 @@
-import ClearIcon from '@mui/icons-material/Clear'
-import SearchIcon from '@mui/icons-material/Search'
+import { ClearIcon, SearchIcon } from '@genshin-optimizer/common/svgicons'
 import type { SxProps, Theme } from '@mui/material'
 import { IconButton, InputAdornment, TextField } from '@mui/material'
 import { useTranslation } from 'react-i18next'
@@ -22,7 +21,7 @@ export function SearchField({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={label}
-      sx={sx}
+      sx={[{ flexBasis: 180, minWidth: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
       slotProps={{
         htmlInput: { 'aria-label': label },
         input: {

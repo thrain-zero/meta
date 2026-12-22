@@ -2,6 +2,12 @@ import {
   useDataEntryBase,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
+import {
+  AddIcon,
+  HardwareIcon,
+  LockIcon,
+  LockOpenIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { ImgIcon, StarsDisplay } from '@genshin-optimizer/common/ui'
 import {
   bulkCatTotal,
@@ -39,10 +45,6 @@ import {
   weaponSortConfigs,
   weaponSortMap,
 } from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import HardwareIcon from '@mui/icons-material/Hardware'
-import LockIcon from '@mui/icons-material/Lock'
-import LockOpenIcon from '@mui/icons-material/LockOpen'
 import { Box, Button, Typography } from '@mui/material'
 import {
   Suspense,
@@ -375,7 +377,7 @@ export default function PageWeapon() {
             <InfiniteGrid
               ids={weaponIds}
               minWidth={260}
-              itemHeight={250}
+              itemHeight={190}
               renderItem={(id) => (
                 <WeaponCard
                   weaponId={id}

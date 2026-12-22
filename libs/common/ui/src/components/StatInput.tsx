@@ -1,4 +1,4 @@
-import ReplayIcon from '@mui/icons-material/Replay'
+import { ReplayIcon } from '@genshin-optimizer/common/svgicons'
 import type { ButtonGroupProps } from '@mui/material'
 import { Button, ButtonGroup, styled } from '@mui/material'
 import type { ReactNode } from 'react'

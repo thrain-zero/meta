@@ -3,6 +3,7 @@ import {
   useDataManagerKeys,
 } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper, SqBadge } from '@genshin-optimizer/common/ui'
 import { bulkCatTotal, filterFunction } from '@genshin-optimizer/common/util'
 import type {
@@ -35,7 +36,6 @@ import {
   SillyContext,
   WeaponToggle,
 } from '@genshin-optimizer/gi/ui'
-import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   Button,

@@ -1,6 +1,5 @@
+import { CloseIcon, FilterListIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
-import CloseIcon from '@mui/icons-material/Close'
-import FilterListIcon from '@mui/icons-material/FilterList'
 import {
   Badge,
   Box,
@@ -57,7 +56,7 @@ export function FilterLayout({
         display: 'grid',
         gridTemplateColumns: {
           xs: 'minmax(0, 1fr)',
-          lg: '320px minmax(0, 1fr)',
+          lg: '288px minmax(0, 1fr)',
         },
         gap: 2.5,
         alignItems: 'start',

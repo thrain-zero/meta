@@ -1,9 +1,11 @@
+import {
+  DashboardCustomizeIcon,
+  InfoIcon,
+  PersonIcon,
+  SettingsIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
 import { useDatabase, useOptConfig } from '@genshin-optimizer/gi/db-ui'
-import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize'
-import InfoIcon from '@mui/icons-material/Info'
-import PersonIcon from '@mui/icons-material/Person'
-import SettingsIcon from '@mui/icons-material/Settings'
 import { Box, CardContent, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'

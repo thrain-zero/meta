@@ -1,10 +1,12 @@
+import {
+  CloseIcon,
+  DashboardCustomizeIcon,
+  DeleteForeverIcon,
+  GroupsIcon,
+  InfoIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import CloseIcon from '@mui/icons-material/Close'
-import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import GroupsIcon from '@mui/icons-material/Groups'
-import InfoIcon from '@mui/icons-material/Info'
 import {
   Box,
   Button,

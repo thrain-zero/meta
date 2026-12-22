@@ -1,10 +1,9 @@
+import { FemaleIcon, MaleIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CharacterContext,
   useDatabase,
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
-import FemaleIcon from '@mui/icons-material/Female'
-import MaleIcon from '@mui/icons-material/Male'
 import { Button } from '@mui/material'
 import { useCallback, useContext } from 'react'
 import { useTranslation } from 'react-i18next'

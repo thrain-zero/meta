@@ -1,6 +1,6 @@
+import { BusinessCenterIcon } from '@genshin-optimizer/common/svgicons'
 import type { CharacterKey, LocationKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import type { TypographyProps } from '@mui/material'
 import { Box, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'

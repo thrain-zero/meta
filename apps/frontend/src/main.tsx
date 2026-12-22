@@ -1,3 +1,4 @@
+import '@fontsource/philosopher/700.css'
 import '@fontsource-variable/hanken-grotesk/index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

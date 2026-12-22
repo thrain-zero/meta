@@ -1,8 +1,10 @@
 import { useDataManagerEntries } from '@genshin-optimizer/common/database-ui'
+import {
+  CloseIcon,
+  DeleteForeverIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
-import CloseIcon from '@mui/icons-material/Close'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import {
   Alert,
   Box,

@@ -1,3 +1,8 @@
+import {
+  CheckroomIcon,
+  InfoIcon,
+  PersonIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { BootstrapTooltip, CardThemed } from '@genshin-optimizer/common/ui'
 import { hexToColor } from '@genshin-optimizer/common/util'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
@@ -11,9 +16,6 @@ import {
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import InfoIcon from '@mui/icons-material/Info'
-import PersonIcon from '@mui/icons-material/Person'
 import { Box, CardActionArea, Grid, Skeleton, Typography } from '@mui/material'
 import { Suspense, useMemo } from 'react'
 import type { dataContextObj } from '../../context'

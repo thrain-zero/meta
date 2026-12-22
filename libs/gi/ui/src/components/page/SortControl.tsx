@@ -1,5 +1,7 @@
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
+import {
+  ArrowDownwardIcon,
+  ArrowUpwardIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { Box, IconButton, MenuItem, TextField, Tooltip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 

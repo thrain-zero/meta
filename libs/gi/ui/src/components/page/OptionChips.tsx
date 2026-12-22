@@ -61,7 +61,7 @@ export function OptionChips<T extends string | number>({
           {count !== undefined && (
             <Box
               component="span"
-              sx={{ opacity: 0.65, fontSize: '0.75rem', fontWeight: 500 }}
+              sx={{ opacity: 0.65, fontSize: '0.875rem', fontWeight: 500 }}
             >
               {/* totals arrive as "shown/owned"; owned is the stable number */}
               {typeof count === 'string' ? count.split('/').pop() : count}

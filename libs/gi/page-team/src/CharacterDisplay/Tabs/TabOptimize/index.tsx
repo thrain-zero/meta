@@ -7,6 +7,15 @@ import {
   useMediaQueryUp,
 } from '@genshin-optimizer/common/react-util'
 import {
+  CheckroomIcon,
+  CloseIcon as Close,
+  CloseIcon,
+  DeleteForeverIcon as DeleteForever,
+  ExpandMoreIcon,
+  ScienceIcon as Science,
+  TrendingUpIcon as TrendingUp,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ModalWrapper,
   useConstObj,
@@ -56,10 +65,6 @@ import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { dynamicData, mergeData, optimize } from '@genshin-optimizer/gi/wr'
-import { Close, DeleteForever, Science, TrendingUp } from '@mui/icons-material'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import CloseIcon from '@mui/icons-material/Close'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
   AccordionDetails,

@@ -1,6 +1,5 @@
+import { CheckIcon, ContentCopyIcon } from '@genshin-optimizer/common/svgicons'
 import { copyText } from '@genshin-optimizer/common/util'
-import CheckIcon from '@mui/icons-material/Check'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { Box, IconButton, styled } from '@mui/material'
 import { useEffect, useState } from 'react'
 

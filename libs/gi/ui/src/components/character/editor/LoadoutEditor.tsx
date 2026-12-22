@@ -1,5 +1,16 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
+  AddIcon,
+  BarChartIcon,
+  CheckroomIcon,
+  CloseIcon,
+  ContentCopyIcon,
+  DashboardCustomizeIcon,
+  DeleteForeverIcon,
+  InfoIcon,
+  PersonIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ModalWrapper,
   TextFieldLazy,
@@ -12,15 +23,6 @@ import {
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
-import AddIcon from '@mui/icons-material/Add'
-import BarChartIcon from '@mui/icons-material/BarChart'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import CloseIcon from '@mui/icons-material/Close'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import InfoIcon from '@mui/icons-material/Info'
-import PersonIcon from '@mui/icons-material/Person'
 import {
   Box,
   Button,

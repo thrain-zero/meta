@@ -1,4 +1,11 @@
 import {
+  AddIcon,
+  ArrowBackIcon,
+  CloseIcon,
+  EditIcon,
+  GroupsIcon,
+} from '@genshin-optimizer/common/svgicons'
+import {
   CardThemed,
   ModalWrapper,
   TextFieldLazy,
@@ -7,11 +14,6 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { CharacterAvatar, CharacterName } from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import CloseIcon from '@mui/icons-material/Close'
-import EditIcon from '@mui/icons-material/Edit'
-import GroupsIcon from '@mui/icons-material/Groups'
 import {
   Box,
   Button,
