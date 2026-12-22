@@ -49,6 +49,7 @@ import {
   useState,
 } from 'react'
 import { CharacterView } from './CharacterView'
+import { compactTableSx, filterBarSx } from './phoneSx'
 
 const rarties = [5, 4] as const
 export default function TabCharacter() {
@@ -128,7 +129,7 @@ export default function TabCharacter() {
   ]
   return (
     <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
+      <CardContent sx={filterBarSx}>
         <ToggleButtonGroup value={character.rarity}>
           {rarties.map((r) => (
             <ToggleButton
@@ -177,7 +178,7 @@ export default function TabCharacter() {
           }}
         />
       </CardContent>
-      <Table>
+      <Table sx={compactTableSx}>
         <TableHead>
           <TableRow>
             {columns.map(({ key, label, width }) => (

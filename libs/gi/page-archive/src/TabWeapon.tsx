@@ -57,6 +57,7 @@ import {
   useMemo,
   useState,
 } from 'react'
+import { filterBarSx, stackedTableSx } from './phoneSx'
 import { WeaponView } from './WeaponView'
 
 const rarities = [5, 4, 3, 2, 1] as const
@@ -178,7 +179,7 @@ export default function TabWeapon() {
   ]
   return (
     <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
+      <CardContent sx={filterBarSx}>
         <ToggleButtonGroup value={weapon.rarity}>
           {rarities.map((r) => (
             <ToggleButton
@@ -234,7 +235,7 @@ export default function TabWeapon() {
           }}
         />
       </CardContent>
-      <Table>
+      <Table sx={stackedTableSx(3, 'auto')}>
         <TableHead>
           <TableRow>
             {columns.map(({ key, label, width }) => (

@@ -23,6 +23,7 @@ import {
   TextField,
   ToggleButton,
   ToggleButtonGroup,
+  Typography,
 } from '@mui/material'
 import {
   Suspense,
@@ -32,6 +33,12 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  filterBarSx,
+  phoneHiddenSx,
+  phoneLabelSx,
+  stackedTableSx,
+} from './phoneSx'
 
 const maxRarities = [5, 4, 3] as const
 export default function TabArtifact() {
@@ -101,7 +108,7 @@ export default function TabArtifact() {
   )
   return (
     <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
+      <CardContent sx={filterBarSx}>
         <ToggleButtonGroup value={artifact.rarity}>
           {maxRarities.map((r) => (
             <ToggleButton
@@ -135,8 +142,8 @@ export default function TabArtifact() {
           }}
         />
       </CardContent>
-      <Table>
-        <TableHead>
+      <Table sx={stackedTableSx(2, 'full')}>
+        <TableHead sx={phoneHiddenSx}>
           <TableRow>
             <TableCell>Set</TableCell>
             <TableCell>Rarity</TableCell>
@@ -190,12 +197,18 @@ export default function TabArtifact() {
                     </Box>
                   </TableCell>
                   <TableCell>
+                    <Typography variant="body2" sx={phoneLabelSx}>
+                      2-piece Bonus
+                    </Typography>
                     <Translate
                       ns={`artifact_${setKey}_gen`}
                       key18={'setEffects.2'}
                     />
                   </TableCell>
                   <TableCell>
+                    <Typography variant="body2" sx={phoneLabelSx}>
+                      4-piece Bonus
+                    </Typography>
                     <Translate
                       ns={`artifact_${setKey}_gen`}
                       key18={'setEffects.4'}
@@ -225,8 +238,8 @@ export default function TabArtifact() {
       </Table>
       {/* Table for Prayers pieces */}
       {artSetKeysOnlyPrayer.length !== 0 && (
-        <Table sx={{ mt: 2 }}>
-          <TableHead>
+        <Table sx={stackedTableSx(2, 'full')}>
+          <TableHead sx={phoneHiddenSx}>
             <TableRow>
               <TableCell>Set</TableCell>
               <TableCell>Rarity</TableCell>
@@ -264,6 +277,9 @@ export default function TabArtifact() {
                     </Box>
                   </TableCell>
                   <TableCell width="90%">
+                    <Typography variant="body2" sx={phoneLabelSx}>
+                      1-piece Bonus
+                    </Typography>
                     <Translate
                       ns={`artifact_${setKey}_gen`}
                       key18={'setEffects.1'}
