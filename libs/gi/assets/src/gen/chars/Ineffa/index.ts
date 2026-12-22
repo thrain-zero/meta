@@ -1,0 +1,37 @@
+// This is a generated index file.
+import burst from './Skill_E_Ineffa_01_HD.webp'
+import skill from './Skill_S_Ineffa_01.webp'
+import icon from './UI_AvatarIcon_Ineffa.webp'
+import iconSide from './UI_AvatarIcon_Side_Ineffa.webp'
+import bar from './UI_NameCardPic_Ineffa_Alpha.webp'
+import banner from './UI_NameCardPic_Ineffa_P.webp'
+import constellation1 from './UI_Talent_S_Ineffa_01.webp'
+import constellation2 from './UI_Talent_S_Ineffa_02.webp'
+import constellation4 from './UI_Talent_S_Ineffa_03.webp'
+import constellation6 from './UI_Talent_S_Ineffa_04.webp'
+import passive1 from './UI_Talent_S_Ineffa_05.webp'
+import passive2 from './UI_Talent_S_Ineffa_06.webp'
+import passive3 from './UI_Talent_S_Ineffa_07.webp'
+import passive from './UI_Talent_S_Ineffa_08.webp'
+import constellation3 from './UI_Talent_U_Ineffa_01.webp'
+import constellation5 from './UI_Talent_U_Ineffa_02.webp'
+
+const data = {
+  banner,
+  bar,
+  burst,
+  constellation1,
+  constellation2,
+  constellation3,
+  constellation4,
+  constellation5,
+  constellation6,
+  icon,
+  iconSide,
+  passive,
+  passive1,
+  passive2,
+  passive3,
+  skill,
+} as const
+export default data

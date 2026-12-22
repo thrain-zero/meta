@@ -1,0 +1,417 @@
+{
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "inventory": "Inventory",
+    "reference": "Reference",
+    "help": "Help",
+    "data": "Settings",
+    "more": "More"
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "more": "More",
+    "level": "Lv. {{level}}",
+    "edited": "Edited {{date}}",
+    "done": "Done"
+  },
+  "element": {
+    "anemo": "Anemo",
+    "geo": "Geo",
+    "electro": "Electro",
+    "hydro": "Hydro",
+    "pyro": "Pyro",
+    "cryo": "Cryo",
+    "dendro": "Dendro",
+    "physical": "Physical"
+  },
+  "search": {
+    "open": "Search",
+    "short": "Search",
+    "placeholder": "Find a character, team or page",
+    "optimize": "Optimize {{name}}",
+    "none": "Nothing matches \"{{query}}\". Try a shorter name."
+  },
+  "footer": {
+    "disclaimer": "{{name}} is a fan project. It is not affiliated with or endorsed by HoYoverse.",
+    "credits": "Help"
+  },
+  "welcome": {
+    "title": "Get the most out of the artifacts you already own",
+    "desc": "Bring in your inventory, pick a character and a goal, and see the strongest builds you can equip today.",
+    "import": {
+      "title": "Import your inventory",
+      "desc": "Drop in the file exported by a scanner app."
+    },
+    "pick": {
+      "title": "Pick a character and a goal",
+      "desc": "For example, their burst damage or healing."
+    },
+    "generate": {
+      "title": "Generate builds",
+      "desc": "Compare the results with what you wear now, then equip."
+    },
+    "noFile": "No file yet?",
+    "sample": "Try a sample inventory"
+  },
+  "home": {
+    "title": "Home",
+    "who": "Who are you building?",
+    "allCharacters": "All characters",
+    "recent": "Recent teams",
+    "allTeams": "All teams",
+    "noTeams": "Teams you open or create will show up here. Pick a character above to make your first one.",
+    "noCharacters": "You have no characters yet.",
+    "update": "Update inventory",
+    "importCta": "Import inventory",
+    "manualCta": "Add characters by hand",
+    "sampleNote": "You are exploring a sample inventory with made-up artifacts.",
+    "sampleClear": "Clear the sample",
+    "sampleClearTitle": "Clear the sample inventory?",
+    "sampleClearBody": "Everything in this save slot is removed, including teams you made while exploring."
+  },
+  "optimize": {
+    "title": "Who do you want to optimize?",
+    "desc": "Pick a character to go straight to their best builds. Favorites come first.",
+    "search": "Search characters",
+    "noMatch": "No character matches these filters",
+    "choose": "Continue with a team, or start fresh",
+    "newSolo": "New setup without teammates",
+    "setupName": "{{name}} solo",
+    "emptyTitle": "Add a character first",
+    "emptyBody": "The optimizer works with your own characters, weapons and artifacts. Import them once and you are set."
+  },
+  "import": {
+    "title": "Import inventory",
+    "desc": "Works with any scanner or optimizer that exports the GOOD format (.json).",
+    "drop": "Drop your .json file here",
+    "browse": "or click to choose a file",
+    "dropAgain": "Drop or click to choose a different file",
+    "usePaste": "Paste text instead",
+    "useFile": "Choose a file instead",
+    "pasteLabel": "Paste the exported text",
+    "notGood": "This is not a GOOD export. In your scanner, choose \"GOOD\" as the export format and try again.",
+    "from": "Exported by {{source}}. Nothing changes until you confirm.",
+    "inFile": "In file",
+    "new": "New",
+    "updated": "Leveled",
+    "removed": "Removed",
+    "after": "You will have",
+    "willRemove_one": "{{count}} item in your inventory is not in this file and will be removed. If the file only covers part of your inventory, turn off the first switch below.",
+    "willRemove_other": "{{count}} items in your inventory are not in this file and will be removed. If the file only covers part of your inventory, turn off the first switch below.",
+    "skipped_one": "{{count}} entry could not be read and will be skipped.",
+    "skipped_other": "{{count}} entries could not be read and will be skipped.",
+    "optFullItems": "File has all my artifacts and weapons (remove the rest)",
+    "optFullChars": "File has all my characters (remove the rest)",
+    "optMerge": "Match items I already have, so upgrades are not duplicated",
+    "confirm": "Import inventory",
+    "done": "Inventory imported",
+    "storageFull": "Your browser has no room left for this inventory, so nothing was changed. Erase an unused save slot in Data & settings and try again."
+  },
+  "slots": {
+    "title": "Save slots",
+    "desc": "Keep separate inventories, for example for a second account. Everything is stored in this browser only, so download a backup now and then.",
+    "name": "Slot {{index}} name",
+    "inUse": "In use",
+    "use": "Switch to this",
+    "saved": "Last changed {{date}}",
+    "empty": "Empty",
+    "import": "Import",
+    "backup": "Download backup",
+    "copy": "Copy as text",
+    "copied": "Copied to clipboard",
+    "copyFailed": "Your browser blocked the clipboard. Use Download backup instead.",
+    "erase": "Erase this slot",
+    "eraseTitle": "Erase \"{{name}}\"?",
+    "eraseBody": "Characters, artifacts, weapons and teams in this slot are deleted for good. Download a backup first if you might need them."
+  },
+  "settings": {
+    "title": "Data & settings",
+    "language": "Language",
+    "languageDesc": "Game names are translated in every language. Some newer screens are English only.",
+    "storage": "Browser storage",
+    "traveler": "Traveler",
+    "travelerDesc": "Used for names and pictures."
+  },
+  "filters": {
+    "title": "Filters",
+    "reset": "Reset filters",
+    "show": "Show {{results}}",
+    "clearSearch": "Clear search",
+    "element": "Element",
+    "weaponType": "Weapon type",
+    "rarity": "Rarity",
+    "slot": "Slot",
+    "level": "Level",
+    "set": "Set",
+    "mainStat": "Main stat",
+    "substats": "Substats",
+    "substatCount": "Number of substats",
+    "lock": "Lock",
+    "where": "Equipped",
+    "unequipped": "Not equipped",
+    "equipped": "Equipped by anyone",
+    "equippedBy": "Equipped by someone specific",
+    "rollValue": "Roll value",
+    "rollValueStats": "Substats that count",
+    "rollValueHelp": "Roll value rates how good substats are, where 100% is one perfect roll. Untick stats you do not care about and every artifact is rated again.",
+    "exclusion": "Optimizer"
+  },
+  "list": {
+    "sort": "Sort",
+    "ascending": "Lowest first",
+    "descending": "Highest first",
+    "none": "Nothing matches these filters",
+    "noneBody": "Try removing a filter to see more.",
+    "characters_one": "{{count}} character",
+    "characters_other": "{{count}} characters",
+    "artifacts_one": "{{count}} artifact",
+    "artifacts_other": "{{count}} artifacts",
+    "weapons_one": "{{count}} weapon",
+    "weapons_other": "{{count}} weapons",
+    "teams_one": "{{count}} team",
+    "teams_other": "{{count}} teams",
+    "of": "{{shown}} of {{total}}"
+  },
+  "characters": {
+    "desc": "Levels, talents and what everyone is wearing.",
+    "add": "Add character",
+    "empty": "No characters yet",
+    "emptyBody": "Import your inventory to add everyone at once, or add characters one by one.",
+    "optimize": "Optimize"
+  },
+  "artifacts": {
+    "desc": "Everything you own, rated by roll value.",
+    "add": "Add artifact",
+    "empty": "No artifacts yet",
+    "emptyBody": "Import your inventory, scan a screenshot, or type one in.",
+    "duplicates": "Find duplicates",
+    "guide": "How roll values work"
+  },
+  "weapons": {
+    "desc": "Your weapons and who holds them.",
+    "add": "Add weapon",
+    "empty": "No weapons yet",
+    "emptyBody": "Import your inventory to add them all at once, or add weapons one by one.",
+    "search": "Search weapons"
+  },
+  "teams": {
+    "desc": "Teammates share buffs, so numbers here match what you see in game.",
+    "add": "New team",
+    "import": "Import team",
+    "empty": "No teams yet",
+    "emptyBody": "Put characters together to include their buffs in the damage numbers.",
+    "search": "Search teams",
+    "with": "With characters",
+    "importFailed": "This is not a team export. Copy the text from \"Export Team\" and paste it here."
+  },
+  "bulk": {
+    "menu": "Bulk actions",
+    "hint": "Applies to the {{items}} shown by your filters",
+    "lock": "Lock all",
+    "unlock": "Unlock all",
+    "unequip": "Unequip all",
+    "delete": "Delete unlocked",
+    "deleteFree": "Delete unlocked and unequipped",
+    "lockTitle": "Lock {{items}}?",
+    "unlockTitle": "Unlock {{items}}?",
+    "unequipTitle": "Unequip {{items}}?",
+    "deleteTitle": "Delete {{items}}?",
+    "deleteBody": "They are removed from this site for good. Your game account is not affected.",
+    "unequipBody": "Characters currently wearing them will have empty slots on this site.",
+    "confirmLock": "Lock",
+    "confirmUnlock": "Unlock",
+    "confirmUnequip": "Unequip",
+    "confirmDelete": "Delete"
+  },
+  "opt": {
+    "goal": "Goal",
+    "goalDesc": "The number you want as high as possible.",
+    "goalPick": "Choose a goal",
+    "goalMore": "All goals",
+    "goalSuggested": "Popular choices",
+    "goalNone": "Choose a goal to start.",
+    "goalEmpty": "This goal is 0 with your current settings. Turn on the buff or stance it needs under Talents.",
+    "hit": "Damage type",
+    "reaction": "Reaction",
+    "combo": "Build a combo from several hits",
+    "artifacts": "Artifacts to use",
+    "artifactsDesc": "Fewer options means faster results.",
+    "poolSlotEmpty": "No {{slot}} matches these filters, so there is nothing to build with.",
+    "mainStats": "Main stats",
+    "anyMain": "Any",
+    "mainHelp": "Pick the main stats you accept. With none picked, all of them are considered.",
+    "limits": "Limits",
+    "limitsDesc": "Only show builds that reach these stats, like 160% Energy Recharge.",
+    "advanced": "More options",
+    "advancedDesc": "Artifact levels, exclusions, bonus stats, speed",
+    "current": "Current build",
+    "results": "Results",
+    "resultsEmpty": "Your best builds will appear here, strongest first.",
+    "resultsReady": "Everything is set. Generate builds to see the strongest combinations.",
+    "clear": "Clear results",
+    "generatedAt": "Generated {{date}}",
+    "showTop": "Results to show",
+    "threads": "CPU threads",
+    "threadsHelp": "More threads finish faster but keep your computer busier.",
+    "notify": "Play a sound when finished",
+    "generate": "Generate builds",
+    "again": "Generate again",
+    "stop": "Stop",
+    "graph": "Compare the goal against another stat",
+    "done": "Builds are ready",
+    "checked": "Checked {{count}} combinations in {{time}}",
+    "checking": "Checked {{count}} combinations",
+    "sets": "Artifact sets",
+    "setsAny": "Any set",
+    "setsSome": "{{two}} two-piece, {{four}} four-piece allowed",
+    "setEffects_one": "{{count}} set effect switched on",
+    "setEffects_other": "{{count}} set effects switched on",
+    "others": "Worn by others",
+    "othersAll": "Allowed ({{arts}})",
+    "othersNone": "Not allowed",
+    "othersSome_one": "{{arts}} from {{count}} character",
+    "othersSome_other": "{{arts}} from {{count}} characters",
+    "excluded": "Excluded artifacts",
+    "excludedNone": "None",
+    "excludedIgnore": "Use excluded artifacts anyway",
+    "limitAdd": "Another stat",
+    "resultsNone": "No combination of your artifacts meets these settings. Loosen a limit or allow more main stats or sets, then try again.",
+    "pool_one": "{{count}} artifact matches",
+    "pool_other": "{{count}} artifacts match",
+    "equip": "Equip",
+    "allNumbers": "All numbers",
+    "lessNumbers": "Fewer numbers",
+    "vsCurrent": "{{change}}% vs. current",
+    "sameAsCurrent": "same as current",
+    "saveBuild": "Save build",
+    "toTheorycraft": "Copy to theorycraft"
+  },
+  "team": {
+    "settings": "Team",
+    "editName": "Rename team",
+    "loadout": "Loadout",
+    "build": "Build",
+    "back": "All teams",
+    "addTeammates": "Add teammates",
+    "loadoutHelp": "How this character is played: goal, buffs and optimizer settings. Click to switch or rename.",
+    "buildHelp": "The weapon and artifacts used for these numbers. Click to switch, save or compare.",
+    "members": "Members",
+    "membersHelp": "The first character is the one on the field and receives on-field buffs.",
+    "removeMember": "Remove from team",
+    "enemy": "Enemy",
+    "effects": "Team effects",
+    "effectsHelp": "Resonance and reactions apply automatically. Tick the ones that depend on the situation."
+  },
+  "tools": {
+    "desc": "Small helpers for daily play.",
+    "resin": "Resin",
+    "resinFull": "Resin is full",
+    "resinNext": "Next point in {{next}}. Full on {{full}}.",
+    "resinFullIn": "Full in {{time}}",
+    "resinEmpty": "Empty",
+    "resinFill": "Full",
+    "resinNote": "Type your current resin, then tap a cost when you spend it. This can be up to 8 minutes behind the game.",
+    "serverTime": "Server time",
+    "reset": "Daily reset in {{time}}. You regain {{resin}} resin before then."
+  },
+  "help": {
+    "desc": "Short answers to common questions.",
+    "scanner": "Automatic scanners",
+    "scannerDesc": "Free apps that read your inventory from the game and save it as a file",
+    "format": "GOOD file format",
+    "questions": "Common questions",
+    "start": {
+      "q": "Where do I start?",
+      "a": "Import your inventory on the Home page, open Optimize, and pick a character. Choose a goal, then press Generate builds. You can equip a result with one click."
+    },
+    "goal": {
+      "q": "Which goal should I choose?",
+      "a": "Choose the hit your character is built around, such as the burst for most supports or the charged attack for a charged attack character. For healers, choose the healing amount. If damage comes from several hits, build a combo and give each hit a count."
+    },
+    "team": {
+      "q": "Why are my numbers different from the game?",
+      "a": "Usually a buff is missing. Add teammates to the team and switch on their effects under Talents. Also check the enemy level and resistance on the Team tab, the reaction, and whether you are looking at average or critical damage."
+    },
+    "loadout": {
+      "q": "What is the difference between a team, a loadout and a build?",
+      "a": "A build is a weapon and five artifacts. A loadout is how you play one character: their goal, buffs and optimizer settings. A team is up to four loadouts that buff each other."
+    },
+    "buffs": {
+      "q": "How do I turn on a constellation, stance or stack?",
+      "a": "Open the character inside a team and go to Talents. Each skill and passive that can be active has a switch or a stack selector there. Weapon and artifact effects are on the Overview tab."
+    },
+    "slow": {
+      "q": "Generating takes too long. What helps?",
+      "a": "Pick main stats for the Sands, Goblet and Circlet. That removes most combinations. After that, limit the artifact sets, and only use level 20 artifacts."
+    },
+    "data": {
+      "q": "Where is my data stored?",
+      "a": "Only in this browser. Nothing is uploaded and there are no accounts, ads or tracking. Clearing your browser data erases it, so download a backup from Data & settings."
+    },
+    "move": {
+      "q": "Can I bring my teams over from Genshin Optimizer?",
+      "a": "Yes. Use Download in its Settings page and import that file here. Characters, artifacts, weapons, teams, loadouts and builds all carry over."
+    },
+    "formatLong": "GOOD (Genshin Open Object Description) is the shared file format that scanners and optimizers use to exchange inventories.",
+    "scannerIntro": "These free fan-made apps read your inventory and save it as a file. Export in <3>GOOD format</3>, then import it on the <1>Home</1> page.",
+    "about": "About",
+    "aboutBody": "{{name}} is an unofficial fan project, not affiliated with or endorsed by HoYoverse. Game content, names and images belong to HoYoverse.",
+    "aboutLicense": "Based on the open source Genshin Optimizer, version {{version}}, under the <1>MIT License</1>. Please do not send its developers bug reports about this site."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Your inventory is still saved in this browser. Reloading usually fixes this. If it keeps happening, download a backup below and send the details to whoever runs this site.",
+    "reload": "Reload",
+    "details": "Technical details",
+    "copy": "Copy details",
+    "reset": "Erase everything and start over",
+    "resetConfirm": "This permanently deletes every save slot in this browser. Download your backups first. Erase everything?"
+  },
+  "newTab": {
+    "title": "This site is open in another tab",
+    "body": "To protect your inventory from being overwritten, only one tab can be active at a time.",
+    "use": "Use it here"
+  },
+  "favorite": "Favorite",
+  "upgrade": {
+    "title": "Worth leveling",
+    "desc": "Artifacts most likely to improve this build once leveled, one swap at a time. To rearrange the whole build, use Optimize.",
+    "noGoal": "Choose a goal to see which artifacts are worth leveling.",
+    "artifacts": "Artifacts to check",
+    "artifactsDesc": "Narrow this down to what you would actually level.",
+    "special": "Reshape and define",
+    "specialDesc": "Include artifacts made or rerolled with special items"
+  },
+  "archive": {
+    "desc": "Look up any artifact set, weapon or character in the game."
+  },
+  "artInfo": {
+    "rolls": {
+      "title": "Substat rolls",
+      "text": "Each bar beside a substat is one roll, and a taller bar means a better roll. The substat's own colour shows how many rolls it has received."
+    },
+    "rv": {
+      "title": "Roll value (RV)",
+      "text": "RV compares a substat to the best possible single roll. The best CRIT DMG roll on a 5-star is 7.8%, so 5.4% CRIT DMG is worth 70% RV. Add up the substats you care about to get the artifact's current RV."
+    },
+    "maxRv": {
+      "title": "Current and maximum RV",
+      "text": "A perfect 5-star artifact has 9 best-possible rolls, or 900% RV. Maximum RV is what an artifact could reach if every remaining upgrade went perfectly, which helps you decide whether it is worth levelling."
+    },
+    "fodder": {
+      "title": "Finding artifacts to feed",
+      "text": "Filter to unlocked artifacts at level 0 to 8 that nobody has equipped, turn off the substats you do not care about, then sort by maximum roll value, lowest first."
+    },
+    "dupes": {
+      "title": "Duplicates and upgrades",
+      "text": "When you add an artifact you already have, or a higher-level version of one, you are shown both side by side before anything is saved."
+    },
+    "add": {
+      "title": "Adding many at once",
+      "text": "On PC, a scanner app can read your whole inventory for you."
+    }
+  },
+  "copyFailed": "Your browser blocked the clipboard, so nothing was copied."
+}

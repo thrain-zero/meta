@@ -1,0 +1,52 @@
+# META
+
+**Matrix of Eternally Transcendent Algorithms**
+
+[Open META](https://thrain-zero.github.io/meta/)
+
+A cleaner, faster front end for [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer). It finds the strongest artifact builds from the inventory you already own. The damage formulas, game data and build solver are the original project's work, unchanged; the interface around them is new.
+
+META is an unofficial fan project. It is not affiliated with or endorsed by HoYoverse or the Genshin Optimizer project. Game artwork, names and text belong to HoYoverse.
+
+## Run it from source
+
+You need [Node.js](https://nodejs.org) 22 or newer. Yarn is included, so there is nothing else to install:
+
+```
+node .yarn/releases/yarn-3.4.1.cjs install
+node .yarn/releases/yarn-3.4.1.cjs dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `dev` | Runs the site locally and reloads as you edit |
+| `build` | Builds the finished site into `dist/apps/frontend` |
+| `test` | Runs every unit test |
+| `typecheck` | Checks the types |
+| `format` | Formats and lints the code |
+
+## Put it online
+
+The build is a folder of static files, so any static host works. To use GitHub Pages, push this folder to a repository with a `main` branch, then choose **Settings > Pages > Source > GitHub Actions**. The included workflow does the rest.
+
+## Where things are
+
+| Path | Contents |
+| --- | --- |
+| `apps/frontend/src/app` | Shell, navigation, search, Home, Optimize and Help |
+| `apps/frontend/src/app/brand.ts` | The site's name. Also change it in `apps/frontend/index.html`, `apps/frontend/public/site.webmanifest` and the `pageTitle` entries of `ui.json` |
+| `libs/gi/page-*` | One folder per page |
+| `libs/gi/ui` | Shared components |
+| `libs/common/ui/src/theme` | Colours, type and spacing |
+| `libs/gi/localization/assets/locales/en/shell.json` | Text of the redesigned screens |
+| `libs/gi/sheets`, `libs/gi/wr`, `libs/gi/solver` | Formulas, calculation engine and solver, from the original project |
+
+## Adding characters after a game update
+
+New characters, weapons and artifact sets come from the original project. After they publish an update, copy the matching files from its `libs/gi` folder (`consts`, `stats`, `sheets`, `assets`, `dm-localization` and `localization`) and rebuild. Pictures here are stored as `.webp`, so convert new `.png` files and update their imports.
+
+Based on Genshin Optimizer 10.40.0 (commit 5ef2a363).
+
+## License
+
+MIT. Copyright (c) 2020-present frzyc and the Genshin Optimizer contributors. See [LICENSE](LICENSE).

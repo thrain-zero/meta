@@ -1,0 +1,30 @@
+{
+  "pageTitle": "META",
+  "tabs": {
+    "artifacts": "อาร์ติแฟกต์",
+    "characters": "ตัวละคร",
+    "tools": "อุปกรณ์",
+    "weapons": "อาวุธ",
+    "doc": "เอกสาร"
+  },
+  "social": {
+    "discord": "Discord"
+  },
+  "unselect": "ยกเลิกการเลือก",
+  "ascending": "จากน้อยไปมาก",
+  "descending": "จากมากไปน้อย",
+  "loading": "กำลังโหลด...",
+  "appVersion": "$t(pageTitle) เวอร์ชั่น: <1>{{version}}</1>",
+  "error": "ผิดพลาด",
+  "reset": "รีเซ็ต",
+  "info": "ข้อมูล",
+  "inventory": "คลัง",
+  "close": "ปิด",
+  "sortMap": {
+    "new": "ใหม่",
+    "name": "ชื่อ",
+    "level": "เลเวล",
+    "rarity": "จำนวนดาว",
+    "artsetkey": "เซ็ตอาร์ติแฟกต์"
+  }
+}

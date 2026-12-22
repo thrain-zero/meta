@@ -1,0 +1,16 @@
+{
+  "name": "META - Matrix of Eternally Transcendent Algorithms",
+  "short_name": "META",
+  "description": "Find your best Genshin Impact builds",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#0d1016",
+  "background_color": "#11141b",
+  "display": "standalone"
+}
