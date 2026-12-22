@@ -510,7 +510,10 @@ function makeTheme(tokens: Tokens, mode: 'dark' | 'light') {
             '& .MuiButton-root': {
               borderColor: tokens.line,
               // Room for a whole row of controls on a phone
-              [defaultTheme.breakpoints.down('sm')]: { paddingInline: 9 },
+              [defaultTheme.breakpoints.down('sm')]: {
+                paddingInline: 8,
+                minWidth: 28,
+              },
             },
           },
         },
