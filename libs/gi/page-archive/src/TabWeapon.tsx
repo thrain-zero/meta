@@ -206,7 +206,7 @@ export default function TabWeapon() {
                 })
               }
             >
-              <ImgIcon src={imgAssets.weaponTypes?.[wt]} size={2} />
+              <ImgIcon src={imgAssets.weaponTypesInk?.[wt]} size={2} />
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
@@ -340,7 +340,7 @@ const WeaponRow = memo(function WeaponRow({
         </TableCell>
         <TableCell>
           <ImgIcon
-            src={imgAssets.weaponTypes?.[weaponType]}
+            src={imgAssets.weaponTypesInk?.[weaponType]}
             size={3}
             sideMargin
           />

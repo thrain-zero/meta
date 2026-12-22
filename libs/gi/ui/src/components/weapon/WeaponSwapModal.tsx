@@ -185,7 +185,7 @@ export function WeaponSwapModal({
                 }}
               >
                 {weaponTypeKey ? (
-                  <ImgIcon src={imgAssets.weaponTypes[weaponTypeKey]} />
+                  <ImgIcon src={imgAssets.weaponTypesInk[weaponTypeKey]} />
                 ) : null}
                 <span>{t('page_character:tabEquip.swapWeapon')}</span>
               </Typography>

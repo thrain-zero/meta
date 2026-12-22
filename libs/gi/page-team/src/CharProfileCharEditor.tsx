@@ -19,6 +19,7 @@ import {
   CheckIcon,
   CloseIcon,
   TalentDropdown,
+  talentIconSx,
   UnCheckIcon,
 } from '@genshin-optimizer/gi/ui'
 import {
@@ -161,12 +162,14 @@ function Content({ onClose }: { onClose?: () => void }) {
                         startIcon: (
                           <ImgIcon
                             src={characterSheet.getTalentOfKey(talentKey)?.img}
+                            sx={talentIconSx}
                             size={1.75}
-                            sideMargin
                           />
                         ),
                         sx: {
-                          color: buildTc?.character ? 'yellow' : undefined,
+                          color: buildTc?.character
+                            ? 'warning.main'
+                            : undefined,
                         },
                       }}
                       setTalent={(talent) =>

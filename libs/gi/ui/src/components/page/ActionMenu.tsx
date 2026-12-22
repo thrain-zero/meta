@@ -75,7 +75,7 @@ export function ActionMenu({
                 close()
                 onClick()
               }}
-              sx={danger ? { color: 'error.light' } : undefined}
+              sx={danger ? { color: 'error.main' } : undefined}
             >
               <ListItemIcon sx={{ color: 'inherit' }}>{icon}</ListItemIcon>
               <ListItemText primary={label} secondary={hint} />

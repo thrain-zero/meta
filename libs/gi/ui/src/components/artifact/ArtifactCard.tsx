@@ -55,13 +55,7 @@ import { useTranslation } from 'react-i18next'
 import { CloseIcon, ExcludeIcon } from '../../consts'
 import { BuildUsageList } from '../build/BuildUsageList'
 import { LocationAutocomplete, LocationName } from '../character'
-import {
-  BannerStat,
-  EquippedStrip,
-  ItemBanner,
-  LevelTag,
-  Parchment,
-} from '../item'
+import { BannerStat, EquippedStrip, ItemBanner, LevelTag } from '../item'
 import { PercentBadge } from '../PercentBadge'
 import { ArtifactSetTooltipContent } from './ArtifactSetTooltip'
 import {
@@ -229,12 +223,9 @@ export function ArtifactCardObj({
                 loading="lazy"
                 src={artifactAsset(setKey, slotKey)}
                 sx={{
-                  position: 'absolute',
-                  right: '1%',
-                  top: '50%',
-                  height: 136,
-                  transform: 'translateY(-50%)',
-                  filter: 'drop-shadow(0 3px 8px rgba(40, 24, 16, 0.4))',
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
                 }}
               />
             }
@@ -267,7 +258,7 @@ export function ArtifactCardObj({
               <StarsDisplay stars={rarity} colored inline />
             </Box>
           </ItemBanner>
-          <Parchment
+          <Box
             sx={{
               flexGrow: 1,
               display: 'flex',
@@ -410,9 +401,9 @@ export function ArtifactCardObj({
                 </SqBadge>
               )}
             </Typography>
-          </Parchment>
+          </Box>
         </ConditionalWrapper>
-        <Parchment>
+        <Box>
           <EquippedStrip>
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               {!hideLocation &&
@@ -462,7 +453,7 @@ export function ArtifactCardObj({
               {extraButtons}
             </Box>
           </EquippedStrip>
-        </Parchment>
+        </Box>
       </CardThemed>
     </Suspense>
   )

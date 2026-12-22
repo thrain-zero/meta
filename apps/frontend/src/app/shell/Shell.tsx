@@ -7,7 +7,7 @@ import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { brand } from '../brand'
 import { MobileTabBar, MobileTopBar, mobileNavHeight } from './MobileNav'
 import { QuickSearch } from './QuickSearch'
-import { Sidebar } from './Sidebar'
+import { TopBar } from './TopBar'
 
 export function Shell({ children }: { children: ReactNode }) {
   useTitle()
@@ -36,31 +36,29 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <Box
       sx={{
-        display: 'flex',
         minHeight: '100vh',
         color: 'text.primary',
       }}
     >
-      <Sidebar onSearch={openSearch} />
       <Box
         sx={{
-          flexGrow: 1,
-          minWidth: 0,
+          minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
           pb: { xs: `${mobileNavHeight}px`, md: 0 },
         }}
       >
         <Box id="back-to-top-anchor" />
+        <TopBar onSearch={openSearch} />
         <MobileTopBar onSearch={openSearch} />
         <Box
           component="main"
           sx={{
             flexGrow: 1,
             width: '100%',
-            maxWidth: 1720,
+            maxWidth: 1480,
             mx: 'auto',
-            px: { xs: 1.5, sm: 2.5, xl: 4 },
+            px: { xs: 1.5, sm: 3 },
             py: { xs: 2, sm: 3 },
           }}
         >

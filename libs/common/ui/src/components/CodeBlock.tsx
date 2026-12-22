@@ -18,7 +18,7 @@ const CodeArea = styled('code')(({ theme }) => ({
   whiteSpace: 'pre-wrap',
   backgroundColor: 'transparent',
   resize: 'none',
-  color: theme.palette.info.light,
+  color: theme.palette.info.dark,
   background: theme.palette.contentDark.main,
   '.codeLine::before': {
     content: 'counter(lineNumber)',
@@ -27,7 +27,7 @@ const CodeArea = styled('code')(({ theme }) => ({
     display: 'inline-block',
     paddingRight: '1em',
     opacity: 0.5,
-    color: 'white',
+    color: theme.palette.text.primary,
   },
 }))
 

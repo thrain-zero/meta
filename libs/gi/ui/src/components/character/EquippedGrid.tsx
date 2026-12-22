@@ -21,6 +21,7 @@ import { Suspense, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArtifactCard, ArtifactEditor } from '../artifact'
 import { ArtifactSwapModal } from '../artifact/ArtifactSwapModal'
+import { symbolTileSx } from '../item/Symbols'
 import { WeaponCard } from '../weapon/WeaponCard'
 import { WeaponEditor } from '../weapon/WeaponEditor'
 import { WeaponSwapModal } from '../weapon/WeaponSwapModal'
@@ -164,11 +165,11 @@ function EmptySlot({
         borderRadius: 2,
         textAlign: 'left',
         border: `1.5px dashed ${tokens.lineStrong}`,
-        bgcolor: 'rgba(20, 24, 38, 0.2)',
+        bgcolor: tokens.surface,
         transition: 'border-color 0.15s, background-color 0.15s',
         '&:hover': {
           borderColor: 'accent.main',
-          bgcolor: 'rgba(236, 229, 216, 0.08)',
+          bgcolor: '#fff7ed',
         },
       }}
     >
@@ -179,8 +180,7 @@ function EmptySlot({
           width: 60,
           height: 60,
           flexShrink: 0,
-          borderRadius: '50%',
-          bgcolor: 'rgba(236, 229, 216, 0.1)',
+          ...symbolTileSx,
           fontSize: 32,
           lineHeight: 0,
         }}

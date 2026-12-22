@@ -1,10 +1,5 @@
-import {
-  PeopleIcon as People,
-  WeaponsIcon,
-} from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
-import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
-import { PageHeader } from '@genshin-optimizer/gi/ui'
+import { MenuSymbol, PageHeader } from '@genshin-optimizer/gi/ui'
 import { Box, Skeleton, Tab, Tabs } from '@mui/material'
 import type { ReactElement } from 'react'
 import { Suspense, useMemo } from 'react'
@@ -28,20 +23,20 @@ type ArchiveTab = {
 }
 const artifacts: ArchiveTab = {
   i18Key: 'tabs.artifacts',
-  icon: <FlowerIcon />,
+  icon: <MenuSymbol name="artifacts" />,
   value: 'artifacts',
   to: '/artifacts',
 }
 const weapons: ArchiveTab = {
   i18Key: 'tabs.weapons',
-  icon: <WeaponsIcon />,
+  icon: <MenuSymbol name="weapons" />,
   value: 'weapons',
   to: '/weapons',
 }
 
 const characters: ArchiveTab = {
   i18Key: 'tabs.characters',
-  icon: <People />,
+  icon: <MenuSymbol name="characters" />,
   value: 'characters',
   to: '/characters',
 }

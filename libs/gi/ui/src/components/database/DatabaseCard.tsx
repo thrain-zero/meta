@@ -9,16 +9,14 @@ import {
   DeleteIcon,
   DownloadIcon,
   GroupsIcon,
-  PersonIcon,
-  WeaponsIcon,
 } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, TextFieldLazy, tokens } from '@genshin-optimizer/common/ui'
 import { copyText, range } from '@genshin-optimizer/common/util'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
-import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Button, ButtonBase, Snackbar, Typography } from '@mui/material'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MenuSymbol } from '../item/Symbols'
 import { ActionMenu, useConfirm } from '../page'
 
 /**
@@ -95,7 +93,7 @@ function SlotTab({
         borderRadius: 1.25,
         textAlign: 'left',
         color: 'text.primary',
-        bgcolor: selected ? 'rgba(227, 200, 143, 0.14)' : 'transparent',
+        bgcolor: selected ? '#fff7ed' : 'transparent',
         boxShadow: `inset 0 0 0 1px ${selected ? tokens.accent : tokens.line}`,
         '& svg': { color: selected ? 'accent.main' : 'text.secondary' },
         '&:hover': { bgcolor: selected ? undefined : 'action.hover' },
@@ -128,10 +126,26 @@ function SlotPanel({ index, readOnly }: { index: number; readOnly: boolean }) {
   const [confirm, confirmDialog] = useConfirm()
 
   const counts = [
-    ['characters', PersonIcon, useDataManagerKeys(database.chars).length],
-    ['artifacts', FlowerIcon, useDataManagerKeys(database.arts).length],
-    ['weapons', WeaponsIcon, useDataManagerKeys(database.weapons).length],
-    ['teams', GroupsIcon, useDataManagerKeys(database.teams).length],
+    [
+      'characters',
+      <MenuSymbol key="i" name="characters" />,
+      useDataManagerKeys(database.chars).length,
+    ],
+    [
+      'artifacts',
+      <MenuSymbol key="i" name="artifacts" />,
+      useDataManagerKeys(database.arts).length,
+    ],
+    [
+      'weapons',
+      <MenuSymbol key="i" name="weapons" />,
+      useDataManagerKeys(database.weapons).length,
+    ],
+    [
+      'teams',
+      <GroupsIcon key="i" />,
+      useDataManagerKeys(database.teams).length,
+    ],
   ] as const
   const hasData = counts.some(([, , n]) => n)
 
@@ -196,7 +210,7 @@ function SlotPanel({ index, readOnly }: { index: number; readOnly: boolean }) {
           gap: 0.5,
         }}
       >
-        {counts.map(([key, Icon, count]) => (
+        {counts.map(([key, icon, count]) => (
           <ButtonBase
             key={key}
             href={`#/${key}`}
@@ -207,11 +221,14 @@ function SlotPanel({ index, readOnly }: { index: number; readOnly: boolean }) {
               p: 1,
               borderRadius: 1.25,
               color: 'text.primary',
-              '& svg': { color: 'accent.main', fontSize: 28 },
+              '& > svg, & > .menu-symbol': {
+                color: 'accent.main',
+                fontSize: 28,
+              },
               '&:hover': { bgcolor: 'action.hover' },
             }}
           >
-            <Icon />
+            {icon}
             <Box sx={{ textAlign: 'left', minWidth: 0 }}>
               <Typography
                 component="div"

@@ -129,7 +129,7 @@ const tile = {
   aspectRatio: '1',
   objectFit: 'contain',
   borderRadius: 1,
-  bgcolor: 'rgba(20, 24, 38, 0.3)',
+  bgcolor: tokens.surfaceSunken,
 } as const
 
 function Member({
@@ -181,7 +181,7 @@ function Member({
               bottom: 3,
               fontSize: '0.8125rem',
               bgcolor: shade(0.75),
-              color: 'text.primary',
+              color: '#fff',
             }}
           >
             {character.level}
@@ -221,14 +221,14 @@ function Member({
                 fontSize: '0.8125rem',
                 fontWeight: 700,
                 lineHeight: 1,
-                textShadow: '0 0 4px #000, 0 0 4px #000',
+                textShadow: '0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff',
               }}
             >
               {best[1] < 4 ? (sets.length > 1 ? '2+2' : 2) : 4}
             </Box>
           </Box>
         ) : (
-          <Box sx={{ ...tile, bgcolor: 'rgba(20, 24, 38, 0.18)' }} />
+          <Box sx={{ ...tile, bgcolor: tokens.surfaceSunken }} />
         )}
       </Box>
     </ButtonBase>

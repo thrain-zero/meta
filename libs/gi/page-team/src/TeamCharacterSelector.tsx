@@ -118,7 +118,7 @@ export default function TeamCharacterSelector({
             label={<CharacterName characterKey={key} gender={gender} />}
             sx={{
               '&.Mui-selected': {
-                color: (theme) => theme.palette[getCharEle(key)].light,
+                color: (theme) => theme.palette[getCharEle(key)].main,
               },
             }}
           />

@@ -34,7 +34,11 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
         gap: 1,
         px: 1.5,
         py: 0.75,
-        bgcolor: tokens.rail,
+        position: 'sticky',
+        top: 0,
+        zIndex: 'appBar',
+        backdropFilter: 'blur(12px)',
+        bgcolor: tokens.bar,
         borderBottom: `1px solid ${tokens.line}`,
       }}
     >
@@ -58,7 +62,6 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
               display: 'block',
               fontWeight: 700,
               fontSize: '1.375rem',
-              letterSpacing: '0.06em',
               lineHeight: 1,
             }}
           >
@@ -108,7 +111,8 @@ export function MobileTabBar() {
           bottom: 0,
           zIndex: 'appBar',
           pb: 'env(safe-area-inset-bottom)',
-          bgcolor: tokens.rail,
+          bgcolor: tokens.bar,
+          backdropFilter: 'blur(12px)',
           borderTop: `1px solid ${tokens.line}`,
         }}
       >
@@ -151,7 +155,9 @@ export function MobileTabBar() {
               onClick={() => setOpen(false)}
               sx={{ minHeight: 52 }}
             >
-              <ListItemIcon>{icon}</ListItemIcon>
+              <ListItemIcon sx={{ fontSize: 25, color: 'text.primary' }}>
+                {icon}
+              </ListItemIcon>
               <ListItemText primary={t(i18nKey as 'shell:nav.home')} />
               {count && (
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -190,8 +196,8 @@ function TabButton({
         height: mobileNavHeight,
         flexDirection: 'column',
         gap: 0.25,
-        color: active ? 'text.primary' : 'text.secondary',
-        '& svg': { color: active ? 'accent.main' : 'inherit', fontSize: 25 },
+        color: active ? tokens.accentText : 'text.secondary',
+        '& svg, & .menu-symbol': { fontSize: 25 },
       }}
     >
       {icon}

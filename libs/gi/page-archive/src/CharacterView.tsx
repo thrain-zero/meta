@@ -11,6 +11,7 @@ import {
   CharacterName,
   CharIconSide,
   DocumentDisplay,
+  talentIconSx,
 } from '@genshin-optimizer/gi/ui'
 import {
   Box,
@@ -226,7 +227,7 @@ function SkillDisplayCard({
             <Box
               component="img"
               src={talentSheet?.img}
-              sx={{ width: 60, height: 'auto' }}
+              sx={{ ...talentIconSx, width: 60, height: 'auto' }}
             />
           </Grid>
           <Grid

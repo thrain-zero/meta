@@ -24,6 +24,7 @@ import { input } from '@genshin-optimizer/gi/wr'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import { ArtifactSetName, WeaponName } from '../components'
+import { talentIconSx } from '../components/item/Symbols'
 
 const errHeader = {
   title: <ColorText color="warning">ERROR</ColorText>,
@@ -133,7 +134,7 @@ export function getDisplayHeader(
     if (!talent) return errHeader
     const actionText = talentMap[sectionKey as keyof typeof talentMap]
     return {
-      icon: <ImgIcon size={2} src={talent.img} />,
+      icon: <ImgIcon size={2} src={talent.img} sx={talentIconSx} />,
       title: talent.name,
       action: actionText,
     }

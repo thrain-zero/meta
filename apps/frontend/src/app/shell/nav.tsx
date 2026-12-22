@@ -1,13 +1,5 @@
-import {
-  AutoStoriesIcon,
-  GroupsIcon,
-  HelpOutlinedIcon,
-  HomeIcon,
-  PersonIcon,
-  TrendingUpIcon,
-  WeaponsIcon,
-} from '@genshin-optimizer/common/svgicons'
-import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
+import { GroupsIcon, HomeIcon } from '@genshin-optimizer/common/svgicons'
+import { MenuSymbol } from '@genshin-optimizer/gi/ui'
 import type { ReactNode } from 'react'
 
 export type NavItem = {
@@ -29,13 +21,13 @@ export const optimize: NavItem = {
   value: 'optimize',
   to: '/optimize',
   i18nKey: 'ui:tabs.optimize',
-  icon: <TrendingUpIcon />,
+  icon: <MenuSymbol name="optimize" />,
 }
 export const characters: NavItem = {
   value: 'characters',
   to: '/characters',
   i18nKey: 'ui:tabs.characters',
-  icon: <PersonIcon />,
+  icon: <MenuSymbol name="characters" />,
   count: 'chars',
 }
 export const teams: NavItem = {
@@ -49,36 +41,37 @@ export const artifacts: NavItem = {
   value: 'artifacts',
   to: '/artifacts',
   i18nKey: 'ui:tabs.artifacts',
-  icon: <FlowerIcon />,
+  icon: <MenuSymbol name="artifacts" />,
   count: 'arts',
 }
 export const weapons: NavItem = {
   value: 'weapons',
   to: '/weapons',
   i18nKey: 'ui:tabs.weapons',
-  icon: <WeaponsIcon />,
+  icon: <MenuSymbol name="weapons" />,
   count: 'weapons',
 }
 export const archive: NavItem = {
   value: 'archive',
   to: '/archive',
   i18nKey: 'ui:tabs.archive',
-  icon: <AutoStoriesIcon />,
+  icon: <MenuSymbol name="archive" />,
 }
 export const help: NavItem = {
   value: 'help',
   to: '/help',
   i18nKey: 'shell:nav.help',
-  icon: <HelpOutlinedIcon />,
+  icon: <MenuSymbol name="help" />,
 }
 
-export const navGroups: Array<{ i18nKey?: string; items: NavItem[] }> = [
-  { items: [home, optimize] },
-  {
-    i18nKey: 'shell:nav.inventory',
-    items: [characters, artifacts, weapons, teams],
-  },
-  { i18nKey: 'shell:nav.reference', items: [archive, help] },
+export const allNavItems = [
+  home,
+  optimize,
+  characters,
+  artifacts,
+  weapons,
+  teams,
+  archive,
+  help,
 ]
-export const allNavItems = navGroups.flatMap(({ items }) => items)
 export const mobileTabs = [home, optimize, characters, artifacts]

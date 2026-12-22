@@ -2,14 +2,8 @@ import {
   FavoriteBorderIcon,
   FavoriteIcon,
 } from '@genshin-optimizer/common/svgicons'
-import {
-  ImgIcon,
-  SqBadge,
-  StarsDisplay,
-  shade,
-} from '@genshin-optimizer/common/ui'
+import { SqBadge, StarsDisplay, shade } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
-import { imgAssets } from '@genshin-optimizer/gi/assets'
 import type { AscensionKey } from '@genshin-optimizer/gi/consts'
 import { getCharLevelString } from '@genshin-optimizer/gi/consts'
 import {
@@ -23,7 +17,6 @@ import {
   type TalentSheetElementKey,
 } from '@genshin-optimizer/gi/sheets'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
-import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import {
   Badge,
@@ -33,13 +26,13 @@ import {
   IconButton,
   Typography,
 } from '@mui/material'
-import { grey, yellow } from '@mui/material/colors'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../context'
 import { elementBackdrop } from '../item/elementBackdrop'
 import { SplashArt } from '../item/SplashArt'
-import { CharacterName } from './Trans'
+import { talentIconSx } from '../item/Symbols'
+import { CharacterNameLine } from './card/CharacterCardHeader'
 
 export function CharacterCompactTalent() {
   const {
@@ -90,6 +83,7 @@ export function CharacterCompactTalent() {
                   component="img"
                   src={characterSheet.getTalentOfKey(tKey)?.img}
                   sx={{
+                    ...talentIconSx,
                     width: '100%',
                     height: 'auto',
                   }}
@@ -123,8 +117,8 @@ export function CharacterCompactConstSelector({
           <CardActionArea
             onClick={() => setConstellation(i === constellation ? i - 1 : i)}
             style={{
-              border: `1px solid ${warning ? yellow[200] : grey[200]}`,
-              borderRadius: '4px',
+              border: `2px solid ${warning ? '#b86e00' : 'transparent'}`,
+              borderRadius: '10px',
               overflow: 'hidden',
             }}
           >
@@ -136,6 +130,8 @@ export function CharacterCompactConstSelector({
                 )?.img
               }
               sx={{
+                ...talentIconSx,
+                display: 'block',
                 width: '100%',
                 height: 'auto',
                 ...(constellation >= i ? {} : { filter: 'brightness(50%)' }),
@@ -167,33 +163,31 @@ function CoverArea({
   } = useContext(CharacterContext)
 
   return (
-    <Box
-      sx={(theme) => ({
-        position: 'relative',
-        overflow: 'hidden',
-        aspectRatio: '3 / 4',
-        background: elementBackdrop(theme, getCharEle(characterKey)),
-      })}
-    >
-      <SplashArt characterKey={characterKey} height="138%" at={[50, 34]} />
+    <Box sx={{ position: 'relative' }}>
+      <Box
+        sx={(theme) => ({
+          position: 'relative',
+          overflow: 'hidden',
+          aspectRatio: '1',
+          background: elementBackdrop(theme, getCharEle(characterKey)),
+        })}
+      >
+        <SplashArt characterKey={characterKey} height="138%" at={[50, 38]} />
+      </Box>
       <Box
         sx={{
-          position: 'absolute',
-          insetInline: 0,
-          bottom: 0,
-          pt: 6,
-          pb: 1.25,
+          pt: 1.5,
           px: 1,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: 0.25,
-          color: '#fff',
-          // Keeps the name readable over any artwork
-          background: `linear-gradient(to top, ${shade(0.92)} 30%, ${shade(0)})`,
+          gap: 0.5,
         }}
       >
-        <CharChip />
+        <CharacterNameLine
+          characterKey={characterKey}
+          element={getCharEle(characterKey)}
+        />
         <StarsDisplay stars={getCharStat(characterKey).rarity} colored />
       </Box>
       <FavoriteButton />
@@ -202,27 +196,6 @@ function CoverArea({
   )
 }
 
-function CharChip() {
-  const {
-    character: { key: characterKey },
-  } = useContext(CharacterContext)
-  const { gender } = useDBMeta()
-  const charEle = getCharEle(characterKey)
-  const weaponType = getCharStat(characterKey).weaponType
-  return (
-    <Typography
-      variant="h6"
-      component="div"
-      sx={{ display: 'flex', gap: 1, alignItems: 'center' }}
-    >
-      <ElementIcon ele={charEle} iconProps={{ color: charEle }} />
-      <Box sx={{ textAlign: 'center' }}>
-        <CharacterName characterKey={characterKey} gender={gender} />
-      </Box>
-      <ImgIcon src={imgAssets.weaponTypes[weaponType]} />
-    </Typography>
-  )
-}
 function LevelBadge({
   level,
   ascension,
@@ -254,8 +227,8 @@ function FavoriteButton() {
         sx={{
           m: 0.5,
           p: 0.75,
-          bgcolor: shade(0.55),
-          '&:hover': { bgcolor: shade(0.8) },
+          bgcolor: 'rgba(255, 255, 255, 0.85)',
+          '&:hover': { bgcolor: '#fff' },
         }}
         color="error"
         aria-label={t('favorite')}

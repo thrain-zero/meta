@@ -8,13 +8,11 @@ import {
   LockIcon,
   LockOpenIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { ImgIcon, StarsDisplay } from '@genshin-optimizer/common/ui'
 import {
   bulkCatTotal,
   filterFunction,
   sortFunction,
 } from '@genshin-optimizer/common/util'
-import { imgAssets } from '@genshin-optimizer/gi/assets'
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
   allLocationCharacterKeys,
@@ -34,6 +32,7 @@ import {
   LocationFilterMultiAutocomplete,
   OptionChips,
   PageHeader,
+  rarityOptions,
   SearchField,
   SortControl,
   useConfirm,
@@ -41,6 +40,7 @@ import {
   WeaponDeleteModal,
   WeaponEditor,
   WeaponSelectionModal,
+  WeaponTypeSymbol,
   weaponFilterConfigs,
   weaponSortConfigs,
   weaponSortMap,
@@ -260,30 +260,25 @@ export default function PageWeapon() {
             <>
               <FilterSection title={t('shell:filters.weaponType')}>
                 <OptionChips
+                  tiles
                   value={weaponType}
                   onChange={(weaponType) =>
                     database.displayWeapon.set({ weaponType })
                   }
                   options={allWeaponTypeKeys.map((value) => ({
                     value,
-                    icon: (
-                      <ImgIcon src={imgAssets.weaponTypes[value]} size={1.6} />
-                    ),
-                    label: t(`page_weapon:weaponType.${value}`),
-                    count: totals.type[value],
+                    icon: <WeaponTypeSymbol type={value} onTile />,
+                    label: null,
+                    name: t(`page_weapon:weaponType.${value}`),
                   }))}
                 />
               </FilterSection>
               <FilterSection title={t('shell:filters.rarity')}>
                 <OptionChips
+                  tiles
                   value={rarity}
                   onChange={(rarity) => database.displayWeapon.set({ rarity })}
-                  options={allRarityKeys.map((value) => ({
-                    value,
-                    name: `${value}`,
-                    label: <StarsDisplay stars={value} inline colored />,
-                    count: totals.rarity[value],
-                  }))}
+                  options={rarityOptions(allRarityKeys, totals.rarity)}
                 />
               </FilterSection>
               <FilterSection title={t('shell:filters.where')}>

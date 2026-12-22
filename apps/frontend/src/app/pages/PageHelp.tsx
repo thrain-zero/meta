@@ -33,6 +33,7 @@ export default function PageHelp() {
         flexDirection: 'column',
         gap: 3,
         maxWidth: 860,
+        mx: 'auto',
       }}
     >
       <PageHeader title={t('nav.help')} description={t('help.desc')} />

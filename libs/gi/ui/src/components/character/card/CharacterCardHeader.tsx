@@ -12,14 +12,13 @@ import type {
 import { getCharMaxLevel } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
-import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { input } from '@genshin-optimizer/gi/wr'
 import { Box, CardActionArea, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
 import { DataContext } from '../../../context'
-import { elementBackdrop } from '../../item/elementBackdrop'
-import { SplashArt } from '../../item/SplashArt'
+import { iconAsset } from '../../../util'
+import { ElementSymbol, WeaponTypeSymbol } from '../../item/Symbols'
 import { CharacterName } from '../Trans'
 
 export function CharacterCardHeader({
@@ -31,6 +30,7 @@ export function CharacterCardHeader({
   characterKey: CharacterKey
   onClick?: () => void
 }) {
+  const { gender } = useDBMeta()
   const actionWrapperFunc = useCallback(
     (children: ReactNode) => (
       <CardActionArea
@@ -46,41 +46,26 @@ export function CharacterCardHeader({
   return (
     <ConditionalWrapper condition={!!onClick} wrapper={actionWrapperFunc}>
       <Box
-        sx={(theme) => ({
-          position: 'relative',
-          overflow: 'hidden',
+        sx={{
           width: '100%',
-          minHeight: 168,
           display: 'flex',
-          color: '#fff',
-          background: elementBackdrop(theme, getCharEle(characterKey)),
-          // Keeps the text readable over any artwork
-          '&::after': {
-            content: '""',
-            position: 'absolute',
-            inset: 0,
-            background: `linear-gradient(90deg, ${shade(0.78)} 18%, ${shade(0.5)} 42%, ${shade(0)} 66%)`,
-          },
-        })}
+          flexDirection: 'column',
+          alignItems: 'center',
+          textAlign: 'center',
+          gap: 0.75,
+          px: 1,
+          pt: 1.5,
+          pb: 1,
+        }}
       >
-        <SplashArt characterKey={characterKey} height="270%" at={[73, 40]} />
         <Box
-          sx={{
-            position: 'relative',
-            zIndex: 1,
-            minWidth: 0,
-            width: '64%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-end',
-            gap: 0.625,
-            p: 1.5,
-            pr: 0,
-            textAlign: 'left',
-          }}
-        >
-          {children}
-        </Box>
+          component="img"
+          src={iconAsset(characterKey, gender)}
+          alt=""
+          loading="lazy"
+          sx={{ width: 108, height: 108 }}
+        />
+        {children}
       </Box>
     </ConditionalWrapper>
   )
@@ -107,7 +92,7 @@ export function CharacterCardHeaderContent({
   const tBurst = data.get(input.total.burst).value
   const charStat = getCharStat(characterKey)
 
-  const valueColor = tcOverride ? 'yellow' : undefined
+  const valueColor = tcOverride ? 'warning.main' : undefined
   const talents = [
     { key: 'auto', value: tAuto, boosted: !!autoBoost },
     { key: 'skill', value: tSkill, boosted: !!skillBoost },
@@ -115,7 +100,7 @@ export function CharacterCardHeaderContent({
   ]
   return (
     <>
-      <NameLine characterKey={characterKey} element={characterEle} />
+      <CharacterNameLine characterKey={characterKey} element={characterEle} />
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
         <Typography component="span" noWrap sx={{ color: valueColor }}>
           Lv. <strong>{characterLevel}</strong>
@@ -125,10 +110,10 @@ export function CharacterCardHeaderContent({
         </Typography>
         <SqBadge
           sx={{
-            bgcolor: constellation === 6 ? 'accent.main' : shade(0.62),
+            bgcolor: constellation === 6 ? 'accent.main' : shade(0.08),
             color:
               valueColor ??
-              (constellation === 6 ? 'accent.contrastText' : '#fff'),
+              (constellation === 6 ? 'accent.contrastText' : 'text.primary'),
           }}
         >
           C{constellation}
@@ -140,8 +125,8 @@ export function CharacterCardHeaderContent({
             key={key}
             sx={{
               minWidth: '2.2em',
-              bgcolor: boosted ? 'rgba(70, 140, 96, 0.8)' : shade(0.62),
-              color: valueColor ?? '#fff',
+              bgcolor: boosted ? '#d9efdc' : shade(0.08),
+              color: valueColor ?? 'text.primary',
             }}
           >
             {value}
@@ -155,7 +140,8 @@ export function CharacterCardHeaderContent({
   )
 }
 
-function NameLine({
+/** Name in the element's color, over the element and weapon symbols */
+export function CharacterNameLine({
   characterKey,
   element,
 }: {
@@ -164,15 +150,20 @@ function NameLine({
 }) {
   const { gender } = useDBMeta()
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-      <ElementIcon
-        ele={element}
-        iconProps={{ fontSize: 'small', color: element }}
-      />
-      <Typography variant="h6" component="span" noWrap>
+    <>
+      <Typography
+        variant="h6"
+        component="span"
+        noWrap
+        sx={{ color: `${element}.main`, fontWeight: 700, maxWidth: '100%' }}
+      >
         <CharacterName characterKey={characterKey} gender={gender} />
       </Typography>
-    </Box>
+      <Box sx={{ display: 'flex', gap: 0.5 }}>
+        <ElementSymbol element={element} />
+        <WeaponTypeSymbol type={getCharStat(characterKey).weaponType} />
+      </Box>
+    </>
   )
 }
 
@@ -184,7 +175,7 @@ export function HeaderContentNew({
   const charStat = getCharStat(characterKey)
   return (
     <>
-      <NameLine
+      <CharacterNameLine
         characterKey={characterKey}
         element={getCharEle(characterKey)}
       />

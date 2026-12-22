@@ -1,4 +1,5 @@
 import { StarRoundedIcon } from '@genshin-optimizer/common/svgicons'
+import { tokens } from '../theme'
 import { ColorText } from './ColorText'
 
 export function StarsDisplay<S extends number>({
@@ -11,7 +12,7 @@ export function StarsDisplay<S extends number>({
   inline?: boolean
 }) {
   return (
-    <ColorText color={colored ? 'warning' : undefined}>
+    <ColorText color={colored ? tokens.star : undefined}>
       {[...Array(stars).keys()].map((_, i) => (
         <StarRoundedIcon
           key={i}

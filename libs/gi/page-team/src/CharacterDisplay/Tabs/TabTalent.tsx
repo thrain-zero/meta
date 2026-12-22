@@ -24,6 +24,7 @@ import {
   NodeFieldDisplay,
   ReactionToggle,
   TalentDropdown,
+  talentIconSx,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
@@ -260,7 +261,7 @@ function SkillDisplayCard({
         dropDownButtonProps={{
           sx: {
             borderRadius: 0,
-            color: buildTc?.character ? 'yellow' : undefined,
+            color: buildTc?.character ? 'warning.main' : undefined,
           },
         }}
         setTalent={(talent) =>
@@ -309,6 +310,7 @@ function SkillDisplayCard({
                 src={talentSheet?.img}
                 alt=""
                 sx={{
+                  ...talentIconSx,
                   width: 48,
                   height: 48,
                   flexShrink: 0,
@@ -354,7 +356,7 @@ export function ConstellationDropdown() {
       fullWidth
       title={t('constellationLvl', { level: constellation })}
       color="primary"
-      sx={{ color: buildTc?.character ? 'yellow' : undefined }}
+      sx={{ color: buildTc?.character ? 'warning.main' : undefined }}
     >
       {range(0, maxConstellationCount).map((i) => (
         <MenuItem

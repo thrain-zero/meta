@@ -12,15 +12,15 @@ export type CustomNumberInputProps = Omit<InputProps, 'onChange'> & {
 }
 
 export const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  backgroundColor: 'rgba(0, 0, 0, 0.28)',
+  backgroundColor: 'rgba(15, 23, 42, 0.05)',
   color: theme.palette.text.primary,
   borderRadius: 6,
   transition: 'background-color 0.15s ease, box-shadow 0.15s ease',
   '&:hover': {
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: 'rgba(15, 23, 42, 0.08)',
   },
   '&.Mui-focused': {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: '#fff',
     boxShadow: `inset 0 0 0 1px ${theme.palette.primary.main}`,
   },
   '&.Mui-disabled': {

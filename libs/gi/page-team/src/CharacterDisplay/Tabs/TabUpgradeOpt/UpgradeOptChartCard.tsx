@@ -390,7 +390,7 @@ function UpgradeOptChartCardGraph({
             <Label
               value={t('upOptChart.incLabel')}
               position="insideBottom"
-              style={{ fill: '#eaebed' }}
+              style={{ fill: '#0f172a' }}
               offset={-10}
             />
           </XAxis>
@@ -403,7 +403,7 @@ function UpgradeOptChartCardGraph({
               value={t('upOptChart.probLabel')}
               position="insideLeft"
               angle={-90}
-              style={{ fill: '#eaebed' }}
+              style={{ fill: '#0f172a' }}
             />
           </YAxis>
           <Legend verticalAlign="top" height={36} />

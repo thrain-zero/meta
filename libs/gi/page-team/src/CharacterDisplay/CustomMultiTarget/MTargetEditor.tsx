@@ -131,7 +131,7 @@ export default function MTargetEditor({
     <CardThemed
       bgt="light"
       sx={{
-        boxShadow: '0 0 10px black',
+        boxShadow: '0 0 16px rgb(15 23 42 / 18%)',
         position: 'sticky',
         bottom: '10px',
         zIndex: 1000,

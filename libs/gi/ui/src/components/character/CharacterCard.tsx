@@ -2,11 +2,7 @@ import {
   FavoriteBorderIcon,
   FavoriteIcon,
 } from '@genshin-optimizer/common/svgicons'
-import {
-  CardThemed,
-  ConditionalWrapper,
-  shade,
-} from '@genshin-optimizer/common/ui'
+import { CardThemed, ConditionalWrapper } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { CharacterContextObj } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -116,9 +112,7 @@ export function CharacterCard({
             sx={{
               m: 0.5,
               p: 0.5,
-              color: favorite ? 'accent.main' : '#fff',
-              bgcolor: shade(0.55),
-              '&:hover': { bgcolor: shade(0.8) },
+              color: favorite ? 'accent.main' : 'text.secondary',
               '& svg': { fontSize: 18 },
             }}
             aria-label={t('favorite')}

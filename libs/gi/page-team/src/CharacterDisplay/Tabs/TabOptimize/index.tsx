@@ -568,8 +568,7 @@ export default function TabBuild() {
         display: 'flex',
         flexDirection: 'column',
         gap: 1,
-        boxShadow:
-          '0 -8px 24px rgb(0 0 0 / 35%), 0 0 0 1px rgb(236 231 220 / 14%)',
+        boxShadow: '0 -6px 24px rgb(15 23 42 / 12%)',
       }}
     >
       <Typography

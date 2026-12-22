@@ -106,8 +106,8 @@ export const GoalCard = memo(function GoalCard({
                   py: 0.75,
                   borderRadius: 1,
                   textAlign: 'left',
-                  bgcolor: 'rgba(236, 231, 220, 0.05)',
-                  '&:hover': { bgcolor: 'rgba(236, 231, 220, 0.11)' },
+                  bgcolor: '#f8fafc',
+                  '&:hover': { bgcolor: '#fff7ed' },
                 }}
               >
                 {header?.icon}
@@ -115,7 +115,7 @@ export const GoalCard = memo(function GoalCard({
                   <Typography
                     sx={{
                       fontWeight: 600,
-                      color: variant ? `${variant}.light` : undefined,
+                      color: variant ? `${variant}.main` : undefined,
                     }}
                   >
                     {name}

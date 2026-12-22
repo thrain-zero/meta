@@ -24,6 +24,7 @@ export function FilterLayout({
   onReset,
   toolbar,
   resultLabel,
+  onTop,
   children,
 }: {
   filters: ReactNode
@@ -32,6 +33,8 @@ export function FilterLayout({
   onReset: () => void
   toolbar: ReactNode
   resultLabel: string
+  /** few enough filters to stay in view above the results */
+  onTop?: boolean
   children: ReactNode
 }) {
   const { t } = useTranslation('shell')
@@ -50,6 +53,34 @@ export function FilterLayout({
     </Button>
   )
 
+  if (onTop)
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 1.25,
+          }}
+        >
+          {filters}
+          {!!activeCount && resetButton}
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          {toolbar}
+        </Box>
+        {children}
+      </Box>
+    )
+
   return (
     <Box
       sx={{
@@ -67,8 +98,8 @@ export function FilterLayout({
           component="aside"
           sx={{
             position: 'sticky',
-            top: 16,
-            maxHeight: 'calc(100vh - 32px)',
+            top: 80,
+            maxHeight: 'calc(100vh - 96px)',
             overflowY: 'auto',
             p: 2,
           }}

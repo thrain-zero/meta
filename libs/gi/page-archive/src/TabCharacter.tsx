@@ -158,7 +158,7 @@ export default function TabCharacter() {
                 })
               }
             >
-              <ImgIcon src={imgAssets.weaponTypes?.[wt]} size={2} />
+              <ImgIcon src={imgAssets.weaponTypesInk?.[wt]} size={2} />
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
@@ -295,7 +295,7 @@ const CharacterRow = memo(function CharacterRow({
 
         <TableCell>
           <ImgIcon
-            src={imgAssets.weaponTypes?.[weaponType]}
+            src={imgAssets.weaponTypesInk?.[weaponType]}
             size={3}
             sideMargin
           />

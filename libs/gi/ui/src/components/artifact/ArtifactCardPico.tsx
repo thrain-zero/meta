@@ -4,7 +4,7 @@ import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box } from '@mui/material'
-import { TileLabel, tileArtSx } from '../item/TileLabel'
+import { TileLabel } from '../item/TileLabel'
 import { ArtifactTooltip } from './ArtifactTooltip'
 
 export function ArtifactCardPico({
@@ -26,7 +26,7 @@ export function ArtifactCardPico({
           borderRadius: 1,
           boxShadow: 'none',
           border: `1px dashed ${tokens.lineStrong}`,
-          bgcolor: 'rgba(20, 24, 38, 0.25)',
+          bgcolor: tokens.surfaceSunken,
         }}
       >
         <Box sx={{ width: '100%', pb: '100%', position: 'relative' }}>
@@ -58,13 +58,13 @@ export function ArtifactCardPico({
           flexDirection: 'column',
           position: 'relative',
           borderRadius: 1,
-          bgcolor: '#ece5d8',
+          bgcolor: 'background.paper',
           boxShadow: 'none',
         }}
       >
         <Box
           className={`grad-${rarity}star`}
-          sx={{ ...tileArtSx, position: 'relative', aspectRatio: '1' }}
+          sx={{ position: 'relative', aspectRatio: '1' }}
         >
           <Box
             component="img"

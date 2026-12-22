@@ -7,7 +7,7 @@ import {
   UidIcon,
   UploadIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import { CardThemed, ModalWrapper, tokens } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { addSampleData, sampleInventoryName } from '@genshin-optimizer/gi/db'
@@ -88,14 +88,8 @@ function Welcome() {
             height: { xs: 230, sm: 320 },
             mb: 3,
             borderRadius: 2,
-            boxShadow: 'inset 0 0 0 1px #cdb98f',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              inset: 0,
-              borderRadius: 'inherit',
-              boxShadow: 'inset 0 0 0 5px #333c54, inset 0 0 0 6px #cdb98f',
-            },
+            background:
+              'radial-gradient(90% 90% at 50% 40%, rgba(120, 150, 220, 0.28), transparent)',
           }}
         >
           <SplashArt characterKey="Columbina" height="150%" at={[52, 48]} />
@@ -149,8 +143,8 @@ function Welcome() {
                   placeItems: 'center',
                   borderRadius: '50%',
                   fontWeight: 700,
-                  bgcolor: i ? 'contentLight.main' : 'accent.main',
-                  color: i ? 'text.primary' : 'accent.contrastText',
+                  bgcolor: i ? tokens.tile : 'accent.main',
+                  color: '#fff',
                 }}
               >
                 {i + 1}
@@ -400,9 +394,9 @@ function QuickOptimize() {
             sx={{
               display: 'grid',
               gridAutoFlow: { xs: 'column', sm: 'row' },
-              gridAutoColumns: '112px',
+              gridAutoColumns: '132px',
               gridTemplateColumns: {
-                sm: 'repeat(auto-fill, minmax(112px, 1fr))',
+                sm: 'repeat(auto-fill, minmax(132px, 1fr))',
               },
               gridTemplateRows: { sm: 'auto' },
               gridAutoRows: { sm: 0 },

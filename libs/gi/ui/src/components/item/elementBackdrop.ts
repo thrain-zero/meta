@@ -1,12 +1,10 @@
 import type { ElementKey } from '@genshin-optimizer/gi/consts'
 import type { Theme } from '@mui/material'
-import { darken } from '@mui/material'
+import { alpha } from '@mui/material'
 
-/** The colored sky behind a character on their attributes page in the game */
-export function elementBackdrop(theme: Theme, element: ElementKey) {
-  const { main } = theme.palette[element]
-  return `radial-gradient(120% 90% at 72% 30%, ${darken(main, 0.22)}, ${darken(
-    main,
-    0.52
-  )} 55%, ${darken(main, 0.72)})`
-}
+/** A pale glow in the color of the character's element */
+export const elementBackdrop = (theme: Theme, element: ElementKey) =>
+  `radial-gradient(90% 70% at 50% 30%, ${alpha(
+    theme.palette[element].main,
+    0.2
+  )}, transparent), #fff`

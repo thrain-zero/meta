@@ -127,16 +127,16 @@ function TcEquip({ buildTcId }: { buildTcId: string }) {
                 character.level,
                 character.ascension
               )}`}
-              sx={{ color: 'yellow' }}
+              sx={{ color: 'warning.main' }}
             />
 
             <Chip
               size="small"
               label={`C${character.constellation}`}
-              sx={{ color: 'yellow' }}
+              sx={{ color: 'warning.main' }}
             />
             {/* Can't display talents because that would require a calculation for talent boost due to constellations */}
-            <Typography color="yellow">Character Overriden</Typography>
+            <Typography color="warning.main">Character Overriden</Typography>
           </CardContent>
         </CardThemed>
       )}

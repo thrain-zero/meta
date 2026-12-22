@@ -10,7 +10,7 @@ import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Box, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { GetCalcDisplay, resolveInfo } from '../../util'
-import { TileLabel, tileArtSx } from '../item/TileLabel'
+import { TileLabel } from '../item/TileLabel'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
 
 export function WeaponCardPico({ weaponId }: { weaponId: string }) {
@@ -43,7 +43,7 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
         height: '100%',
         maxWidth: 128,
         borderRadius: 1,
-        bgcolor: '#ece5d8',
+        bgcolor: 'background.paper',
         boxShadow: 'none',
         position: 'relative',
         display: 'flex',
@@ -53,7 +53,6 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
       <Box
         className={`grad-${getWeaponStat(weapon.key).rarity}star`}
         sx={{
-          ...tileArtSx,
           position: 'relative',
           aspectRatio: '1',
         }}

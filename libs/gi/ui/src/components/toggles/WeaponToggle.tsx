@@ -39,7 +39,7 @@ export function WeaponToggle({
           }}
           onClick={() => onChange(weaponTypeHandler(value, wt))}
         >
-          <ImgIcon src={imgAssets.weaponTypes?.[wt]} size={2} sideMargin />
+          <ImgIcon src={imgAssets.weaponTypesInk?.[wt]} size={2} sideMargin />
           <Chip label={totals[wt]} size="small" />
         </ToggleButton>
       ))}

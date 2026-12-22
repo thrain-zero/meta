@@ -169,7 +169,7 @@ export default function BuildReal({
                   height: '100%',
                   maxHeight: '8em',
                   boxShadow: weaponUsedInTeamCharKey
-                    ? '0px 0px 0px 2px yellow'
+                    ? '0px 0px 0px 2px #ff8904'
                     : undefined,
                 }}
               >
@@ -186,7 +186,7 @@ export default function BuildReal({
                     height: '100%',
                     maxHeight: '8em',
                     boxShadow: artUsedInTeamCharKeys[slotKey]
-                      ? '0px 0px 0px 2px yellow'
+                      ? '0px 0px 0px 2px #ff8904'
                       : undefined,
                   }}
                 >

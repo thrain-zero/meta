@@ -6,19 +6,19 @@ import {
 import type { SxProps, Theme } from '@mui/material'
 import { Box, Link, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { Parchment } from '../item/Parchment'
 
 /** Tells new players which part of their account a UID can bring in */
 export function UidScopeNotice({ sx }: { sx?: SxProps<Theme> }) {
   const { t } = useTranslation('shell')
   return (
-    <Parchment
+    <Box
       role="note"
       sx={[
         {
           borderRadius: 1.25,
           p: 2,
-          boxShadow: 'inset 0 0 0 3px #ece5d8, inset 0 0 0 4px #cdb98f',
+          bgcolor: '#fff7ed',
+          border: '1px solid #fbd0a4',
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
@@ -55,6 +55,6 @@ export function UidScopeNotice({ sx }: { sx?: SxProps<Theme> }) {
       <Link href="#/scanner" variant="body2" sx={{ fontWeight: 600 }}>
         {t('uid.scope.more')}
       </Link>
-    </Parchment>
+    </Box>
   )
 }

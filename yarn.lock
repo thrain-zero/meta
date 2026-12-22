@@ -2169,10 +2169,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource/proza-libre@npm:^5.3.1":
+"@fontsource/public-sans@npm:^5":
   version: 5.3.1
-  resolution: "@fontsource/proza-libre@npm:5.3.1"
-  checksum: 970b7ebc24f2700419849fa69b3cfea35fbf9cef58ca0c0979b3124a56574fc2bfd1903e8fee43644d26072a2ff3674116aebc5cdcc475b9ad779daafeea773f
+  resolution: "@fontsource/public-sans@npm:5.3.1"
+  checksum: bc244a586ce3649d612d471176201fd3b168dd3536129eff6cf79547c9e322d4834dfa7d0f7bd6174d1f96baff37632f39b87a9a45279120917c146e8296342e
   languageName: node
   linkType: hard
 
@@ -8827,7 +8827,7 @@ __metadata:
     "@emotion/babel-plugin": 11.13.5
     "@emotion/react": 11.14.0
     "@emotion/styled": 11.14.1
-    "@fontsource/proza-libre": ^5.3.1
+    "@fontsource/public-sans": ^5
     "@mui/icons-material": 9.5.0
     "@mui/lab": 9.0.0-beta.10
     "@mui/material": 9.5.0

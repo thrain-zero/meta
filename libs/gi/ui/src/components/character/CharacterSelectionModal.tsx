@@ -37,7 +37,6 @@ import {
   useCharacter,
   useCharMeta,
   useDatabase,
-  useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import type { TooltipProps } from '@mui/material'
@@ -71,7 +70,8 @@ import {
 import { useTranslation } from 'react-i18next'
 import { DataContext, SillyContext } from '../../context'
 import { commandSearchInputProps } from '../../util/commandPaletteSearch'
-import { ElementToggle, WeaponToggle } from '../toggles'
+import { ElementSymbol, WeaponTypeSymbol } from '../item/Symbols'
+import { OptionChips } from '../page/OptionChips'
 import { CharacterCard } from './CharacterCard'
 import type { CharacterSortKey } from './CharacterSort'
 import {
@@ -79,9 +79,11 @@ import {
   characterSortConfigs,
   characterSortMap,
 } from './CharacterSort'
-import { CharacterCardHeader } from './card/CharacterCardHeader'
+import {
+  CharacterCardHeader,
+  CharacterNameLine,
+} from './card/CharacterCardHeader'
 import { useCharacterNameSearchFieldsCache } from './characterNameSearchFields'
-import { CharacterName } from './Trans'
 
 export function CharacterSingleSelectionModal({
   show,
@@ -223,7 +225,7 @@ export function CharacterSingleSelectionModal({
       onClose={onClose}
     >
       <CardContent sx={{ flex: '1', overflow: 'auto' }}>
-        <Grid container spacing={1} columns={{ xs: 2, sm: 3, md: 4, lg: 5 }}>
+        <Grid container spacing={1} columns={{ xs: 2, sm: 4, md: 5, lg: 6 }}>
           {characterKeyList.map((characterKey) => (
             <SingleSelectGridRow
               key={characterKey}
@@ -433,7 +435,7 @@ export function CharacterMultiSelectionModal({
       onClose={onClose}
     >
       <CardContent sx={{ flex: '1', overflow: 'auto' }}>
-        <Grid container spacing={1} columns={{ xs: 2, sm: 3, md: 4, lg: 5 }}>
+        <Grid container spacing={1} columns={{ xs: 2, sm: 4, md: 5, lg: 6 }}>
           {characterKeyList.map((characterKey) => (
             <MultiSelectGridRow
               key={characterKey}
@@ -477,6 +479,8 @@ function CharacterSelectionModalBase({
     'page_character',
     // Always load these 2 so character names are loaded for searching/sorting
     'charNames_gen',
+    'shell',
+    'page_weapon',
   ])
   const database = useDatabase()
   const state = useDataEntryBase(database.displayCharacter)
@@ -565,24 +569,35 @@ function CharacterSelectionModalBase({
         >
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              <WeaponToggle
-                onChange={(weaponType) =>
-                  filterSortProps.onChangeWeaponFilter(weaponType)
-                }
+              <OptionChips
+                tiles
+                label={t('shell:filters.weaponType')}
+                onChange={filterSortProps.onChangeWeaponFilter}
                 value={weaponType}
-                totals={weaponTotals}
-                size="small"
+                options={allWeaponTypeKeys.map((value) => ({
+                  value,
+                  icon: <WeaponTypeSymbol type={value} onTile />,
+                  label: null,
+                  name: `${t(`page_weapon:weaponType.${value}`)} (${weaponTotals[value]})`,
+                }))}
               />
-              <ElementToggle
-                onChange={(element) =>
-                  filterSortProps.onChangeElementFilter(element)
-                }
+              <OptionChips
+                tiles
+                label={t('shell:filters.element')}
+                onChange={filterSortProps.onChangeElementFilter}
                 value={element}
-                totals={elementTotals}
-                size="small"
+                options={allElementKeys.map((value) => ({
+                  value,
+                  icon: <ElementSymbol element={value} />,
+                  label: null,
+                  name: `${t(`shell:element.${value}`)} (${elementTotals[value]})`,
+                }))}
               />
             </Box>
-            <IconButton sx={{ ml: 'auto' }} onClick={() => onClose()}>
+            <IconButton
+              sx={{ ml: 'auto', alignSelf: 'flex-start' }}
+              onClick={() => onClose()}
+            >
               <CloseIcon />
             </IconButton>
           </Box>
@@ -770,10 +785,9 @@ const MultiSelectCardWrapper = memo(function MultiSelectCardWrapper({
               color={'warning'}
               sx={{
                 position: 'absolute',
-                top: 60,
-                left: 204,
+                top: 8,
+                right: 8,
                 zIndex: 2,
-                textShadow: '0 0 5px gray',
               }}
             >
               {teamSlotIndex + 1}
@@ -793,7 +807,6 @@ const SelectionCard = memo(function SelectionCard({
   characterKey: CharacterKey
   onSelect: (ck: CharacterKey) => void
 }) {
-  const { gender } = useDBMeta()
   const character = useCharacter(characterKey)
 
   const { level = 1, ascension = 0, constellation = 0 } = character ?? {}
@@ -802,15 +815,13 @@ const SelectionCard = memo(function SelectionCard({
   return (
     <CardActionArea onClick={() => onSelect(characterKey)}>
       <CharacterCardHeader characterKey={characterKey}>
-        <Typography
-          noWrap
-          sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.125rem' } }}
-        >
-          <CharacterName characterKey={characterKey} gender={gender} />
-        </Typography>
+        <CharacterNameLine
+          characterKey={characterKey}
+          element={getCharEle(characterKey)}
+        />
         {character ? (
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-            <Box sx={{ textShadow: '0 0 5px gray' }}>
+            <Box>
               <Typography
                 variant="body2"
                 component="span"

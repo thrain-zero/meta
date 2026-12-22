@@ -16,50 +16,42 @@ export function PageHeader({
     <Box
       sx={{
         display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-        gap: 2,
-        pb: 1.5,
-        mb: 0.5,
-        borderBottom: '1px solid',
-        borderImage: `linear-gradient(90deg, ${tokens.accent}, ${tokens.line} 45%, transparent) 1`,
+        flexDirection: 'column',
+        alignItems: 'center',
+        textAlign: 'center',
+        gap: 1.25,
+        pt: { xs: 0.5, sm: 1 },
+        pb: 1,
       }}
     >
-      <Box sx={{ minWidth: 0 }}>
-        <Typography
-          variant="h4"
-          component="h1"
-          sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}
-        >
-          <Star />
-          <span>{title}</span>
+      <Typography variant="h4" component="h1">
+        {title}
+      </Typography>
+      <Box
+        aria-hidden
+        sx={{
+          width: 56,
+          height: 2,
+          background: `linear-gradient(90deg, transparent, ${tokens.active}, transparent)`,
+        }}
+      />
+      {description && (
+        <Typography sx={{ color: 'text.secondary', maxWidth: '68ch' }}>
+          {description}
         </Typography>
-        {description && (
-          <Typography
-            sx={{ color: 'text.secondary', maxWidth: '68ch', mt: 0.5 }}
-          >
-            {description}
-          </Typography>
-        )}
-      </Box>
-      {actions && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>{actions}</Box>
       )}
-    </Box>
-  )
-}
-
-/** The four-pointed star the game sets beside its menu titles */
-function Star() {
-  return (
-    <Box
-      component="svg"
-      viewBox="0 0 24 24"
-      aria-hidden
-      sx={{ width: 26, height: 26, flexShrink: 0, fill: tokens.accent }}
-    >
-      <path d="M12 0c1 7.2 4.8 11 12 12-7.2 1-11 4.8-12 12-1-7.2-4.8-11-12-12C7.2 11 11 7.2 12 0Z" />
+      {actions && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: 1,
+          }}
+        >
+          {actions}
+        </Box>
+      )}
     </Box>
   )
 }

@@ -29,7 +29,6 @@ export function CharacterAvatar({
           height: size,
           flexShrink: 0,
           borderRadius: 1,
-          borderBottomRightRadius: '26%',
           objectFit: 'cover',
         },
         ...(Array.isArray(sx) ? sx : [sx]),

@@ -10,6 +10,7 @@ import {
   CharacterConstellationName,
   CharacterCoverArea,
   DataContext,
+  talentIconSx,
 } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
 import { Box, Button, Grid, Typography } from '@mui/material'
@@ -80,6 +81,8 @@ export function CharacterCompactConstellation() {
               )?.img
             }
             sx={{
+              ...talentIconSx,
+              display: 'block',
               width: '100%',
               height: 'auto',
               ...(constellation >= i ? {} : { filter: 'brightness(50%)' }),

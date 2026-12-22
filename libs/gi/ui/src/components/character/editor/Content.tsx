@@ -27,6 +27,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { BuildEditContext, DataContext, SillyContext } from '../../../context'
 import { AddTeamInfo } from '../../AddTeamInfo'
+import { talentIconSx } from '../../item/Symbols'
 import { CharacterLevelSelect } from '../CharacterLevelSelect'
 import {
   CharacterCompactConstSelector,
@@ -168,8 +169,8 @@ export function Content({ onClose }: { onClose?: () => void }) {
                         startIcon: (
                           <ImgIcon
                             src={characterSheet.getTalentOfKey(talentKey)?.img}
+                            sx={talentIconSx}
                             size={1.75}
-                            sideMargin
                           />
                         ),
                       }}

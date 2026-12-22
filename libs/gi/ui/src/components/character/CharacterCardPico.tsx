@@ -23,7 +23,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
 import { SillyContext } from '../../context'
 import { iconAsset } from '../../util/iconAsset'
-import { TileLabel, tileArtSx } from '../item/TileLabel'
+import { TileLabel } from '../item/TileLabel'
 
 export function CharacterCardPico({
   characterKey,
@@ -76,7 +76,7 @@ export function CharacterCardPico({
         sx={{
           maxWidth: 128,
           borderRadius: 1,
-          bgcolor: '#ece5d8',
+          bgcolor: 'background.paper',
           boxShadow: 'none',
           position: 'relative',
           display: 'flex',
@@ -89,7 +89,7 @@ export function CharacterCardPico({
         >
           <Box
             className={`grad-${getCharStat(characterKey).rarity}star`}
-            sx={{ ...tileArtSx, position: 'relative', display: 'flex' }}
+            sx={{ position: 'relative', display: 'flex' }}
           >
             <Box
               component="img"
@@ -128,7 +128,7 @@ export function CharacterCardPico({
                 position: 'absolute',
                 top: 1,
                 right: 1,
-                color: '#fff',
+                color: 'accent.main',
                 lineHeight: 0,
               }}
             >
@@ -156,7 +156,7 @@ export function BlankCharacterCardPico(_: { index: number }) {
         maxWidth: 128,
         boxShadow: 'none',
         border: `1px dashed ${tokens.lineStrong}`,
-        bgcolor: 'rgba(20, 24, 38, 0.25)',
+        bgcolor: tokens.surfaceSunken,
       }}
     >
       <PersonAddIcon sx={{ fontSize: 32, color: 'text.secondary' }} />

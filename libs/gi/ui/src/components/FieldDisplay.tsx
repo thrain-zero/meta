@@ -3,6 +3,7 @@ import {
   BootstrapTooltip,
   type CardBackgroundColor,
   ColorText,
+  tokens,
 } from '@genshin-optimizer/common/ui'
 import { evalIfFunc, valueString } from '@genshin-optimizer/common/util'
 import type { AmpReactionKey } from '@genshin-optimizer/gi/consts'
@@ -203,7 +204,7 @@ export function NodeFieldDisplay({
         ...(emphasize && {
           boxShadow: (theme: Theme) =>
             `inset 3px 0 0 ${theme.palette.accent.main}`,
-          bgcolor: 'rgba(227, 200, 143, 0.14)',
+          bgcolor: '#fff1e0',
         }),
         py: 0.25,
         textDecoration: strikethrough ? 'line-through' : undefined,
@@ -295,22 +296,16 @@ export interface FieldDisplayListProps extends ListProps {
   palletOption?: keyof PaletteColor
 }
 export const FieldDisplayList = styled(List)<FieldDisplayListProps>(
-  ({ theme, bgt = 'normal' }) => {
-    const palette =
-      bgt === 'light'
-        ? 'contentLight'
-        : bgt === 'dark'
-          ? 'contentDark'
-          : 'contentNormal'
+  ({ theme }) => {
     return {
       borderRadius: theme.shape.borderRadius,
       overflow: 'hidden',
       margin: 0,
       '> .MuiListItem-root:nth-of-type(even)': {
-        backgroundColor: (theme.palette[palette] as PaletteColor)['main'],
+        backgroundColor: tokens.surface,
       },
       '> .MuiListItem-root:nth-of-type(odd)': {
-        backgroundColor: (theme.palette[palette] as PaletteColor)['dark'],
+        backgroundColor: tokens.surfaceSunken,
       },
     }
   }

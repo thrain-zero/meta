@@ -1,11 +1,9 @@
+import { tokens } from '@genshin-optimizer/common/ui'
 import type { RarityKey } from '@genshin-optimizer/gi/consts'
 import { Box, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 
-/**
- * The top of an item card, laid out like the game's item details: the name on
- * a bar in the rarity color, then the artwork beside the main numbers.
- */
+/** The top of an item card: its name in the rarity color, numbers and picture */
 export function ItemBanner({
   rarity,
   title,
@@ -18,53 +16,53 @@ export function ItemBanner({
   children: ReactNode
 }) {
   return (
-    <>
-      <Box
+    <Box sx={{ px: 1.5, pt: 1.25, pb: 1 }}>
+      <Typography
+        component="div"
+        noWrap
         sx={{
-          bgcolor: `rarity${rarity}.main`,
-          color: '#fff',
-          px: 1.5,
-          py: 0.75,
-          boxShadow: 'inset 0 0 0 2px rgba(0, 0, 0, 0.1)',
+          color: `rarity${rarity}.main`,
+          fontWeight: 700,
+          fontSize: '1.0625rem',
+          textAlign: 'left',
         }}
       >
-        <Typography
-          component="div"
-          noWrap
-          sx={{ fontWeight: 600, fontSize: '1.0625rem' }}
-        >
-          {title}
-        </Typography>
-      </Box>
+        {title}
+      </Typography>
       <Box
-        className={`grad-${rarity}star`}
         sx={{
           position: 'relative',
           overflow: 'hidden',
-          minHeight: 132,
           display: 'flex',
-          color: '#fff',
+          minHeight: 124,
         }}
       >
-        {art}
         <Box
           sx={{
-            position: 'relative',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-start',
-            width: '62%',
-            px: 1.5,
-            py: 1,
+            flexGrow: 1,
+            minWidth: 0,
+            pt: 0.5,
             textAlign: 'left',
-            textShadow: '0 1px 3px rgba(40, 28, 20, 0.55)',
-            '& svg': { filter: 'drop-shadow(0 1px 1px rgba(60, 36, 16, 0.6))' },
           }}
         >
           {children}
         </Box>
+        <Box
+          sx={{
+            width: 112,
+            flexShrink: 0,
+            position: 'relative',
+            alignSelf: 'center',
+            height: 112,
+          }}
+        >
+          {art}
+        </Box>
       </Box>
-    </>
+    </Box>
   )
 }
 
@@ -84,7 +82,7 @@ export function BannerStat({
         variant="caption"
         component="div"
         noWrap
-        sx={{ color: 'rgba(255, 250, 240, 0.86)', lineHeight: 1.25 }}
+        sx={{ color: 'text.secondary', lineHeight: 1.25 }}
       >
         {label}
       </Typography>
@@ -102,14 +100,14 @@ export function BannerStat({
   )
 }
 
-/** Dark tag for the level, as under an item's name in the game */
+/** Navy tag for a level or refinement */
 export function LevelTag({ children }: { children: ReactNode }) {
   return (
     <Box
       component="span"
       sx={{
-        bgcolor: '#3b4255',
-        color: '#ece5d8',
+        bgcolor: tokens.tile,
+        color: tokens.tileInk,
         borderRadius: 1,
         px: 1,
         py: 0.25,

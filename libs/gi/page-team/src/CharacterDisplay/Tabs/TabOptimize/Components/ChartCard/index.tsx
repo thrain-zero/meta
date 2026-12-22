@@ -413,7 +413,7 @@ function Chart({
           scale="linear"
           unit={plotNodeInfo?.unit}
           domain={['auto', 'auto']}
-          tick={{ fill: 'white' }}
+          tick={{ fill: '#526077' }}
           type="number"
           tickFormatter={(n) => (n > 10000 ? n.toFixed() : n.toFixed(1))}
           label={
@@ -428,7 +428,7 @@ function Chart({
           domain={['auto', 'auto']}
           unit={valueNodeInfo?.unit}
           allowDecimals={false}
-          tick={{ fill: 'white' }}
+          tick={{ fill: '#526077' }}
           type="number"
           label={
             <Label fill="white" angle={-90} dx={-40}>

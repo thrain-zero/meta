@@ -46,8 +46,8 @@ export function GoalResult({ reference }: { reference?: UIData }) {
                 Math.abs(change) < 0.05
                   ? 'text.secondary'
                   : change > 0
-                    ? 'success.light'
-                    : 'error.light',
+                    ? 'success.main'
+                    : 'error.main',
             }}
           >
             {Math.abs(change) < 0.05
@@ -105,7 +105,7 @@ export function KeyStats({ reference }: { reference?: UIData }) {
                 <Typography
                   component="span"
                   variant="caption"
-                  sx={{ color: diff > 0 ? 'success.light' : 'error.light' }}
+                  sx={{ color: diff > 0 ? 'success.main' : 'error.main' }}
                 >
                   {signed(diff, unit === '%' ? 1 : 0)}
                 </Typography>

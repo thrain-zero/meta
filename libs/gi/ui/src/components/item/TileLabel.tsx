@@ -2,13 +2,7 @@ import type { SxProps, Theme } from '@mui/material'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 
-/** Rounds the lower corner of a tile's artwork over its parchment label */
-export const tileArtSx = {
-  borderBottomRightRadius: '26%',
-  overflow: 'hidden',
-} as const
-
-/** The parchment strip under the artwork of an inventory tile */
+/** The line under the picture of an inventory tile */
 export function TileLabel({
   children,
   sx,
@@ -22,7 +16,7 @@ export function TileLabel({
         (theme) => ({
           // Buttons do not pass their font on to plain elements
           fontFamily: theme.typography.fontFamily,
-          color: '#3b4255',
+          color: 'text.primary',
           textAlign: 'center',
           fontSize: '0.8125rem',
           fontWeight: 600,

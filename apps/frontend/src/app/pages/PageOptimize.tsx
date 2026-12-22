@@ -14,10 +14,10 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
-import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   CharacterAvatar,
   CharacterTile,
+  ElementSymbol,
   EmptyState,
   OptionChips,
   PageHeader,
@@ -139,27 +139,29 @@ export default function PageOptimize() {
         description={t('shell:optimize.desc')}
       />
       <Box
-        sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.5,
+          alignItems: 'center',
+        }}
       >
         <SearchField
           value={query}
           onChange={setQuery}
           label={t('shell:optimize.search')}
-          sx={{ width: { xs: '100%', sm: 260 } }}
+          sx={{ flexBasis: 'auto', width: { xs: '100%', sm: 448 } }}
         />
         <OptionChips
+          tiles
+          center
           value={elements}
           onChange={setElements}
           options={allElementKeys.map((element) => ({
             value: element,
-            label: (
-              <ElementIcon
-                ele={element}
-                iconProps={{ fontSize: 'small', color: element }}
-              />
-            ),
+            icon: <ElementSymbol element={element} />,
+            label: null,
             name: t(`shell:element.${element}`),
-            color: element,
           }))}
         />
       </Box>
@@ -167,7 +169,8 @@ export default function PageOptimize() {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(124px, 1fr))',
+            gridTemplateColumns:
+              'repeat(auto-fill, minmax(min(30%, 160px), 1fr))',
             gap: 1.5,
           }}
         >

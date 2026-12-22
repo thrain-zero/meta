@@ -4,13 +4,11 @@ import {
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
 import { AddIcon, PersonIcon } from '@genshin-optimizer/common/svgicons'
-import { ImgIcon, StarsDisplay } from '@genshin-optimizer/common/ui'
 import {
   catTotal,
   filterFunction,
   sortFunction,
 } from '@genshin-optimizer/common/util'
-import { imgAssets } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   allCharacterRarityKeys,
@@ -24,7 +22,6 @@ import {
   getCharStat,
   getWeaponStat,
 } from '@genshin-optimizer/gi/stats'
-import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import type { CharacterSortKey } from '@genshin-optimizer/gi/ui'
 import {
   CharacterCard,
@@ -33,16 +30,18 @@ import {
   characterFilterConfigs,
   characterSortConfigs,
   characterSortMap,
+  ElementSymbol,
   EmptyState,
   FilterLayout,
-  FilterSection,
   InfiniteGrid,
   isRestricted,
   OptionChips,
   PageHeader,
+  rarityOptions,
   SearchField,
   SortControl,
   useCharSelectionCallback,
+  WeaponTypeSymbol,
 } from '@genshin-optimizer/gi/ui'
 import { Box, Button, Typography } from '@mui/material'
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react'
@@ -184,61 +183,50 @@ export default function PageCharacter() {
       />
       {charKeys.length ? (
         <FilterLayout
+          onTop
           activeCount={activeCount}
           onReset={reset}
           resultLabel={label}
           filters={
             <>
-              <FilterSection title={t('shell:filters.element')}>
-                <OptionChips
-                  value={element}
-                  onChange={(element) =>
-                    database.displayCharacter.set({ element })
-                  }
-                  options={allElementKeys.map((value) => ({
-                    value,
-                    color: value,
-                    icon: (
-                      <ElementIcon
-                        ele={value}
-                        iconProps={{ fontSize: 'small', color: value }}
-                      />
-                    ),
-                    label: t(`shell:element.${value}`),
-                    count: totals.element[value],
-                  }))}
-                />
-              </FilterSection>
-              <FilterSection title={t('shell:filters.weaponType')}>
-                <OptionChips
-                  value={weaponType}
-                  onChange={(weaponType) =>
-                    database.displayCharacter.set({ weaponType })
-                  }
-                  options={allWeaponTypeKeys.map((value) => ({
-                    value,
-                    icon: (
-                      <ImgIcon src={imgAssets.weaponTypes[value]} size={1.6} />
-                    ),
-                    label: t(`page_weapon:weaponType.${value}`),
-                    count: totals.weapon[value],
-                  }))}
-                />
-              </FilterSection>
-              <FilterSection title={t('shell:filters.rarity')}>
-                <OptionChips
-                  value={rarity}
-                  onChange={(rarity) =>
-                    database.displayCharacter.set({ rarity })
-                  }
-                  options={allCharacterRarityKeys.map((value) => ({
-                    value,
-                    name: `${value}`,
-                    label: <StarsDisplay stars={value} inline colored />,
-                    count: totals.rarity[value],
-                  }))}
-                />
-              </FilterSection>
+              <OptionChips
+                tiles
+                center
+                label={t('shell:filters.rarity')}
+                value={rarity}
+                onChange={(rarity) => database.displayCharacter.set({ rarity })}
+                options={rarityOptions(allCharacterRarityKeys, totals.rarity)}
+              />
+              <OptionChips
+                tiles
+                center
+                label={t('shell:filters.element')}
+                value={element}
+                onChange={(element) =>
+                  database.displayCharacter.set({ element })
+                }
+                options={allElementKeys.map((value) => ({
+                  value,
+                  icon: <ElementSymbol element={value} />,
+                  label: null,
+                  name: `${t(`shell:element.${value}`)} (${totals.element[value].split('/').pop()})`,
+                }))}
+              />
+              <OptionChips
+                tiles
+                center
+                label={t('shell:filters.weaponType')}
+                value={weaponType}
+                onChange={(weaponType) =>
+                  database.displayCharacter.set({ weaponType })
+                }
+                options={allWeaponTypeKeys.map((value) => ({
+                  value,
+                  icon: <WeaponTypeSymbol type={value} onTile />,
+                  label: null,
+                  name: `${t(`page_weapon:weaponType.${value}`)} (${totals.weapon[value].split('/').pop()})`,
+                }))}
+              />
             </>
           }
           toolbar={
@@ -274,8 +262,8 @@ export default function PageCharacter() {
           {shownKeys.length ? (
             <InfiniteGrid
               ids={shownKeys as CharacterKey[]}
-              minWidth={270}
-              itemHeight={180}
+              minWidth={165}
+              itemHeight={360}
               renderItem={(charKey) => (
                 <CharacterCard
                   characterKey={charKey}

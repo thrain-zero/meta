@@ -74,7 +74,7 @@ export function DropdownButton({
                 mt: 0.5,
                 border: '1px solid',
                 borderColor: 'divider',
-                boxShadow: '0 12px 32px rgb(0 0 0 / 45%)',
+                boxShadow: '0 12px 32px rgb(15 23 42 / 18%)',
                 overflow: 'auto',
               }}
             >

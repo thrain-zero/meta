@@ -36,13 +36,7 @@ import { Suspense, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GetCalcDisplay, resolveInfo } from '../../util'
 import { LocationAutocomplete, LocationName } from '../character'
-import {
-  BannerStat,
-  EquippedStrip,
-  ItemBanner,
-  LevelTag,
-  Parchment,
-} from '../item'
+import { BannerStat, EquippedStrip, ItemBanner, LevelTag } from '../item'
 import { WeaponName } from './WeaponTrans'
 
 type Props = {
@@ -153,15 +147,15 @@ export function WeaponCardObj({
                 loading="lazy"
                 sx={{
                   position: 'absolute',
-                  right: compact ? '3%' : '25%',
-                  top: compact ? '50%' : '74%',
-                  height: compact ? 'auto' : 232,
-                  maxHeight: compact ? 122 : undefined,
-                  maxWidth: compact ? '44%' : undefined,
-                  transform: compact
-                    ? 'translateY(-50%)'
-                    : 'translate(50%, -50%) rotate(34deg)',
-                  filter: 'drop-shadow(0 3px 6px rgba(40, 24, 16, 0.45))',
+                  inset: 0,
+                  m: 'auto',
+                  maxWidth: compact ? '100%' : 'none',
+                  height: compact ? 'auto' : 148,
+                  maxHeight: compact ? '100%' : undefined,
+                  left: compact ? 0 : '50%',
+                  translate: compact ? undefined : '-50% 0',
+                  top: compact ? 0 : -18,
+                  rotate: compact ? undefined : '45deg',
                 }}
               />
             }
@@ -185,9 +179,7 @@ export function WeaponCardObj({
             </Box>
           </ItemBanner>
         </ConditionalWrapper>
-        <Parchment
-          sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}
-        >
+        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
           <Box
             sx={{
               display: 'flex',
@@ -262,7 +254,7 @@ export function WeaponCardObj({
               {extraButtons}
             </Box>
           </EquippedStrip>
-        </Parchment>
+        </Box>
       </CardThemed>
     </Suspense>
   )

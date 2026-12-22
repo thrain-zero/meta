@@ -33,8 +33,8 @@ export function OptionRow({
       disabled={disabled}
       sx={{
         ...rowSx,
-        bgcolor: 'rgba(236, 231, 220, 0.05)',
-        '&:hover': { bgcolor: 'rgba(236, 231, 220, 0.1)' },
+        bgcolor: '#f8fafc',
+        '&:hover': { bgcolor: '#fff7ed' },
         '&.Mui-disabled': { opacity: 0.5 },
       }}
     >

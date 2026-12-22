@@ -17,22 +17,24 @@ export function CharacterCardEquipmentRow({
 }) {
   const { data } = useContext(DataContext)
   return (
-    <Box>
-      <Grid container columns={hideWeapon ? 5 : 6} spacing={0.5}>
+    <Box sx={{ containerType: 'inline-size', width: '100%' }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 0.5,
+          gridTemplateColumns: `repeat(${hideWeapon ? 5 : 3}, minmax(0, 1fr))`,
+          '@container (min-width: 260px)': {
+            gridTemplateColumns: `repeat(${hideWeapon ? 5 : 6}, minmax(0, 1fr))`,
+          },
+        }}
+      >
         {!hideWeapon && (
-          <Grid
-            size={1}
-            sx={{
-              height: '100%',
-            }}
-          >
-            <WeaponCardPico
-              weaponId={data.get(input.weapon.id).value?.toString() ?? ''}
-            />
-          </Grid>
+          <WeaponCardPico
+            weaponId={data.get(input.weapon.id).value?.toString() ?? ''}
+          />
         )}
         <Artifacts />
-      </Grid>
+      </Box>
     </Box>
   )
 }
@@ -49,9 +51,7 @@ function Artifacts() {
     <>
       {artifacts.map(
         ([key, art]: [ArtifactSlotKey, ICachedArtifact | undefined]) => (
-          <Grid key={key} size={1}>
-            <ArtifactCardPico artifactObj={art} slotKey={key} />
-          </Grid>
+          <ArtifactCardPico key={key} artifactObj={art} slotKey={key} />
         )
       )}
     </>

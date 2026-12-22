@@ -1,12 +1,14 @@
+import { tokens } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
-import { elementBackdrop } from './elementBackdrop'
-import { SplashArt } from './SplashArt'
-import { TileLabel, tileArtSx } from './TileLabel'
+import { iconAsset } from '../../util'
+import { ElementSymbol, WeaponTypeSymbol } from './Symbols'
+import { TileLabel } from './TileLabel'
 
-/** Portrait tile from the wish artwork, with a parchment label under it */
+/** White card with a portrait, the name in the element's color and symbols */
 export function CharacterTile({
   characterKey,
   label,
@@ -14,51 +16,54 @@ export function CharacterTile({
 }: {
   characterKey: CharacterKey
   label: ReactNode
+  /** short line above the portrait */
   detail?: ReactNode
 }) {
+  const { gender } = useDBMeta()
+  const element = getCharEle(characterKey)
   return (
     <Box
-      className="character-tile"
       sx={{
         width: '100%',
-        borderRadius: 1.25,
-        overflow: 'hidden',
-        bgcolor: '#ece5d8',
-        position: 'relative',
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          inset: 0,
-          borderRadius: 'inherit',
-          pointerEvents: 'none',
-          transition: 'box-shadow 0.15s',
-        },
-        'a:hover &::after, button:hover &::after': {
-          boxShadow: 'inset 0 0 0 3px #ece5d8, inset 0 0 0 5px #e3c88f',
-        },
+        height: '100%',
+        borderRadius: 1.5,
+        bgcolor: 'background.paper',
+        border: `1px solid ${tokens.lineStrong}`,
+        px: 0.75,
+        py: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 0.5,
+        transition: 'border-color 0.15s',
+        'a:hover &, button:hover &': { borderColor: tokens.active },
       }}
     >
+      {detail && <TileLabel sx={{ fontSize: '0.9375rem' }}>{detail}</TileLabel>}
       <Box
-        sx={(theme) => ({
-          ...tileArtSx,
-          position: 'relative',
-          aspectRatio: '5 / 6',
-          background: elementBackdrop(theme, getCharEle(characterKey)),
-        })}
+        component="img"
+        src={iconAsset(characterKey, gender)}
+        alt=""
+        loading="lazy"
+        sx={{ width: '82%', maxWidth: 112, aspectRatio: '1' }}
+      />
+      <TileLabel
+        sx={{
+          width: '100%',
+          color: `${element}.main`,
+          fontSize: '1rem',
+          fontWeight: 700,
+        }}
       >
-        <SplashArt characterKey={characterKey} height="235%" at={[50, 42]} />
-      </Box>
-      <TileLabel sx={{ fontSize: '0.875rem', py: 0.375 }}>
         {label}
-        {detail && (
-          <Box
-            component="span"
-            sx={{ display: 'block', fontWeight: 500, color: '#5f6373' }}
-          >
-            {detail}
-          </Box>
-        )}
       </TileLabel>
+      <Box sx={{ display: 'flex', gap: 0.5 }}>
+        <ElementSymbol element={element} size={28} />
+        <WeaponTypeSymbol
+          type={getCharStat(characterKey).weaponType}
+          size={28}
+        />
+      </Box>
     </Box>
   )
 }

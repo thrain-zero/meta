@@ -50,7 +50,7 @@ export default function OptimizationTargetDisplay({
 
   if (invalidTarget) return <strong>{defaultText}</strong>
   const colored =
-    variant && variant !== 'invalid' ? `${variant}.light` : undefined
+    variant && variant !== 'invalid' ? `${variant}.main` : undefined
   return (
     <Box
       sx={{

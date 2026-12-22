@@ -1,5 +1,5 @@
 import { LockIcon, LockOpenIcon } from '@genshin-optimizer/common/svgicons'
-import { InfoTooltipInline, StarsDisplay } from '@genshin-optimizer/common/ui'
+import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import { bulkCatTotal, objKeyMap } from '@genshin-optimizer/common/util'
 import {
   allArtifactRarityKeys,
@@ -17,7 +17,12 @@ import { Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExcludeIcon, OptimizationIcon } from '../../consts'
 import { LocationFilterMultiAutocomplete } from '../character/LocationFilterMultiAutocomplete'
-import { FilterSection, isRestricted, OptionChips } from '../page'
+import {
+  FilterSection,
+  isRestricted,
+  OptionChips,
+  rarityOptions,
+} from '../page'
 import { SubstatMultiAutocomplete } from '../SubstatMultiAutocomplete'
 import { ArtifactLevelSlider } from './ArtifactLevelSlider'
 import { ArtifactMainStatMultiAutocomplete } from './ArtifactMainStatMultiAutocomplete'
@@ -159,15 +164,19 @@ export function ArtifactFilterDisplay({
       {!disableSlotFilter && (
         <FilterSection title={ts('filters.slot')}>
           <OptionChips
+            tiles
             value={slotKeys}
             onChange={(slotKeys) => filterOptionDispatch({ slotKeys })}
             options={allArtifactSlotKeys.map((slotKey) => ({
               value: slotKey,
-              label: (
-                <SlotIcon slotKey={slotKey} iconProps={{ fontSize: 'small' }} />
+              icon: (
+                <SlotIcon
+                  slotKey={slotKey}
+                  iconProps={{ fontSize: 'inherit' }}
+                />
               ),
+              label: null,
               name: t(`slotName.${slotKey}`),
-              count: slotTotal[slotKey],
             }))}
           />
         </FilterSection>
@@ -210,14 +219,10 @@ export function ArtifactFilterDisplay({
       </FilterSection>
       <FilterSection title={ts('filters.rarity')}>
         <OptionChips
+          tiles
           value={rarity}
           onChange={(rarity) => filterOptionDispatch({ rarity })}
-          options={allArtifactRarityKeys.map((star) => ({
-            value: star,
-            label: <StarsDisplay stars={star} inline colored />,
-            name: `${star}`,
-            count: rarityTotal[star],
-          }))}
+          options={rarityOptions(allArtifactRarityKeys, rarityTotal)}
         />
       </FilterSection>
       <FilterSection title={ts('filters.where')}>
