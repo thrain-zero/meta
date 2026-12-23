@@ -1,4 +1,5 @@
-import { readNumber, readSubstat } from './item'
+import type { ReadItem } from './item'
+import { readNumber, readSubstat, wornBy } from './item'
 import { difference, mostCommon } from './scan'
 
 describe('reading a card', () => {
@@ -9,6 +10,20 @@ describe('reading a card', () => {
   it('reads substats', () => {
     const sub = readSubstat('CRIT Rate+3.9%', 5)
     expect(JSON.stringify(sub)).toContain('critRate_')
+  })
+  it('gives a nickname to who can hold the weapon', () => {
+    const bow = {
+      kind: 'weapon',
+      issues: [],
+      item: { key: 'Silverdawn', location: '' },
+    } as unknown as ReadItem
+    const sword = {
+      kind: 'weapon',
+      issues: [],
+      item: { key: 'DullBlade', location: '' },
+    } as unknown as ReadItem
+    expect(wornBy(bow, 'Traveler').item.location).toBe('')
+    expect(wornBy(sword, 'Traveler').item.location).toBe('Traveler')
   })
   it('only trusts a counter that was read more than once', () => {
     expect(mostCommon([385, 3885, 385])).toBe(385)

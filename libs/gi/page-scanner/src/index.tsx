@@ -7,13 +7,22 @@ import {
 import { CardThemed, ModalWrapper, tokens } from '@genshin-optimizer/common/ui'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import { PageHeader, UploadCard } from '@genshin-optimizer/gi/ui'
-import { Alert, Box, Button, LinearProgress, Typography } from '@mui/material'
+import {
+  Alert,
+  Box,
+  Button,
+  LinearProgress,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material'
 import type { ChangeEvent, DragEvent } from 'react'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { ItemList } from './ItemList'
 import { UnplayableError } from './scan/frames'
+import { wornBy } from './scan/item'
 import type { ScannedItem, ScanProgress, ScanResult } from './scan/scan'
 import { scanVideo } from './scan/scan'
 
@@ -376,6 +385,18 @@ function CardPreview({ card }: { card: HTMLCanvasElement | undefined }) {
   )
 }
 
+type Wearer = 'Traveler' | 'Wanderer' | ''
+/** Only the Wanderer holds a catalyst, and most players renamed the Traveler */
+const likelyWearer = (items: ScannedItem[], name: string): Wearer =>
+  items.some(
+    (item) =>
+      item.nickname === name &&
+      item.kind === 'weapon' &&
+      wornBy(item, 'Wanderer').item.location
+  )
+    ? 'Wanderer'
+    : 'Traveler'
+
 function toGood(items: ScannedItem[]) {
   const artifacts = items.flatMap((i) => (i.kind === 'artifact' ? i.item : []))
   const weapons = items.flatMap((i) => (i.kind === 'weapon' ? i.item : []))
@@ -400,7 +421,7 @@ function saveFile(text: string) {
 }
 
 function Results({
-  result: { items, unread, bag },
+  result: { items: found, unread, bag },
   onAgain,
 }: {
   result: ScanResult
@@ -408,6 +429,24 @@ function Results({
 }) {
   const { t } = useTranslation('page_scanner')
   const { databases, database } = useContext(DatabaseContext)
+  const nicknames = useMemo(
+    () => [...new Set(found.flatMap(({ nickname }) => nickname ?? []))],
+    [found]
+  )
+  const [wearers, setWearers] = useState<Record<string, Wearer>>(() =>
+    Object.fromEntries(
+      nicknames.map((name) => [name, likelyWearer(found, name)])
+    )
+  )
+  const items = useMemo(
+    () =>
+      found.map((item) =>
+        item.nickname === undefined
+          ? item
+          : { ...item, ...wornBy(item, wearers[item.nickname]) }
+      ),
+    [found, wearers]
+  )
   const [left, setLeft] = useState<ReadonlySet<number>>(
     // Leave out items that may be something else altogether
     () =>
@@ -530,6 +569,32 @@ function Results({
           </Button>
         </Box>
       </CardThemed>
+      {nicknames.map((name) => (
+        <CardThemed key={name} sx={{ p: { xs: 2, sm: 3 } }}>
+          <Typography variant="h5" component="h2" id={`wearer-${name}`}>
+            {t('wearer.title', { name })}
+          </Typography>
+          <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>
+            {t('wearer.desc')}
+          </Typography>
+          <ToggleButtonGroup
+            exclusive
+            value={wearers[name]}
+            aria-labelledby={`wearer-${name}`}
+            onChange={(_, wearer: Wearer | null) => {
+              if (wearer === null) return
+              setWearers({ ...wearers, [name]: wearer })
+              setAdded(false)
+            }}
+          >
+            {(['Traveler', 'Wanderer', ''] as const).map((wearer) => (
+              <ToggleButton key={wearer} value={wearer}>
+                {t(`wearer.${wearer || 'other'}`)}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </CardThemed>
+      ))}
       {!!unsure.length && (
         <ItemList
           title={`${t('done.check')} (${unsure.length})`}

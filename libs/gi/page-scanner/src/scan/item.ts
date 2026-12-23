@@ -36,10 +36,11 @@ export type Issue =
   | 'substats'
   | 'refinement'
   | 'location'
-export type ReadItem = { issues: Issue[] } & (
-  | { kind: 'artifact'; item: IArtifact }
-  | { kind: 'weapon'; item: IWeapon }
-)
+export type ReadItem = {
+  issues: Issue[]
+  /** Who wears it, when that is a name the player picked */
+  nickname?: string
+} & ({ kind: 'artifact'; item: IArtifact } | { kind: 'weapon'; item: IWeapon })
 export type LineText = { kind: LineKind; texts: string[] }
 
 const statNames: Record<string, string> = {
@@ -139,14 +140,10 @@ function readLocation(texts: string[]): { name: string } | undefined {
   ).trim()
   return name ? { name } : undefined
 }
-/**
- * The Traveler and the Wanderer carry a name the player picked, so an unknown
- * name on the band is one of them.
- */
 function matchLocation(
   texts: string[] | undefined,
   weapon?: WeaponKey
-): { location: LocationKey; sure: boolean } {
+): { location: LocationKey; sure: boolean; nickname?: string } {
   const read = texts && readLocation(texts)
   if (!read) return { location: '', sure: !texts }
   const match = matchCharacter(read.name)
@@ -158,9 +155,27 @@ function matchLocation(
     if (!type || !char || char.weaponType === type)
       return { location: match.value, sure: match.score >= 0.75 }
   }
-  if (type === 'catalyst') return { location: 'Wanderer', sure: false }
-  if (!type || type === 'sword') return { location: 'Traveler', sure: false }
-  return { location: '', sure: false }
+  // Close to a name, but of someone who can't hold this weapon
+  if (match && match.score >= 0.65) return { location: '', sure: false }
+  return { location: '', sure: true, nickname: read.name }
+}
+
+/**
+ * The Traveler and the Wanderer carry a name the player picked. The page asks
+ * who a name belongs to, and this puts that character on the item.
+ */
+export function wornBy(
+  read: ReadItem,
+  character: 'Traveler' | 'Wanderer' | ''
+): ReadItem {
+  if (read.kind === 'artifact')
+    return { ...read, item: { ...read.item, location: character } }
+  const type = character === 'Wanderer' ? 'catalyst' : 'sword'
+  const fits = allStats.weapon.data[read.item.key].weaponType === type
+  return {
+    ...read,
+    item: { ...read.item, location: fits ? character : '' },
+  }
 }
 
 /** Turns the text of a card into an item, checked against the game's data. */
@@ -252,7 +267,7 @@ function readArtifact(
     if (sub.unactivated) unactivatedSubstats.push({ key, value })
     else if (substats.length < 4) substats.push({ key, value })
   }
-  const { location, sure } = matchLocation(equip)
+  const { location, sure, nickname } = matchLocation(equip)
   if (!sure) issues.add('location')
 
   const raw: IArtifact = {
@@ -272,7 +287,12 @@ function readArtifact(
   // Not a combination that exists, for example a main stat as a substat
   if (!valid) issues.add('substats')
   else if (cachedArtifact(valid, '').errors.length) issues.add('substats')
-  return { kind: 'artifact', item: raw, issues: [...issues] }
+  return {
+    kind: 'artifact',
+    item: raw,
+    issues: [...issues],
+    ...(nickname && { nickname }),
+  }
 }
 
 /** Base ATK as the card shows it */
@@ -342,7 +362,7 @@ function readWeapon(
   const rank = /([1-5])\W*$/.exec(of('body').join(' '))
   const refinement = rank ? Number(rank[1]) : 0
   if (refinement < 1 || refinement > 5) issues.add('refinement')
-  const { location, sure } = matchLocation(equip, key)
+  const { location, sure, nickname } = matchLocation(equip, key)
   if (!sure) issues.add('location')
   return {
     kind: 'weapon',
@@ -357,5 +377,6 @@ function readWeapon(
       lock,
     },
     issues: [...issues],
+    ...(nickname && { nickname }),
   }
 }

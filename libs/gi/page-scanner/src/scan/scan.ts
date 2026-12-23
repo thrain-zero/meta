@@ -283,7 +283,9 @@ class Scan {
         if ([1, 2, 4, 8, 16].includes(current.frames)) {
           this.drawCard(frame, current.canvas, rect)
         }
-        if (this.gridMoved(frame, rect)) this.follow(frame, rect, current)
+        // Half as often as the card, because this takes most of the time
+        if (current.frames % 2 === 0 && this.gridMoved(frame, rect))
+          this.follow(frame, rect, current)
         return
       }
       this.endSegment()

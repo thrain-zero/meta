@@ -1,6 +1,6 @@
 {
   "title": "Video scanner",
-  "desc": "Record yourself clicking through your bag. META reads every artifact and weapon from the video.",
+  "desc": "Record yourself going through your bag. META reads every artifact and weapon from the video.",
   "drop": "Drop your recording here",
   "browse": "or click to choose a video (MP4, MOV, WebM or MKV)",
   "private": "The video is read on this device and is never uploaded.",
@@ -12,11 +12,11 @@
     },
     "open": {
       "title": "Open your bag and start recording",
-      "text": "Begin on the Artifacts tab, at the first item. Record the whole screen in 1080p or better."
+      "text": "Begin on the Artifacts tab, at the first item. Record the whole screen in 720p or better."
     },
     "click": {
       "title": "Go through the items one by one",
-      "text": "Click each item and wait until its card has changed. Three or four a second is a safe pace. Keep the mouse off the card."
+      "text": "Tap or click each item and wait until its card has changed. Two or three a second is a safe pace. Keep the mouse off the card."
     },
     "weapons": {
       "title": "Do the same on the Weapons tab",
@@ -74,5 +74,12 @@
     "notVideo": "This is not a video. Choose a screen recording.",
     "unplayable": "This browser can't open that video. Try Chrome or Edge, or record as MP4 (H.264).",
     "failed": "The scan stopped unexpectedly. Check your connection, then try again."
+  },
+  "wearer": {
+    "title": "Who is {{name}}?",
+    "desc": "This is not a character's own name, so it is probably the name you gave the Traveler or the Wanderer.",
+    "Traveler": "Traveler",
+    "Wanderer": "Wanderer",
+    "other": "Someone else"
   }
 }
