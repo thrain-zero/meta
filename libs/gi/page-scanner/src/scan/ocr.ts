@@ -22,6 +22,19 @@ function toCanvas({ data, width, height }: Pixels) {
   return canvas
 }
 
+function enlarge(from: HTMLCanvasElement, zoom: number) {
+  if (zoom === 1) return from
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(from.width * zoom)
+  canvas.height = Math.round(from.height * zoom)
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(from, 0, 0, canvas.width, canvas.height)
+  }
+  return canvas
+}
+
 export type CardResult = {
   layout?: CardLayout
   read?: ReadItem
@@ -61,12 +74,12 @@ export class Reader {
     this.waiting = []
     for (const worker of this.idle.splice(0)) void worker.terminate()
   }
-  async text(image: Pixels) {
+  async text(image: Pixels, zoom = 1) {
     const worker =
       this.idle.pop() ??
       (await new Promise<Worker>((resolve) => this.waiting.push(resolve)))
     try {
-      return (await worker.recognize(toCanvas(image))).data.lines
+      return (await worker.recognize(enlarge(toCanvas(image), zoom))).data.lines
     } finally {
       const next = this.waiting.shift()
       if (this.stopped) void worker.terminate()
@@ -90,7 +103,18 @@ export class Reader {
         .map(({ text }) => text.trim())
         .filter(Boolean),
     }))
-    const read = readItem(layout, texts)
+    let read = readItem(layout, texts)
+    // The rank is one small digit, so take a closer look when it got lost
+    for (const zoom of [1.5, 2, 1.25, 0.8, 1.75]) {
+      if (!read?.issues.includes('refinement')) break
+      const body = layout.lines.filter(({ kind }) => kind === 'body')
+      const again = await this.text(composeText(card, body).image, zoom)
+      const closer = [
+        ...texts.filter(({ kind }) => kind !== 'body'),
+        { kind: 'body' as const, texts: again.map(({ text }) => text.trim()) },
+      ]
+      read = readItem(layout, closer) ?? read
+    }
     return { layout, texts, ...(read && { read }) }
   }
 }

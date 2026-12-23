@@ -444,9 +444,19 @@ class Scan {
         return
       }
       const key = JSON.stringify([read.kind, read.item])
-      const next = results[n + 1]?.read
-      // A half drawn card, right before the finished one
-      if (segment.frames < 4 && read.issues.length && next && alike(read, next))
+      const next = results[n + 1]
+      // A half drawn card, right before the finished one of the same tile
+      if (
+        segment.frames < 4 &&
+        read.issues.length &&
+        next?.read &&
+        alike(read, next.read) &&
+        !(
+          segment.spot &&
+          next.segment.spot &&
+          !samePlace(segment.spot, next.segment.spot)
+        )
+      )
         return
       const previous = last
       last = result
