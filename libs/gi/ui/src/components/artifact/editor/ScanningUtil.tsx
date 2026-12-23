@@ -1,5 +1,6 @@
 import { imageDataToCanvas } from '@genshin-optimizer/common/img-util'
 import { BorrowManager } from '@genshin-optimizer/common/util'
+import { ocrFiles, ocrLanguage } from '@genshin-optimizer/gi/art-scanner'
 import type { RecognizeResult, Scheduler } from 'tesseract.js'
 import { createScheduler, createWorker } from 'tesseract.js'
 
@@ -13,7 +14,7 @@ const schedulers = new BorrowManager(
       .map(async (_) => {
         const worker = await createWorker(language, undefined, {
           errorHandler: console.error,
-          langPath: './assets',
+          ...ocrFiles(),
         })
         scheduler.addWorker(worker)
       })
@@ -32,7 +33,7 @@ export async function textsFromImage(
 ): Promise<string[]> {
   const canvas = imageDataToCanvas(imageData)
   const rec = await schedulers.borrow(
-    'genshin_fast_09_04_21',
+    ocrLanguage,
     async (scheduler) =>
       (await (
         await scheduler

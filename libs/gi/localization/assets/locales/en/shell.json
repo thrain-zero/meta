@@ -47,7 +47,7 @@
     "desc": "Bring in your inventory, pick a character and a goal, and see the strongest builds you can equip today.",
     "import": {
       "title": "Import your inventory",
-      "desc": "Drop in the file exported by a scanner app."
+      "desc": "Record your bag, or drop in a file from another optimizer."
     },
     "pick": {
       "title": "Pick a character and a goal",
@@ -91,14 +91,14 @@
   },
   "import": {
     "title": "Import inventory",
-    "desc": "Works with any scanner or optimizer that exports the GOOD format (.json).",
+    "desc": "Works with any export in the GOOD format (.json).",
     "drop": "Drop your .json file here",
     "browse": "or click to choose a file",
     "dropAgain": "Drop or click to choose a different file",
     "usePaste": "Paste text instead",
     "useFile": "Choose a file instead",
     "pasteLabel": "Paste the exported text",
-    "notGood": "This is not a GOOD export. In your scanner, choose \"GOOD\" as the export format and try again.",
+    "notGood": "This is not a GOOD export. Choose \"GOOD\" as the export format and try again.",
     "from": "Exported by {{source}}. Nothing changes until you confirm.",
     "inFile": "In file",
     "new": "New",
@@ -308,8 +308,8 @@
   },
   "help": {
     "desc": "Short answers to common questions.",
-    "scanner": "Automatic scanners",
-    "scannerDesc": "Free apps that read your inventory from the game and save it as a file",
+    "scanner": "Video scanner",
+    "scannerDesc": "Record your bag and META reads every artifact and weapon in it",
     "format": "GOOD file format",
     "questions": "Common questions",
     "start": {
@@ -344,8 +344,7 @@
       "q": "Can I bring my teams over from Genshin Optimizer?",
       "a": "Yes. Use Download in its Settings page and import that file here. Characters, artifacts, weapons, teams, loadouts and builds all carry over."
     },
-    "formatLong": "GOOD (Genshin Open Object Description) is the shared file format that scanners and optimizers use to exchange inventories.",
-    "scannerIntro": "These free fan-made apps read your inventory and save it as a file. Export in <3>GOOD format</3>, then import it on the <1>Home</1> page.",
+    "formatLong": "GOOD (Genshin Open Object Description) is the shared file format that optimizers use to exchange inventories.",
     "about": "About",
     "aboutBody": "{{name}} is an unofficial fan project, not affiliated with or endorsed by HoYoverse. Game content, names and images belong to HoYoverse.",
     "aboutLicense": "Based on the open source Genshin Optimizer, version {{version}}, under the <1>MIT License</1>. Please do not send its developers bug reports about this site."
@@ -400,7 +399,7 @@
     },
     "add": {
       "title": "Adding many at once",
-      "text": "On PC, a scanner app can read your whole inventory for you."
+      "text": "Record your bag and let META read every artifact in it."
     }
   },
   "copyFailed": "Your browser blocked the clipboard, so nothing was copied.",
@@ -448,7 +447,7 @@
       "title": "Only part of your account comes in",
       "in": "Included: characters in your in-game Character Showcase, with the weapon and artifacts they wear.",
       "out": "Not included: your other characters, and any weapon or artifact that nobody in the showcase wears.",
-      "more": "Bring in everything with a scanner"
+      "more": "Bring in your whole bag with the video scanner"
     }
   }
 }

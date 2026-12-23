@@ -32,7 +32,7 @@
   "upOptShowingNum": "Showing {{count}} out of {{value}} Artifacts",
   "upOptReshape": {
     "label": "Reshape",
-    "tooltip": "Evaluate level 20 artifacts as reshape candidates. Each eligible artifact is scored once per substat pair, for 6 total combinations.<br/>Note: This requires importing your data using <4>Irminsul</4>",
+    "tooltip": "Evaluate level 20 artifacts as reshape candidates. Each eligible artifact is scored once per substat pair, for 6 total combinations.<br/>Note: This needs the roll count of each artifact, which not every import has.",
     "rolls": "Number of rolls into the guaranteed substats:",
     "rollOption": "{{count}} rolls"
   },

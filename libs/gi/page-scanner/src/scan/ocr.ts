@@ -1,0 +1,97 @@
+import { ocrFiles, ocrLanguage } from '@genshin-optimizer/gi/art-scanner'
+import type { Worker } from 'tesseract.js'
+import { createWorker, PSM } from 'tesseract.js'
+import type { CardLayout } from './card'
+import { cardAspect, cardWidth, composeText, readLayout } from './card'
+import type { LineText, ReadItem } from './item'
+import { readItem } from './item'
+import { loadNames } from './names'
+import type { Pixels } from './pixels'
+
+function toCanvas({ data, width, height }: Pixels) {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  canvas
+    .getContext('2d')
+    ?.putImageData(
+      new ImageData(data as Uint8ClampedArray<ArrayBuffer>, width, height),
+      0,
+      0
+    )
+  return canvas
+}
+
+export type CardResult = {
+  layout?: CardLayout
+  read?: ReadItem
+  texts: LineText[]
+}
+
+/** A few text readers that work next to each other, off the page's thread. */
+export class Reader {
+  private idle: Worker[] = []
+  private waiting: ((worker: Worker) => void)[] = []
+  private stopped = false
+  private workers: Worker[] = []
+
+  static async start(count: number) {
+    const reader = new Reader()
+    const names = loadNames()
+    reader.workers = await Promise.all(
+      Array.from({ length: count }, async () => {
+        const worker = await createWorker(ocrLanguage, undefined, ocrFiles())
+        await worker.setParameters({
+          tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
+          user_defined_dpi: '150',
+        })
+        return worker
+      })
+    )
+    await names
+    reader.idle = [...reader.workers]
+    return reader
+  }
+  get size() {
+    return this.workers.length
+  }
+  stop() {
+    // A busy reader fails when it is stopped halfway, so it ends after its job
+    this.stopped = true
+    this.waiting = []
+    for (const worker of this.idle.splice(0)) void worker.terminate()
+  }
+  async text(image: Pixels) {
+    const worker =
+      this.idle.pop() ??
+      (await new Promise<Worker>((resolve) => this.waiting.push(resolve)))
+    try {
+      return (await worker.recognize(toCanvas(image))).data.lines
+    } finally {
+      const next = this.waiting.shift()
+      if (this.stopped) void worker.terminate()
+      else if (next) next(worker)
+      else this.idle.push(worker)
+    }
+  }
+  /** Reads a card that was scaled to `cardWidth` */
+  async card(card: Pixels): Promise<CardResult> {
+    const layout = readLayout(card)
+    if (!layout) return { texts: [] }
+    const { image, slots } = composeText(card, layout.lines)
+    const lines = await this.text(image)
+    const texts: LineText[] = slots.map(({ kind, y1, y2 }) => ({
+      kind,
+      texts: lines
+        .filter(({ bbox }) => {
+          const mid = (bbox.y0 + bbox.y1) / 2
+          return mid >= y1 - 7 && mid < y2 + 7
+        })
+        .map(({ text }) => text.trim())
+        .filter(Boolean),
+    }))
+    const read = readItem(layout, texts)
+    return { layout, texts, ...(read && { read }) }
+  }
+}
+export const cardHeight = Math.round(cardWidth * cardAspect)

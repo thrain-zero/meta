@@ -7,9 +7,7 @@ export function AddArtInfo() {
   return (
     <Alert severity="info" variant="filled">
       <Trans t={t} i18nKey={'noArtifacts'}>
-        {
-          "Looks like you haven't added any artifacts yet. If you want, there are "
-        }
+        {"Looks like you haven't added any artifacts yet. If you want, the "}
         <Link
           component={RouterLink}
           to="/scanner"
@@ -18,9 +16,9 @@ export function AddArtInfo() {
             fontFamily: 'inherit',
           }}
         >
-          automatic scanners
+          video scanner
         </Link>
-        {' that can speed up the import process!'}
+        {' can read them from a recording of your bag!'}
       </Trans>
     </Alert>
   )

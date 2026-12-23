@@ -103,9 +103,7 @@ function BonusStatsEditor() {
                 You can use these fields to add buffs/debuffs not directly
                 supported in GO, such as food buffs, abyss cards, or
                 Superconduct. Please refer to the
-                <a href="https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki">
-                  Genshin Impact Wiki
-                </a>
+                <span>Genshin Impact Wiki</span>
                 for specific values.
               </Trans>
             </Alert>

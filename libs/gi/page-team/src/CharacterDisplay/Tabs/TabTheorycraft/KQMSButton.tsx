@@ -6,7 +6,6 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Link,
 } from '@mui/material'
 import { Trans, useTranslation } from 'react-i18next'
 import kqmIcon from './kqm.webp'
@@ -37,14 +36,7 @@ export default function KQMSButton({
             <DialogContentText>
               <Trans t={t} i18nKey="tabTheorycraft.kqmsDialog.content">
                 This will replace your current <strong>substat setup</strong>{' '}
-                with one that adheres to the{' '}
-                <Link
-                  href="https://compendium.keqingmains.com/"
-                  target="_blank"
-                >
-                  KQM Standards
-                </Link>
-                .
+                with one that adheres to the <strong>KQM Standards</strong>.
               </Trans>
             </DialogContentText>
           </DialogContent>

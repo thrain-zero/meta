@@ -75,7 +75,6 @@ import {
   Checkbox,
   FormControlLabel,
   Grid,
-  Link,
   Pagination,
   Skeleton,
   Typography,
@@ -706,8 +705,8 @@ export default function TabUpopt() {
                                   once per substat pair, for 6 total
                                   combinations.
                                   <br />
-                                  Note: This requires importing your data using{' '}
-                                  <Link href="#/scanner">Irminsul</Link>
+                                  Note: This needs the roll count of each
+                                  artifact, which not every import has.
                                 </Trans>
                               </Typography>
                             }

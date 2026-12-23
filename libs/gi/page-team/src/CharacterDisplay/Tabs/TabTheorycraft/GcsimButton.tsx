@@ -17,7 +17,6 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Link,
 } from '@mui/material'
 import { useContext } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -141,11 +140,8 @@ ${charKeyLow} add stats ${substatsText};`
         <DialogContent>
           <DialogContentText>
             <Trans t={t} i18nKey="tabTheorycraft.gcsimDialog.content">
-              Import this build into{' '}
-              <Link href="https://gcsim.app/" target="_blank">
-                gcsim
-              </Link>{' '}
-              by copying the code below.
+              Import this build into <strong>gcsim</strong> by copying the code
+              below.
             </Trans>
           </DialogContentText>
           <CardThemed>

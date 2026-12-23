@@ -1,13 +1,13 @@
 import {
   ArrowForwardIcon,
-  DocumentScannerIcon,
+  VideoCameraIcon,
 } from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 
-/** The way to the scanner apps, shown on Home and Help. */
+/** The way to the video scanner, shown on Home and Help. */
 export function ScannerLink() {
   const { t } = useTranslation('shell')
   return (
@@ -24,7 +24,7 @@ export function ScannerLink() {
           '&:hover': { bgcolor: 'action.hover' },
         }}
       >
-        <DocumentScannerIcon />
+        <VideoCameraIcon sx={{ fontSize: 30, color: 'accent.main' }} />
         <Box sx={{ flexGrow: 1 }}>
           <Typography sx={{ fontWeight: 650 }}>{t('help.scanner')}</Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>

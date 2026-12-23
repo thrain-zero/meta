@@ -27,7 +27,7 @@ import {
   Typography,
 } from '@mui/material'
 import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import CustomMultiTargetCard from './CustomMultiTargetCard'
 import CustomMultiTargetImportBtn from './CustomMultiTargetImportBtn'
 
@@ -162,34 +162,7 @@ export function CustomMultiTargetModal({
                   <DashboardCustomizeIcon />
                   <Typography variant="h6">{t('multiTarget.title')}</Typography>
                   <InfoTooltip
-                    title={
-                      <Typography>
-                        <Trans t={t} i18nKey="multiTarget.info1">
-                          Note: Community created Multi-Optimization Targets can
-                          be found within the
-                          <a
-                            href="https://discord.gg/CXUbQXyfUs"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            GO Discord
-                          </a>
-                          or
-                          <a
-                            href={process.env['NX_URL_KQM_MULTI_GUIDE']}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            KQM Multi-Opt Guide
-                          </a>
-                          , however the validity of such configurations cannot
-                          be guaranteed.
-                        </Trans>
-                        <br />
-                        <br />
-                        {t('multiTarget.info2')}
-                      </Typography>
-                    }
+                    title={<Typography>{t('multiTarget.info2')}</Typography>}
                   />
                 </Box>
               }

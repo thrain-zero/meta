@@ -156,21 +156,6 @@ export function EnemyEditor({
   return (
     <Grid container spacing={1}>
       <Grid>
-        <Button
-          fullWidth
-          sx={{ height: '100%' }}
-          size="small"
-          component="a"
-          nativeButton={false}
-          color="warning"
-          href="https://genshin-impact.fandom.com/wiki/Resistance#Base_Enemy_Resistances"
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t('enemyEditor.announceBtn')}
-        </Button>
-      </Grid>
-      <Grid>
         <StatInput
           sx={{ bgcolor: (t) => t.palette.contentLight.main, width: '100%' }}
           name={<b>{KeyMap.get('enemyLevel')}</b>}

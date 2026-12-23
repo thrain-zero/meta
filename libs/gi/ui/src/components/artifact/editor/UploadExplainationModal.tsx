@@ -87,16 +87,8 @@ export function UploadExplainationModal({
                 </Typography>
                 <Typography variant="h6">Multiple artifacts</Typography>
                 <Typography gutterBottom>
-                  To take advantage of batch uploads, you can use a tool like{' '}
-                  <a
-                    href="https://picpick.app/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    PicPick
-                  </a>{' '}
-                  to create a macro to easily to screenshot multiple artifacts
-                  at once.
+                  You can choose several screenshots at once. To add your whole
+                  bag, use the video scanner instead.
                 </Typography>
                 <Typography variant="h5">
                   What to include in the screenshot.

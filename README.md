@@ -54,6 +54,10 @@ Based on Genshin Optimizer 10.40.0 (commit 5ef2a363).
 
 Reads the characters a player shows on their in-game profile through [Enka.Network](https://enka.network). It needs the relay in [`relay`](relay/README.md) to work in one step. New characters, weapons and sets are recognised once their ids are in `libs/gi/dm/src/mapping`.
 
+## Video scanner
+
+Reads artifacts and weapons from a screen recording of the bag, in the browser, without uploading anything. The code is in [`libs/gi/page-scanner`](libs/gi/page-scanner/README.md). It opens videos with [Mediabunny](https://mediabunny.dev) (MPL-2.0) and reads text with [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0).
+
 ## License
 
 MIT. Copyright (c) 2020-present frzyc and the Genshin Optimizer contributors. See [LICENSE](LICENSE).

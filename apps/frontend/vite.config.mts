@@ -113,8 +113,6 @@ export default defineConfig(({ mode }) => ({
     // Only ever expose the variables the app reads, never the whole environment.
     'process.env': {
       NODE_ENV: mode,
-      NX_URL_KQM_MULTI_GUIDE:
-        'https://keqingmains.com/misc/multi-optimization/',
     },
     __VERSION__: `"${pkg.version}"`,
   },

@@ -40,24 +40,29 @@ type Parsed =
       importedDatabase: ArtCharDatabase
     }
 
-/** Import a GOOD (.json) export from a scanner or from another optimizer. */
+/**
+ * Import a GOOD (.json) export from another optimizer, or `given` items that
+ * were just scanned.
+ */
 export function UploadCard({
   index,
   onReplace,
   onClose,
+  given,
 }: {
   index: number
   onReplace: () => void
+  given?: { title: string; desc: string; good: string }
   onClose?: () => void
 }) {
   const { databases, setDatabase } = useContext(DatabaseContext)
   const database = databases[index]
   const { t } = useTranslation(['shell', 'settings'])
-  const [data, setData] = useState('')
+  const [data, setData] = useState(given?.good ?? '')
   const [filename, setFilename] = useState('')
   const [pasting, setPasting] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const [keepItems, setKeepItems] = useState(false)
+  const [keepItems, setKeepItems] = useState(!!given)
   const [keepChars, setKeepChars] = useState(true)
   const [ignoreDups, setIgnoreDups] = useState(false)
   const [saveError, setSaveError] = useState(false)
@@ -133,7 +138,7 @@ export function UploadCard({
     }
     setDatabase(index, importedDatabase)
     importedDatabase.toExtraLocalDB()
-    setData('')
+    if (!given) setData('')
     setFilename('')
     onReplace()
   }
@@ -143,10 +148,10 @@ export function UploadCard({
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 2 }}>
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="h5" component="h2">
-            {t('shell:import.title')}
+            {given?.title ?? t('shell:import.title')}
           </Typography>
           <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
-            {t('shell:import.desc')}
+            {given?.desc ?? t('shell:import.desc')}
           </Typography>
         </Box>
         {onClose && (
@@ -156,7 +161,7 @@ export function UploadCard({
         )}
       </Box>
 
-      {pasting ? (
+      {given ? null : pasting ? (
         <TextField
           autoFocus
           fullWidth
@@ -223,19 +228,21 @@ export function UploadCard({
           </Typography>
         </Box>
       )}
-      <Button
-        variant="text"
-        size="small"
-        startIcon={pasting ? <UploadFileIcon /> : <ContentPasteIcon />}
-        onClick={() => {
-          setPasting((p) => !p)
-          setData('')
-          setFilename('')
-        }}
-        sx={{ mt: 1 }}
-      >
-        {pasting ? t('shell:import.useFile') : t('shell:import.usePaste')}
-      </Button>
+      {!given && (
+        <Button
+          variant="text"
+          size="small"
+          startIcon={pasting ? <UploadFileIcon /> : <ContentPasteIcon />}
+          onClick={() => {
+            setPasting((p) => !p)
+            setData('')
+            setFilename('')
+          }}
+          sx={{ mt: 1 }}
+        >
+          {pasting ? t('shell:import.useFile') : t('shell:import.usePaste')}
+        </Button>
+      )}
 
       {parsed.state === 'error' && (
         <Alert severity="error" sx={{ mt: 2 }}>
@@ -359,7 +366,12 @@ function ImportSummary({
         </Typography>
         <Table
           size="small"
-          sx={{ '& .MuiTableCell-root': { px: { xs: 0.75, sm: 2 } } }}
+          sx={{
+            '& .MuiTableCell-root': {
+              px: { xs: 0.5, sm: 2 },
+              fontSize: { xs: 13, sm: 15 },
+            },
+          }}
         >
           <TableHead>
             <TableRow>

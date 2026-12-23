@@ -1,40 +1,78 @@
 {
-  "intro": "<0>Scanners</0><1>Scanners are Genshin tools that can automatically scan game data from screenshots or directly from the game.</1><2>These have been tested with the GOOD import on this site.</2><3>Export in GOOD format, then use Import on the <1>Settings</1> page, or Update inventory on Home.</3>",
-  "tosWarn": "As any tools that indirectly interact with the game, although their usage is virtually undetectable, <1>there could still be risk with using them.</1> User discretion is advised.",
-  "tosStrongWarn": "Packet capture/network scanners, <1>may have a risk with using them.</1> User discretion is advised.",
-  "addlArtiText": "Supports scanning unactivated substats, and roll counts when possible",
-  "tags": {
-    "pc": "PC",
-    "mobile": "Mobile",
-    "ps": "PlayStation",
-    "gameMani": "Automatic Control",
-    "materials": "Materials",
-    "characters": "Characters",
-    "weapons": "Weapons",
-    "achievements": "Achievements",
-    "packetCap": "Packet Capture",
-    "addlArti": "Addl. Artifact Features"
+  "title": "Video scanner",
+  "desc": "Record yourself clicking through your bag. META reads every artifact and weapon from the video.",
+  "drop": "Drop your recording here",
+  "browse": "or click to choose a video (MP4, MOV, WebM or MKV)",
+  "private": "The video is read on this device and is never uploaded.",
+  "how": {
+    "title": "How to record",
+    "language": {
+      "title": "Set the game to English",
+      "text": "You can change it back afterwards. The site itself can stay in your language."
+    },
+    "open": {
+      "title": "Open your bag and start recording",
+      "text": "Begin on the Artifacts tab, at the first item. Record the whole screen in 1080p or better."
+    },
+    "click": {
+      "title": "Go through the items one by one",
+      "text": "Click each item and wait until its card has changed. Three or four a second is a safe pace. Keep the mouse off the card."
+    },
+    "weapons": {
+      "title": "Do the same on the Weapons tab",
+      "text": "Artifacts and weapons can be in one video. Then stop recording and choose the file here."
+    }
   },
-  "nb": {
-    "title": "Artiscan",
-    "p1": "This web-based OCR scanner can capture your game window, scan from a screenshot, or scan from a video. The screenshot/video capture can be fullscreen and does not need to be cropped.",
-    "p2": "Mobile/PlayStation can only be scanned from screenshots or video.",
-    "p3": "This scanner relies on user input to switch between artifacts."
+  "tools": "On Windows, Win + Alt + R starts and stops a recording. Phones and consoles have a screen recorder built in.",
+  "scope": "Reads artifacts and weapons of 3 stars and up, with who wears them. Character levels and talents are not in the bag. Bring those in with Import from UID.",
+  "run": {
+    "start": "Opening the video",
+    "watch": "Reading your recording",
+    "finish": "Reading the last cards",
+    "keepOpen": "Keep this tab open. Long videos can take about as long as they play.",
+    "waiting": "Looking for the first item card",
+    "cancel": "Cancel"
   },
-  "ik": {
-    "title": "Inventory Kamera",
-    "p1": "OCR scans all characters, weapons, artifacts and materials in your inventory."
+  "artifacts_one": "{{count}} artifact",
+  "artifacts_other": "{{count}} artifacts",
+  "weapons_one": "{{count}} weapon",
+  "weapons_other": "{{count}} weapons",
+  "done": {
+    "title": "Found in your recording",
+    "complete": "That matches the counter in your bag.",
+    "fewer": "Your bag holds more than the recording showed. Items below 3 stars are not read, so a small gap is normal. For a larger one, record the missing part and add it too.",
+    "more": "That is more than your bag's own counter says. Look for doubles in the list and untick them.",
+    "check": "Please check these",
+    "checkDesc": "Something on these cards was hard to read. Compare them with the picture and untick any that are wrong.",
+    "all": "Everything else",
+    "include": "Include {{name}}",
+    "unread_one": "{{count}} card could not be read",
+    "unread_other": "{{count}} cards could not be read",
+    "unreadDesc": "Add these by hand, or record them again.",
+    "add_one": "Add {{count}} item to my inventory",
+    "add_other": "Add {{count}} items to my inventory",
+    "save": "Save as file",
+    "again": "Scan another video",
+    "inBag": "of {{bag}} in your bag",
+    "list": "What was read"
   },
-  "is": {
-    "title": "Irminsul",
-    "p1": "Sniffs network packets to scan all characters, weapons, artifacts and materials in your inventory.",
-    "p2": "This app is also able to scan achievements for <1>Paimon.moe</1> and <1>Seelie.me</1>."
+  "issue": {
+    "name": "Name",
+    "mainStat": "Main stat",
+    "level": "Level",
+    "substats": "Substats",
+    "refinement": "Refinement",
+    "location": "Worn by"
   },
-  "as": {
-    "title": "AdeptiScanner",
-    "p1": "OCR scans all artifacts and weapons in your inventory. Has a manual scanning mode and can also import character data from <1>Enka.Network</1>."
-  },
-  "goodeng": "This app only scans in English and exports to <1>GOOD</1> format.",
-  "good": "This app exports to <1>GOOD</1> format.",
-  "seelieme": "This app can also scan materials for <1>Seelie.me</1>"
+  "importTitle": "Add to your inventory",
+  "importDesc": "Items you already have are updated, not doubled.",
+  "added": "Your inventory is up to date",
+  "toArtifacts": "See my artifacts",
+  "toOptimize": "Open Optimize",
+  "error": {
+    "none": "No item cards were found in this video. Check that the game was in English, that the bag was open, and that the whole screen was recorded.",
+    "notVideo": "This is not a video. Choose a screen recording.",
+    "unplayable": "This browser can't open that video. Try Chrome or Edge, or record as MP4 (H.264).",
+    "failed": "The scan stopped unexpectedly. Check your connection, then try again."
+  }
 }
