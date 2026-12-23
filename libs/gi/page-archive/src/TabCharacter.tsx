@@ -21,6 +21,7 @@ import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   CharacterName,
   iconAsset,
+  matchesCharacterAlias,
   SillyContext,
 } from '@genshin-optimizer/gi/ui'
 import type { Palette } from '@mui/material'
@@ -81,6 +82,7 @@ export default function TabCharacter() {
           : ''
       if (
         searchTermDeferred &&
+        !matchesCharacterAlias(cKey, searchTermDeferred) &&
         !nameStr
           .toLocaleLowerCase()
           .includes(searchTermDeferred.toLocaleLowerCase()) &&

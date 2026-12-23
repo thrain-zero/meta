@@ -1,0 +1,19 @@
+{
+  "formCond": "<strong>Attendant Form</strong>",
+  "guard": "Maid: Royal Guard (after Will to Protect)",
+  "cleaner": "Maid: Cleaner (after Will to Purge)",
+  "guardField": "Danica's burst supports the whole party's ATK",
+  "cleanerField": "Danica's burst strengthens Will to Purge",
+  "hit1Dmg": "1-Hit Electro DMG",
+  "hit1StellarconductDmg": "1-Hit Stellar-Conduct DMG",
+  "hit5Dmg": "5-Hit Electro DMG",
+  "hit5StellarconductDmg": "5-Hit Stellar-Conduct DMG",
+  "burstCond": "After using Elemental Burst in <strong>Radiance: Stellar-Conduct</strong>",
+  "anchorCond": "Opponents near the <strong>Storm Anchor</strong>",
+  "a4Cond": "Uses of <strong>Will to Purge</strong>",
+  "holdPurgeDmg": "Will to Purge Stellar-Conduct DMG (held Normal Attack)",
+  "c2Cond": "Party members have <strong>Raise a Chorus</strong>",
+  "c2Stacks": "Raise a Chorus stacks",
+  "c6CritRate_": "Will to Purge CRIT Rate",
+  "c6CritDMG_": "Will to Purge CRIT DMG"
+}

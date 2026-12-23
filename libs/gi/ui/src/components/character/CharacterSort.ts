@@ -14,6 +14,7 @@ import {
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { i18n } from '@genshin-optimizer/gi/i18n'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
+import { matchesCharacterAlias } from './characterAliases'
 import type { CharacterNameSearchFieldsCache } from './characterNameSearchFields'
 import { characterMatchesNameSearch } from './characterNameSearchFields'
 export const characterSortKeys = [
@@ -79,6 +80,7 @@ export function characterFilterConfigs(
       return (
         filter === undefined ||
         filter === '' ||
+        matchesCharacterAlias(ck, filter) ||
         i18n
           .t(
             `${

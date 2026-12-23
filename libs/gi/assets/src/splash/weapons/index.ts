@@ -183,6 +183,7 @@ import SequenceOfSolitude from './SequenceOfSolitude.webp'
 import SerenitysCall from './SerenitysCall.webp'
 import SerpentSpine from './SerpentSpine.webp'
 import SharpshootersOath from './SharpshootersOath.webp'
+import Silverdawn from './Silverdawn.webp'
 import SilverLight from './SilverLight.webp'
 import SilverSword from './SilverSword.webp'
 import SilvershowerHeartstrings from './SilvershowerHeartstrings.webp'
@@ -230,6 +231,7 @@ import ThrillingTalesOfDragonSlayers from './ThrillingTalesOfDragonSlayers.webp'
 import ThunderingPulse from './ThunderingPulse.webp'
 import TidalShadow from './TidalShadow.webp'
 import TomeOfTheEternalFlow from './TomeOfTheEternalFlow.webp'
+import TorrentsOfSpring from './TorrentsOfSpring.webp'
 import ToukabouShigure from './ToukabouShigure.webp'
 import TravelersHandySword from './TravelersHandySword.webp'
 import TulaytullahsRemembrance from './TulaytullahsRemembrance.webp'
@@ -440,6 +442,7 @@ export default {
   SharpshootersOath,
   SilverLight,
   SilverSword,
+  Silverdawn,
   SilvershowerHeartstrings,
   SkyriderGreatsword,
   SkyriderSword,
@@ -485,6 +488,7 @@ export default {
   ThunderingPulse,
   TidalShadow,
   TomeOfTheEternalFlow,
+  TorrentsOfSpring,
   ToukabouShigure,
   TravelersHandySword,
   TulaytullahsRemembrance,

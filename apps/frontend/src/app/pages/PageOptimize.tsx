@@ -19,6 +19,7 @@ import {
   CharacterTile,
   ElementSymbol,
   EmptyState,
+  matchesCharacterAlias,
   OptionChips,
   PageHeader,
   SearchField,
@@ -91,7 +92,8 @@ export default function PageOptimize() {
           (key) =>
             !q ||
             nameOf(key).toLocaleLowerCase().includes(q) ||
-            key.toLowerCase().includes(q)
+            key.toLowerCase().includes(q) ||
+            matchesCharacterAlias(key, q)
         )
         .sort((a, b) => rank(b) - rank(a) || nameOf(a).localeCompare(nameOf(b)))
     )

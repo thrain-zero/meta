@@ -11,6 +11,7 @@ import {
   matchesCommandSearchAny,
   splitCamelCaseForSearch,
 } from '../../util/commandPaletteSearch'
+import { characterAliases } from './characterAliases'
 
 export type CharacterNameSearchFieldsCache = ReadonlyMap<
   CharacterKey,
@@ -33,6 +34,7 @@ export function characterNameSearchFieldsFor(
     ck,
     splitCamelCaseForSearch(ck),
     getCharEle(ck),
+    ...(characterAliases[ck] ?? []),
   ]
   if (silly) {
     fields.push(i18n.t(`charNames_gen:${locKey}` as const).toString())

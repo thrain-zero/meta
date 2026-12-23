@@ -7,7 +7,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { iconAsset } from '@genshin-optimizer/gi/ui'
+import { iconAsset, matchesCharacterAlias } from '@genshin-optimizer/gi/ui'
 import {
   Box,
   Dialog,
@@ -77,7 +77,10 @@ function SearchBody({ onClose }: { onClose: () => void }) {
         key,
         name: t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`),
       }))
-      .filter(({ key, name }) => has(name) || has(key))
+      .filter(
+        ({ key, name }) =>
+          has(name) || has(key) || matchesCharacterAlias(key, q)
+      )
       .sort((a, b) => a.name.localeCompare(b.name))
       .slice(0, 4)
       .flatMap(({ key, name }) => [

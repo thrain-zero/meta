@@ -4,7 +4,7 @@
 
 [Open META](https://thrain-zero.github.io/meta/)
 
-A cleaner, faster front end for [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer). It finds the strongest artifact builds from the inventory you already own. The damage formulas, game data and build solver are the original project's work, unchanged; the interface around them is new.
+A cleaner, faster front end for [Genshin Optimizer](https://github.com/frzyc/genshin-optimizer). It finds the strongest artifact builds from the inventory you already own. The damage formulas, game data and build solver are the original project's work, apart from the version 7.3 additions listed below; the interface around them is new.
 
 META is an unofficial fan project. It is not affiliated with or endorsed by HoYoverse or the Genshin Optimizer project. Game artwork, names and text belong to HoYoverse.
 
@@ -46,7 +46,9 @@ The build is a folder of static files, so any static host works. To use GitHub P
 
 ## Adding characters after a game update
 
-New characters, weapons and artifact sets come from the original project. After they publish an update, copy the matching files from its `libs/gi` folder (`consts`, `stats`, `sheets`, `assets`, `dm-localization` and `localization`) and rebuild. Pictures here are stored as `.webp`, so convert new `.png` files and update their imports.
+New characters, weapons and artifact sets usually come from the original project. After they publish an update, copy the matching files from its `libs/gi` folder (`consts`, `stats`, `sheets`, `assets`, `dm-localization` and `localization`) and rebuild. Pictures here are stored as `.webp`, so convert new `.png` files and update their imports.
+
+The version 7.3 additions (Anastasya, Danica, Silverdawn, Torrents of Spring, Blazing Lionfang, Epochal Advent and Empyrean Sojourn) were written for META before the original project had them. `libs/gi/ui/src/tests/release73.test.ts` checks them against numbers worked out separately from the game's own tables.
 
 Based on Genshin Optimizer 10.40.0 (commit 5ef2a363).
 

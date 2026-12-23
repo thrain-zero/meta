@@ -5,6 +5,7 @@ import Alhaitham from './Alhaitham.webp'
 import Aloy from './Aloy.webp'
 import Alyosha from './Alyosha.webp'
 import Amber from './Amber.webp'
+import Anastasya from './Anastasya.webp'
 import AratakiItto from './AratakiItto.webp'
 import Arlecchino from './Arlecchino.webp'
 import Baizhu from './Baizhu.webp'
@@ -23,6 +24,7 @@ import Collei from './Collei.webp'
 import Columbina from './Columbina.webp'
 import Cyno from './Cyno.webp'
 import Dahlia from './Dahlia.webp'
+import Danica from './Danica.webp'
 import Dehya from './Dehya.webp'
 import Diluc from './Diluc.webp'
 import Diona from './Diona.webp'
@@ -131,6 +133,7 @@ export default {
   Aloy,
   Alyosha,
   Amber,
+  Anastasya,
   AratakiItto,
   Arlecchino,
   Baizhu,
@@ -149,6 +152,7 @@ export default {
   Columbina,
   Cyno,
   Dahlia,
+  Danica,
   Dehya,
   Diluc,
   Diona,

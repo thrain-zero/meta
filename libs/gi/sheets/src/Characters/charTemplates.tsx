@@ -1,4 +1,4 @@
-import { ImgIcon, SqBadge } from '@genshin-optimizer/common/ui'
+import { ImgIcon, SqBadge, tokens } from '@genshin-optimizer/common/ui'
 import { characterAsset, imgAssets } from '@genshin-optimizer/gi/assets'
 import {
   type CharacterKey,
@@ -157,7 +157,14 @@ const talentHeader = (
 ): IDocumentHeader => {
   return {
     title: tr(`${talentKey}.name`),
-    icon: <ImgIcon size={2} src={img} />,
+    // Talent pictures are white, so they need a dark tile in the light theme
+    icon: (
+      <ImgIcon
+        size={2}
+        src={img}
+        sx={{ bgcolor: tokens.tile, borderRadius: 1 }}
+      />
+    ),
     action: <SqBadge color="success">{st(`talents.${talentKey}`)}</SqBadge>,
     description: (data) =>
       upgradedTextCondition && data.get(upgradedTextCondition).value

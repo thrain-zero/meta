@@ -63,6 +63,7 @@ export const allNonstackBuffs = [
   'angelos',
   'heartofthefurnace',
   'breezeborne',
+  'torrentsofspring',
 ] as const
 export type NonStackBuff = (typeof allNonstackBuffs)[number]
 export const allMoves = [
@@ -177,6 +178,7 @@ export const allNonModStats = [
     `${sr}_mult_` as const,
   ]),
   'stellarconduct_electro_critDMG_' as const,
+  ...allStellarReactionKeys.map((sr) => `${sr}_cryo_critRate_` as const),
   ...allEleEnemyResKeys,
   'enemyDefRed_' as const,
   'enemyDefIgn_' as const,
