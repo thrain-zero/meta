@@ -6,7 +6,7 @@ import type {
   ICachedCharacter,
   ICachedWeapon,
 } from '@genshin-optimizer/gi/db'
-import { defaultInitialWeapon } from '@genshin-optimizer/gi/db'
+import { emptySlotWeapon } from '@genshin-optimizer/gi/db'
 import {
   useCharacter,
   useDatabase,
@@ -158,7 +158,7 @@ function getTeamDataBundle(
     overrideWeapon
       ? overrideWeapon
       : (database.weapons.get(character.equippedWeapon) ??
-          defaultInitialWeapon()),
+          emptySlotWeapon(getCharStat(characterKey).weaponType)),
     overrideArt ??
       (Object.values(character.equippedArtifacts)
         .map((a) => database.arts.get(a))

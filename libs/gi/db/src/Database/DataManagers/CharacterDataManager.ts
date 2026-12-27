@@ -90,11 +90,9 @@ export class CharacterDataManager extends DataManager<
   LocationToCharacterKey(key: LocationCharacterKey): CharacterKey {
     return key === 'Traveler' ? this.getTravelerCharacterKey() : key
   }
-  getWithInitWeapon(key: CharacterKey): ICachedCharacter {
-    if (!this.keys.includes(key)) {
-      this.set(key, initialCharacter(key))
-      this.database.weapons.ensureEquipment(key)
-    }
+  /** Get the character, adding it first (with nothing equipped) if needed */
+  getOrInit(key: CharacterKey): ICachedCharacter {
+    if (!this.keys.includes(key)) this.set(key, initialCharacter(key))
     return this.get(key) as ICachedCharacter
   }
 

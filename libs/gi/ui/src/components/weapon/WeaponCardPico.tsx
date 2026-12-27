@@ -1,5 +1,6 @@
-import { CardThemed, shade } from '@genshin-optimizer/common/ui'
-import { weaponAsset } from '@genshin-optimizer/gi/assets'
+import { CardThemed, shade, tokens } from '@genshin-optimizer/common/ui'
+import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
+import type { WeaponTypeKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useWeapon } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
@@ -13,9 +14,46 @@ import { GetCalcDisplay, resolveInfo } from '../../util'
 import { TileLabel } from '../item/TileLabel'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
 
-export function WeaponCardPico({ weaponId }: { weaponId: string }) {
+export function WeaponCardPico({
+  weaponId,
+  weaponTypeKey,
+}: {
+  weaponId: string
+  weaponTypeKey: WeaponTypeKey
+}) {
   const weapon = useWeapon(weaponId)
-  if (!weapon) return null
+  if (!weapon)
+    return (
+      <CardThemed
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          height: '100%',
+          borderRadius: 1,
+          boxShadow: 'none',
+          border: `1px dashed ${tokens.lineStrong}`,
+          bgcolor: tokens.surfaceSunken,
+        }}
+      >
+        <Box sx={{ width: '100%', pb: '100%', position: 'relative' }}>
+          <Box
+            component="img"
+            src={imgAssets.weaponTypesInk[weaponTypeKey]}
+            alt=""
+            className="ink-symbol"
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              m: 'auto',
+              width: '52%',
+              height: '52%',
+              opacity: 0.6,
+            }}
+          />
+        </Box>
+      </CardThemed>
+    )
   return <WeaponCardPicoObj weapon={weapon} />
 }
 

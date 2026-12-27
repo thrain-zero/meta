@@ -17,11 +17,7 @@ import {
   isCharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import {
-  getCharEle,
-  getCharStat,
-  getWeaponStat,
-} from '@genshin-optimizer/gi/stats'
+import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import type { CharacterSortKey } from '@genshin-optimizer/gi/ui'
 import {
   CharacterCard,
@@ -73,7 +69,7 @@ export default function PageCharacter() {
     if (rawKey && !characterKey) navigate('/characters', { replace: true })
     // A link to someone not in the inventory adds them
     if (characterKey && !database.chars.get(characterKey))
-      database.chars.getWithInitWeapon(characterKey)
+      database.chars.getOrInit(characterKey)
   }, [rawKey, characterKey, navigate, database])
 
   const display = useDataEntryBase(database.displayCharacter)
@@ -118,10 +114,10 @@ export default function PageCharacter() {
   )
 
   const totals = useMemo(() => {
-    const owned = chars.map(({ key, equippedWeapon }) => ({
+    const owned = chars.map(({ key }) => ({
       element: getCharEle(key),
       rarity: getCharStat(key).rarity as 4 | 5,
-      weaponKey: database.weapons.get(equippedWeapon)?.key,
+      weaponType: getCharStat(key).weaponType,
     }))
     return {
       element: catTotal(allElementKeys, (ct) =>
@@ -135,8 +131,8 @@ export default function PageCharacter() {
         })
       ),
       weapon: catTotal(allWeaponTypeKeys, (ct) =>
-        owned.forEach(({ weaponKey }) => {
-          if (weaponKey) ct[getWeaponStat(weaponKey).weaponType].total++
+        owned.forEach(({ weaponType }) => {
+          ct[weaponType].total++
         })
       ),
     }

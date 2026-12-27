@@ -78,12 +78,12 @@ export class ArtifactDataManager extends DataManager<
     if (newArt.location !== oldArt?.location) {
       const slotKey = newArt.slotKey
       const prevChar = oldArt?.location
-        ? this.database.chars.getWithInitWeapon(
+        ? this.database.chars.getOrInit(
             this.database.chars.LocationToCharacterKey(oldArt.location)
           )
         : undefined
       const newChar = newArt.location
-        ? this.database.chars.getWithInitWeapon(
+        ? this.database.chars.getOrInit(
             this.database.chars.LocationToCharacterKey(newArt.location)
           )
         : undefined
@@ -264,8 +264,6 @@ export class ArtifactDataManager extends DataManager<
     if (result.keepWepArtiNotInImport || result.ignoreDups)
       result.artifacts.notInImport = idtoRemoveArr.length
     else idtoRemoveArr.forEach((k) => this.remove(k))
-
-    this.database.weapons.ensureEquipments()
   }
   findDups(
     editorArt: IArtifact,

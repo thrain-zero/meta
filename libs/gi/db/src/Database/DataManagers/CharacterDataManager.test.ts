@@ -4,10 +4,7 @@ import {
   defaultCharacterAscension,
   defaultCharacterLevel,
   talentLimits,
-  weaponMaxAscension,
-  weaponMaxLevel,
 } from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
 import { ArtCharDatabase } from '../ArtCharDatabase'
 
 describe('CharacterDataManager', () => {
@@ -36,15 +33,12 @@ describe('CharacterDataManager', () => {
     expect(result?.talent.burst).toBe(maxTalent)
   })
 
-  it('getWithInitWeapon should create starter weapon clamped by rarity max', () => {
-    const char = chars.getWithInitWeapon('Amber')
+  it('getOrInit should add a character without giving it a weapon', () => {
+    const char = chars.getOrInit('Amber')
     expect(char.level).toBe(defaultCharacterLevel)
     expect(char.ascension).toBe(defaultCharacterAscension)
 
-    const weapon = database.weapons.get(char.equippedWeapon)
-    expect(weapon).toBeDefined()
-    const rarity = allStats.weapon.data[weapon!.key].rarity
-    expect(weapon!.level).toBe(weaponMaxLevel[rarity])
-    expect(weapon!.ascension).toBe(weaponMaxAscension[rarity])
+    expect(char.equippedWeapon).toBe('')
+    expect(database.weapons.values).toEqual([])
   })
 })

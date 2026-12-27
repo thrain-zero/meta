@@ -24,7 +24,7 @@ export function WeaponBulkMenu({
 
   const askDelete = () => {
     const ids = new Set(deletable.map(({ id }) => id))
-    // Saved builds that use a deleted weapon fall back to a default one
+    // Saved builds that use a deleted weapon are left without a weapon
     const builds = database.builds.values.filter(
       ({ weaponId }) => weaponId && ids.has(weaponId)
     ).length

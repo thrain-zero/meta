@@ -17,6 +17,7 @@ export function useEquippedInTeam(
   } = useContext(TeamCharacterContext)
   const weaponUsedInLoadoutDatum = loadoutData?.find(
     (loadoutDatum) =>
+      weaponId &&
       loadoutDatum &&
       loadoutDatum.teamCharId !== teamCharId &&
       database.teams.getLoadoutWeapon(loadoutDatum).id === weaponId

@@ -37,6 +37,7 @@ import {
   useEquippedInTeam,
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import type { Theme } from '@mui/material'
@@ -205,11 +206,12 @@ export const BuildDisplayItem = memo(function BuildDisplayItem({
         <WeaponCardNano
           showLocation
           weaponId={weaponId}
+          weaponTypeKey={getCharStat(characterKey).weaponType}
           onClick={onShowWeapon}
         />
       </CardThemed>
     )
-  }, [weaponUsedInTeamCharKey, weaponId, onShowWeapon])
+  }, [weaponUsedInTeamCharKey, weaponId, characterKey, onShowWeapon])
 
   // Memoize Arts because of its dynamic onClick
   const artNanos = useMemo(
@@ -261,7 +263,7 @@ export const BuildDisplayItem = memo(function BuildDisplayItem({
         return (
           allArtifactSlotKeys.every(
             (slotKey) => artifactIds[slotKey] === buildArtIds[slotKey]
-          ) && weaponId === buildWeaponId
+          ) && weaponId === (buildWeaponId ?? '')
         )
       }),
     [database, characterBuildIds, artifactIds, weaponId]

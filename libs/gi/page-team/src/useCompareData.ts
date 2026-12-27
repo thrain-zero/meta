@@ -1,12 +1,14 @@
 import { useForceUpdate } from '@genshin-optimizer/common/react-util'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
+import { emptySlotWeapon } from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
   useDatabase,
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import type { ICharacter } from '@genshin-optimizer/gi/good'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
 import {
   getBuildTcArtifactData,
   getTeamDataCalc,
@@ -75,13 +77,15 @@ export default function useCompareData(): undefined | UIData {
       overrideCharacter: Omit<ICharacter, 'key'>
     } => {
       const char = database.chars.get(characterKey)!
+      const noWeapon = emptySlotWeapon(getCharStat(characterKey).weaponType)
       switch (compareType) {
         case 'equipped': {
           return {
             overrideArt: Object.values(char.equippedArtifacts)
               .map((id) => database.arts.get(id))
               .filter((a) => a) as ICachedArtifact[],
-            overrideWeapon: database.weapons.get(char.equippedWeapon)!,
+            overrideWeapon:
+              database.weapons.get(char.equippedWeapon) ?? noWeapon,
             overrideCharacter: char,
           }
         }
@@ -91,7 +95,7 @@ export default function useCompareData(): undefined | UIData {
             overrideArt: Object.values(build.artifactIds)
               .map((id) => database.arts.get(id))
               .filter((a) => a) as ICachedArtifact[],
-            overrideWeapon: database.weapons.get(build.weaponId)!,
+            overrideWeapon: database.weapons.get(build.weaponId) ?? noWeapon,
             overrideCharacter: char,
           }
         }

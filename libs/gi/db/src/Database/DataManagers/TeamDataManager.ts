@@ -16,12 +16,13 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { IGOOD } from '@genshin-optimizer/gi/good'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
 import type { ICachedArtifact } from './ArtifactDataManager'
 import type { ICachedWeapon } from './WeaponDataManager'
-import { defaultInitialWeapon } from './WeaponDataManager'
+import { defaultInitialWeapon, emptySlotWeapon } from './WeaponDataManager'
 
 const buildTypeKeys = ['equipped', 'real', 'tc'] as const
 type BuildTypeKey = (typeof buildTypeKeys)[number]
@@ -324,7 +325,8 @@ export class TeamDataManager extends DataManager<
   /**
    *
    * @param teamCharId
-   * @returns a ICached weapon, because in WR a lack of a weapon can have strange effects
+   * @returns a ICached weapon, because in WR a lack of a weapon can have strange effects.
+   * With an empty weapon slot this is `emptySlotWeapon`, which has an empty `id`.
    */
   getLoadoutWeapon(loadoutDatum: LoadoutDatum): ICachedWeapon {
     const { buildType, buildTcId, teamCharId } = loadoutDatum
@@ -342,7 +344,7 @@ export class TeamDataManager extends DataManager<
     }
     return (
       this.database.weapons.get(this.getLoadoutWeaponId(loadoutDatum)) ??
-      defaultInitialWeapon()
+      emptySlotWeapon(getCharStat(teamChar.key).weaponType)
     )
   }
   getLoadoutDatum(teamId: string, teamCharId: string) {

@@ -69,8 +69,6 @@ export class ArtCharDatabase extends Database {
     // Artifacts needs to be instantiated after character to check for relations
     this.arts = new ArtifactDataManager(this)
 
-    this.weapons.ensureEquipments()
-
     // Depends on arts
     this.generatedBuildList = new GeneratedBuildListDataManager(this)
     // Depends on arts and generatedBuildList
@@ -213,7 +211,6 @@ export class ArtCharDatabase extends Database {
 
     this.dataManagers.map((dm) => dm.importGOOD(good, result))
     this.dataEntries.map((de) => de.importGOOD(good, result))
-    this.weapons.ensureEquipments()
     unfollows.forEach((f) => f())
 
     return result

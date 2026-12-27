@@ -10,6 +10,7 @@ import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { GeneratedBuild, ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { Unit } from '@genshin-optimizer/gi/keymap'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
 import {
   ArtifactCardPico,
   ArtifactSetBadges,
@@ -56,7 +57,7 @@ export default function CustomTooltip({
   const { data } = useContext(DataContext)
   const { t } = useTranslation('page_character_optimize')
   const {
-    character: { equippedArtifacts, equippedWeapon },
+    character: { key: characterKey, equippedArtifacts, equippedWeapon },
   } = useContext(CharacterContext)
   const artifactsBySlot: Record<ArtifactSlotKey, ICachedArtifact | undefined> =
     useMemo(
@@ -170,7 +171,10 @@ export default function CustomTooltip({
               {selectedPoint.build?.weaponId && (
                 <Grid size={1}>
                   <Suspense fallback={<Skeleton width={75} height={75} />}>
-                    <WeaponCardPico weaponId={selectedPoint.build.weaponId} />
+                    <WeaponCardPico
+                      weaponId={selectedPoint.build.weaponId}
+                      weaponTypeKey={getCharStat(characterKey).weaponType}
+                    />
                   </Suspense>
                 </Grid>
               )}

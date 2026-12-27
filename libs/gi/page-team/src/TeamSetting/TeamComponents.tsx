@@ -259,8 +259,8 @@ function CharacterCardWeaponFull({
   const weapon = useMemo(() => {
     const weaponId = data.get(input.weapon.id).value?.toString() ?? 'invalid'
 
-    if (weaponId && weaponId !== 'invalid')
-      return database.weapons.get(weaponId)
+    if (!weaponId) return undefined // empty weapon slot
+    if (weaponId !== 'invalid') return database.weapons.get(weaponId)
     else return database.teams.getLoadoutWeapon(loadoutDatum) // TC build
   }, [database, data, loadoutDatum])
   if (!weapon) return null

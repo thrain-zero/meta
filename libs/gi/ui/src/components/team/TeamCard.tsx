@@ -196,13 +196,17 @@ function Member({
         {t(charKeyToLocGenderedCharKey(characterKey, gender) as never)}
       </Typography>
       <Box sx={{ display: 'flex', gap: 0.5 }}>
-        <Box
-          component="img"
-          src={weaponAsset(weapon.key, weapon.ascension >= 2)}
-          alt=""
-          loading="lazy"
-          sx={tile}
-        />
+        {weapon.id ? (
+          <Box
+            component="img"
+            src={weaponAsset(weapon.key, weapon.ascension >= 2)}
+            alt=""
+            loading="lazy"
+            sx={tile}
+          />
+        ) : (
+          <Box sx={tile} />
+        )}
         {best ? (
           <Box sx={{ position: 'relative', width: '50%' }}>
             <Box

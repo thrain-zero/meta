@@ -215,10 +215,6 @@ export function WeaponCardObj({
                   location={location}
                   setLocation={setLocation}
                   filter={filter}
-                  autoCompleteProps={{
-                    getOptionDisabled: (t) => !t.key,
-                    disableClearable: true,
-                  }}
                 />
               ) : (
                 <LocationName location={location} />

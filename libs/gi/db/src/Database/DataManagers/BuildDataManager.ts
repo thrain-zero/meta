@@ -10,13 +10,11 @@ import {
   type CharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import type { IGOOD } from '@genshin-optimizer/gi/good'
-import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
 import { sortEntriesBySrcTeamCharId } from './buildUtil'
-import { defaultInitialWeaponKey, initialWeapon } from './WeaponDataManager'
 
 const artifactIdsSchema = zodTypedRecord(
   allArtifactSlotKeys,
@@ -56,21 +54,7 @@ export class BuildDataManager extends DataManager<
 
     const { name, description, id, artifactIds, characterKey, srcTeamCharId } =
       result.data
-    let { weaponId } = result.data
-
-    if (weaponId && !this.database.weapons.get(weaponId)) weaponId = undefined
-
-    // force the build to have a valid weapon
-    if (!weaponId) {
-      const weaponTypeKey = getCharStat(characterKey).weaponType
-      const defWeaponKey = defaultInitialWeaponKey(weaponTypeKey)
-      weaponId = this.database.weapons.keys.find((wId) => {
-        const { key, location } = this.database.weapons.get(wId)!
-        return !location && key === defWeaponKey
-      })
-      if (!weaponId)
-        weaponId = this.database.weapons.new(initialWeapon(defWeaponKey))
-    }
+    const weaponId = this.database.weapons.get(result.data.weaponId)?.id
 
     const validatedArtifactIds = objKeyMap(
       allArtifactSlotKeys,

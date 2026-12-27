@@ -12,7 +12,7 @@ import {
   allLocationCharacterKeys,
   travelerElements,
 } from '@genshin-optimizer/gi/consts'
-import type { ICharacter, IGOOD } from '@genshin-optimizer/gi/good'
+import type { ICharacter, IGOOD, IWeapon } from '@genshin-optimizer/gi/good'
 import type {
   CustomMultiTarget,
   LoadoutDatum,
@@ -28,7 +28,29 @@ import type { IGO } from './exim'
 // 3. Update `currentDBVersion`
 // 4. Test on import, and also on version update
 
-export const currentDBVersion = 26
+export const currentDBVersion = 27
+
+/**
+ * Until version 27, a character that came without a weapon was handed one of
+ * these at its highest level, and it was left behind in the inventory.
+ */
+function isStarterWeapon(weapon: unknown): boolean {
+  if (typeof weapon !== 'object' || weapon === null) return false
+  const { key, level, ascension, refinement, lock } = weapon as IWeapon
+  return (
+    [
+      'DullBlade',
+      'HuntersBow',
+      'WasterGreatsword',
+      'BeginnersProtector',
+      'ApprenticesNotes',
+    ].includes(key) &&
+    level === 70 &&
+    ascension === 4 &&
+    refinement === 1 &&
+    !lock
+  )
+}
 
 export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
   const version = good.dbVersion ?? 0
@@ -330,6 +352,13 @@ export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
         return true
       })
     }
+  })
+
+  // Drop the weapons that were handed out to characters without one
+  migrateVersion(27, () => {
+    // Other sources only list weapons that the player has
+    if (good.source !== 'Genshin Optimizer') return
+    good.weapons = good.weapons?.filter((weapon) => !isStarterWeapon(weapon))
   })
 
   good.dbVersion = currentDBVersion
@@ -635,6 +664,13 @@ export function migrate(storage: DBStorage) {
         })
       }
     }
+  })
+
+  // Drop the weapons that were handed out to characters without one
+  migrateVersion(27, () => {
+    for (const key of storage.keys)
+      if (key.startsWith('weapon_') && isStarterWeapon(storage.get(key)))
+        storage.remove(key)
   })
 
   storage.setDBVersion(currentDBVersion)

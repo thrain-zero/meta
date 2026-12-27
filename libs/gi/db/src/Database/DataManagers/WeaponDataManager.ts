@@ -1,5 +1,4 @@
 import type {
-  CharacterKey,
   LocationCharacterKey,
   WeaponKey,
   WeaponTypeKey,
@@ -11,7 +10,6 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { IGOOD, IWeapon } from '@genshin-optimizer/gi/good'
 import { parseWeapon } from '@genshin-optimizer/gi/good'
-import { allStats } from '@genshin-optimizer/gi/stats'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import type { ICachedCharacter } from './CharacterDataManager'
 
@@ -36,29 +34,6 @@ export class WeaponDataManager extends DataManager<
       if (key.startsWith('weapon_') && !this.set(key, {}))
         this.database.storage.remove(key)
   }
-  ensureEquipments() {
-    const weaponIds = new Set(this.keys)
-    const newWeapons: IWeapon[] = []
-
-    for (const charKey of this.database.chars.keys) {
-      const newWeapon = this.ensureEquipment(charKey, weaponIds)
-      if (newWeapon) newWeapons.push(newWeapon)
-    }
-    return newWeapons
-  }
-  ensureEquipment(
-    charKey: CharacterKey,
-    weaponIds: Set<string> = new Set(this.keys)
-  ) {
-    const char = this.database.chars.get(charKey)
-    if (char?.equippedWeapon) return undefined
-    const locKey = charKeyToLocCharKey(charKey)
-    const weapon = defaultInitialWeapon(allStats.char.data[locKey].weaponType)
-    const weaponId = this.generateKey(weaponIds)
-    weaponIds.add(weaponId)
-    this.set(weaponId, { ...weapon, location: locKey })
-    return weapon
-  }
 
   override validate(obj: unknown): IWeapon | undefined {
     return parseWeapon(obj)
@@ -66,8 +41,6 @@ export class WeaponDataManager extends DataManager<
   override toCache(storageObj: IWeapon, id: string): ICachedWeapon | undefined {
     const newWeapon = { ...storageObj, id }
     const oldWeapon = super.get(id)
-    // Disallow unequipping of weapons
-    if (!newWeapon.location && oldWeapon?.location) return undefined
 
     // During initialization of the database, if you import weapons with location without a corresponding character, the char will be generated here.
     const getWithInit = (lk: LocationCharacterKey): ICachedCharacter => {
@@ -85,7 +58,7 @@ export class WeaponDataManager extends DataManager<
         : undefined
 
       // previously equipped art at new location
-      let prevWeapon = super.get(newChar?.equippedWeapon)
+      const prevWeapon = super.get(newChar?.equippedWeapon)
 
       //current prevWeapon <-> newChar  && newWeapon <-> prevChar
       //swap to prevWeapon <-> prevChar && newWeapon <-> newChar(outside of this if)
@@ -95,24 +68,16 @@ export class WeaponDataManager extends DataManager<
           ...prevWeapon,
           location: prevChar?.key ? charKeyToLocCharKey(prevChar.key) : '',
         })
-      else if (prevChar?.key)
-        prevWeapon = this.get(
-          this.new(
-            defaultInitialWeapon(
-              allStats.char.data[charKeyToLocCharKey(prevChar.key)].weaponType
-            )
-          )
-        )
 
       if (newChar)
         this.database.chars.setEquippedWeapon(
           charKeyToLocCharKey(newChar.key),
           newWeapon.id
         )
-      if (prevChar && prevWeapon)
+      if (prevChar)
         this.database.chars.setEquippedWeapon(
           charKeyToLocCharKey(prevChar.key),
-          prevWeapon.id
+          prevWeapon?.id ?? ''
         )
     } else
       newWeapon.location &&
@@ -158,9 +123,6 @@ export class WeaponDataManager extends DataManager<
 
     result.weapons.import = weapons.length
     const idsToRemove = new Set(this.values.map((w) => w.id))
-    const placeholders = this.values
-      .filter((w) => w.location && isPlaceholder(w))
-      .map((w) => w.id)
     const hasEquipment = weapons.some((w) => w.location)
     weapons.forEach((w): void => {
       const weapon = this.validate(w)
@@ -202,6 +164,8 @@ export class WeaponDataManager extends DataManager<
 
           //Imported weapon will be set to `importId` later, so remove the dup/upgrade now to avoid a duplicate
           super.remove(match.id, false) // Do not notify, since this is a "replacement". Also use super to bypass the equipment check
+          if (match.location)
+            this.database.chars.setEquippedWeapon(match.location, '')
           if (!importId) importId = match.id // always resolve some id
           importWeapon = {
             ...weapon,
@@ -230,15 +194,6 @@ export class WeaponDataManager extends DataManager<
       this.set(importId, importWeapon, !foundDupOrUpgrade)
     })
 
-    // A character that came without a weapon was given one to hold. It is of no
-    // use once the import brings the real weapon.
-    placeholders.forEach((id) => {
-      const weapon = this.get(id)
-      if (!idsToRemove.has(id) || !weapon || weapon.location) return
-      this.remove(id)
-      idsToRemove.delete(id)
-    })
-
     // Shouldn't remove Somnia's signature
     const idtoRemoveArr = Array.from(idsToRemove).filter(
       (id) => this.get(id)?.key !== 'QuantumCatalyst'
@@ -246,8 +201,6 @@ export class WeaponDataManager extends DataManager<
     if (result.keepWepArtiNotInImport || result.ignoreDups)
       result.weapons.notInImport = idtoRemoveArr.length
     else idtoRemoveArr.forEach((k) => this.remove(k))
-
-    this.database.weapons.ensureEquipments()
   }
 
   findDups(
@@ -309,18 +262,15 @@ export const defaultInitialWeapon = (
   type: WeaponTypeKey = 'sword'
 ): ICachedWeapon => initialWeapon(defaultInitialWeaponKey(type))
 
-/** Whether this is a weapon as `ensureEquipment` hands it out */
-function isPlaceholder({ key, ...weapon }: ICachedWeapon): boolean {
-  const { weaponType } = allStats.weapon.data[key]
-  if (key !== defaultInitialWeaponKey(weaponType)) return false
-  const { level, ascension } = parseWeapon(initialWeapon(key)) ?? {}
-  return (
-    weapon.level === level &&
-    weapon.ascension === ascension &&
-    weapon.refinement === 1 &&
-    !weapon.lock
-  )
-}
+/**
+ * What to calculate with while a weapon slot is empty, because the formulas
+ * need a weapon. It has no `id` and must not be added to the inventory.
+ */
+export const emptySlotWeapon = (type: WeaponTypeKey): ICachedWeapon => ({
+  ...defaultInitialWeapon(type),
+  level: 1,
+  ascension: 0,
+})
 
 export const initialWeapon = (key: WeaponKey): ICachedWeapon => ({
   id: '',

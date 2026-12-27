@@ -1,7 +1,8 @@
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { input } from '@genshin-optimizer/gi/wr'
 import { Box, Card, Grid, Typography } from '@mui/material'
 import { useContext } from 'react'
@@ -16,6 +17,9 @@ export function CharacterCardEquipmentRow({
   hideWeapon?: boolean
 }) {
   const { data } = useContext(DataContext)
+  const {
+    character: { key: characterKey },
+  } = useContext(CharacterContext)
   return (
     <Box sx={{ containerType: 'inline-size', width: '100%' }}>
       <Box
@@ -31,6 +35,7 @@ export function CharacterCardEquipmentRow({
         {!hideWeapon && (
           <WeaponCardPico
             weaponId={data.get(input.weapon.id).value?.toString() ?? ''}
+            weaponTypeKey={getCharStat(characterKey).weaponType}
           />
         )}
         <Artifacts />

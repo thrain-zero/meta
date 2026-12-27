@@ -110,7 +110,7 @@ export class TeamCharacterDataManager extends DataManager<
 
     // create a character if it doesnt exist
     if (!this.database.chars.keys.includes(characterKey))
-      this.database.chars.getWithInitWeapon(characterKey)
+      this.database.chars.getOrInit(characterKey)
     if (!customMultiTargets) customMultiTargets = []
     customMultiTargets = customMultiTargets
       .map((cmt) => validateCustomMultiTarget(cmt))

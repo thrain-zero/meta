@@ -123,9 +123,8 @@ describe('Database', () => {
     )
     database.arts.new({ ...randomizeArtifact(), location: 'Amber' })
     expect(database.chars.get('Amber')).toBeTruthy()
-    expect(
-      database.weapons.get(database.chars.get('Amber')!.equippedWeapon)
-    ).toBeTruthy()
+    expect(database.chars.get('Amber')!.equippedWeapon).toEqual('')
+    expect(database.weapons.values).toEqual([])
     expect(newKeys).toEqual(['Amber'])
     const weaponid = database.weapons.new({ ...defaultInitialWeapon('sword') })
     database.weapons.set(weaponid, { location: 'Albedo' })
@@ -210,7 +209,7 @@ describe('Database', () => {
   })
 
   test('Test import with initials', () => {
-    // When adding artifacts with equipment, expect character/weapons to be created
+    // When adding artifacts with equipment, expect characters to be created
     const art1 = randomizeArtifact({ slotKey: 'circlet', location: 'Albedo' }),
       art2 = randomizeArtifact({ location: 'Amber' })
 
@@ -233,7 +232,12 @@ describe('Database', () => {
     expect(importResult.characters?.new?.length).toEqual(2)
     expect(importResult.artifacts.invalid.length).toEqual(0)
     expect(importResult.artifacts?.new?.length).toEqual(2)
-    expect(importResult.weapons?.new?.length).toEqual(2)
+    // Only the weapon that is in the import
+    expect(importResult.weapons?.new?.length).toEqual(1)
+    expect(database.weapons.values.map(({ location }) => location)).toEqual([
+      'Amber',
+    ])
+    expect(database.chars.get('Albedo')!.equippedWeapon).toEqual('')
   })
 
   test('Test import with no equip', () => {
@@ -414,7 +418,7 @@ describe('Database', () => {
     expect(dbA2?.slotKey).toEqual('plume')
     expect(dbA2?.level).toEqual(4)
   })
-  test('Import character without weapon should give default weapon', () => {
+  test('Import character without weapon should not add a weapon', () => {
     const good = {
       format: 'GOOD',
       version: 1,
@@ -439,9 +443,9 @@ describe('Database', () => {
       false,
       false
     )
-    expect(importResult.weapons.new.length).toEqual(1)
+    expect(importResult.weapons.new.length).toEqual(0)
     expect(importResult.characters.new.length).toEqual(1)
-    expect(database.chars.get('Dori')?.equippedWeapon).toBeTruthy()
+    expect(database.chars.get('Dori')?.equippedWeapon).toEqual('')
   })
   describe('import again with overlapping ids', () => {
     test('import again with overlapping artifact ids', () => {

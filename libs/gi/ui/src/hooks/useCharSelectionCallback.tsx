@@ -16,7 +16,7 @@ export function useCharSelectionCallback() {
       const character = database.chars.get(characterKey)
       // Create a new character + weapon, with linking if char isnt in db.
       if (!character) {
-        database.chars.getWithInitWeapon(characterKey)
+        database.chars.getOrInit(characterKey)
       }
       navigate(`/characters/${characterKey}`)
     },

@@ -77,6 +77,7 @@ import type { ICachedWeapon } from './WeaponDataManager'
 import {
   defaultInitialWeapon,
   defaultInitialWeaponKey,
+  emptySlotWeapon,
   initialWeapon,
 } from './WeaponDataManager'
 
@@ -124,6 +125,7 @@ export {
   defaultInitialWeapon,
   defaultInitialWeaponKey,
   defLoadoutExportSetting,
+  emptySlotWeapon,
   handleArtSetExclusion,
   initCharTC,
   initCustomMultiTarget,

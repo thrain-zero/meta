@@ -121,7 +121,7 @@ function TeamEditor({
 
   const onSelect = (cKey: CharacterKey, selectedIndex: number) => {
     // Make sure character exists
-    database.chars.getWithInitWeapon(cKey)
+    database.chars.getOrInit(cKey)
 
     const existingIndex = loadoutData.findIndex(
       (loadoutDatum) =>
