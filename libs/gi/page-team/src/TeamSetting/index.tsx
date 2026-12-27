@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import BuildDropdown from '../BuildDropdown'
 import { LoadoutDropdown } from '../LoadoutDropdown'
+import { OptimizeLinks } from './OptimizeLinks'
 import { ResonanceDisplay } from './ResonanceDisplay'
 import { TeammateDisplay } from './TeamComponents'
 import TeamExportModal from './TeamExportModal'
@@ -103,6 +104,7 @@ export default function TeamSetting({
     </Box>
   )
 }
+const wide = '@container (min-width: 1360px)'
 function TeamEditor({
   teamId,
   teamData,
@@ -200,6 +202,11 @@ function TeamEditor({
     }
   }
 
+  const characterKeys = loadoutData.flatMap((loadoutDatum) => {
+    const key =
+      loadoutDatum && database.teamChars.get(loadoutDatum.teamCharId)?.key
+    return key ? [key] : []
+  })
   const firstTeamCharId = loadoutData[0]?.teamCharId
   const firstTeamCharKey =
     firstTeamCharId && database.teamChars.get(firstTeamCharId)?.key
@@ -261,39 +268,68 @@ function TeamEditor({
           </Button>
           {actions}
         </Box>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns:
-              'repeat(auto-fill, minmax(min(100%, 270px), 1fr))',
-            gap: 2,
-            alignItems: 'start',
-          }}
-        >
-          {loadoutData.map((loadoutDatum, ind) =>
-            loadoutDatum ? (
-              <CharSelButton
-                index={ind}
-                key={loadoutDatum.teamCharId}
+        <Box sx={{ containerType: 'inline-size' }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              gap: 2,
+              alignItems: 'start',
+              // Enough room for a column next to the members
+              [wide]: { gridTemplateColumns: 'minmax(0, 4fr) minmax(0, 1fr)' },
+            }}
+          >
+            {!!characterKeys.length && (
+              <OptimizeLinks
                 teamId={teamId}
-                loadoutDatum={loadoutDatum}
-                onClickChar={() => setCharSelectIndex(ind)}
-                teamData={teamData}
+                characterKeys={characterKeys}
+                sx={{
+                  [wide]: {
+                    gridArea: '1 / 2',
+                    gridTemplateColumns: 'minmax(0, 1fr)',
+                  },
+                }}
               />
-            ) : (
-              <Button
-                key={ind}
-                onClick={() => setCharSelectIndex(ind)}
-                fullWidth
-                variant="outlined"
-                disabled={!!ind && !loadoutData.some((id) => id)}
-                startIcon={<AddIcon />}
-                sx={{ minHeight: 132, borderStyle: 'dashed' }}
-              >
-                {t('teamSettings.addCharBtn')}
-              </Button>
-            )
-          )}
+            )}
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns:
+                  'repeat(auto-fill, minmax(min(100%, 270px), 1fr))',
+                gap: 2,
+                alignItems: 'start',
+                [wide]: {
+                  gridArea: '1 / 1',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                },
+              }}
+            >
+              {loadoutData.map((loadoutDatum, ind) =>
+                loadoutDatum ? (
+                  <CharSelButton
+                    index={ind}
+                    key={loadoutDatum.teamCharId}
+                    teamId={teamId}
+                    loadoutDatum={loadoutDatum}
+                    onClickChar={() => setCharSelectIndex(ind)}
+                    teamData={teamData}
+                  />
+                ) : (
+                  <Button
+                    key={ind}
+                    onClick={() => setCharSelectIndex(ind)}
+                    fullWidth
+                    variant="outlined"
+                    disabled={!!ind && !loadoutData.some((id) => id)}
+                    startIcon={<AddIcon />}
+                    sx={{ minHeight: 132, borderStyle: 'dashed' }}
+                  >
+                    {t('teamSettings.addCharBtn')}
+                  </Button>
+                )
+              )}
+            </Box>
+          </Box>
         </Box>
       </Box>
 
