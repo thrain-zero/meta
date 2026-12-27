@@ -66,12 +66,12 @@ export const help: NavItem = {
 
 export const allNavItems = [
   home,
-  optimize,
+  teams,
   characters,
   artifacts,
   weapons,
-  teams,
+  optimize,
   archive,
   help,
 ]
-export const mobileTabs = [home, optimize, characters, artifacts]
+export const mobileTabs = [home, teams, characters, artifacts]
