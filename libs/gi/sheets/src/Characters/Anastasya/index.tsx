@@ -110,7 +110,7 @@ const dm = {
     duration: skillParam_gen.passive1[1][0],
   },
   passive2: {
-    stellarswirl_reactionMult_: skillParam_gen.passive2[1][0],
+    stellarswirl_mult_: skillParam_gen.passive2[1][0],
   },
   passive3: {
     radianceDuration: skillParam_gen.passive3![0][0],
@@ -344,10 +344,10 @@ const c1Team_eleMas = unequal(
   unequal(target.charEle, 'cryo', c1Team_eleMas_disp)
 )
 
-const a4_stellarswirl_reactionMult_ = greaterEq(
+const a4_stellarswirl_mult_ = greaterEq(
   input.asc,
   4,
-  percent(dm.passive2.stellarswirl_reactionMult_)
+  percent(dm.passive2.stellarswirl_mult_)
 )
 
 const c2Love_stellar_critDMG_ = greaterEq(
@@ -617,7 +617,7 @@ export const data = dataObjForCharacterSheet(
       premod: {
         stellarconduct_baseDmg_: a0_stellarconduct_baseDmg_,
         stellarswirl_baseDmg_: a0_stellarswirl_baseDmg_,
-        stellarswirl_reactionMult_: a4_stellarswirl_reactionMult_,
+        stellarswirl_mult_: a4_stellarswirl_mult_,
         critDMG_: a1Team_critDMG_,
         atk_: c1Team_atk_,
         eleMas: c1Team_eleMas,
@@ -907,7 +907,7 @@ const sheet: TalentSheet = {
     ct.fieldsTem('passive2', {
       teamBuff: true,
       fields: [
-        { node: a4_stellarswirl_reactionMult_ },
+        { node: a4_stellarswirl_mult_ },
         { text: ct.ch('a4PolestarField') },
       ],
     }),
@@ -939,6 +939,9 @@ const sheet: TalentSheet = {
           fields: [
             {
               text: st('elementalReaction.stellar.gainRadianceSs'),
+            },
+            {
+              text: st('elementalReaction.stellar.conductFirst'),
             },
             {
               text: stg('duration'),

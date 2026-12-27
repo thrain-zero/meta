@@ -229,7 +229,6 @@ type StellarReactionsSpecialDmgKey = `${StellarReactionKey}_specialDmg_`
 type StellarReactionsReactionDmgIncKey = `${StellarReactionKey}_reactionDmgInc`
 type StellarReactionsDirectDmgIncKey = `${StellarReactionKey}_directDmgInc`
 type StellarReactionsMultKey = `${StellarReactionKey}_mult_`
-type StellarReactionsReactionMultKey = `${StellarReactionKey}_reactionMult_`
 type StellarReactionsCryoCritRateKey = `${StellarReactionKey}_cryo_critRate_`
 allStellarReactionKeys.forEach((sr) => {
   statMap[`${sr}_baseDmg_`] =
@@ -241,8 +240,6 @@ allStellarReactionKeys.forEach((sr) => {
   statMap[`${sr}_directDmgInc`] =
     `${transformativeReactions[sr].name} Direct DMG Increase`
   statMap[`${sr}_mult_`] = `${transformativeReactions[sr].name} Multiplier`
-  statMap[`${sr}_reactionMult_`] =
-    `${transformativeReactions[sr].name} Base Reaction Multiplier`
   // Epochal Advent
   statMap[`${sr}_cryo_critRate_`] =
     `${transformativeReactions[sr].name} Cryo CRIT Rate`
@@ -304,7 +301,6 @@ export type StatKey =
   | StellarReactionsReactionDmgIncKey
   | StellarReactionsDirectDmgIncKey
   | StellarReactionsMultKey
-  | StellarReactionsReactionMultKey
   | StellarReactionsCryoCritRateKey
   | 'stellarconduct_electro_critDMG_'
   | CrystallizeKey

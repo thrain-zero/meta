@@ -466,19 +466,19 @@ const scenarios: Scenario[] = [
         'skill.tapDmg': 8937.24,
         'skill.holdDmg': 11916.32,
         'burst.doom1Dmg': 2626.43,
-        'burst.evernightStellarswirlDmg': 198034.94,
-        'burst.doom1StellarswirlDmg': 42436.06,
-        'burst.doom2StellarswirlDmg': 70726.76,
-        'burst.doom3StellarswirlDmg': 99017.47,
+        'burst.evernightStellarswirlDmg': 217838.43,
+        'burst.doom1StellarswirlDmg': 46679.67,
+        'burst.doom2StellarswirlDmg': 77799.44,
+        'burst.doom3StellarswirlDmg': 108919.22,
         'skill.spear2RadianceDmg': 3228.86,
         'skill.spear4RadianceDmg': 2891.59,
         'skill.spear5RadianceDmg': 3482.85,
-        'skill.spear1StellarswirlDmg': 27530.18,
-        'skill.spear2StellarswirlDmg': 28847.17,
-        'skill.spear3StellarswirlDmg': 35017.32,
-        'skill.spear4StellarswirlDmg': 40023.39,
-        'skill.spear5StellarswirlDmg': 48833.82,
-        'constellation6.doom3StellarswirlDmg': 407107.91,
+        'skill.spear1StellarswirlDmg': 30283.2,
+        'skill.spear2StellarswirlDmg': 31731.89,
+        'skill.spear3StellarswirlDmg': 38519.05,
+        'skill.spear4StellarswirlDmg': 44025.73,
+        'skill.spear5StellarswirlDmg': 53717.2,
+        'constellation6.doom3StellarswirlDmg': 447818.7,
       },
     },
   },
@@ -530,9 +530,9 @@ const scenarios: Scenario[] = [
         'skill.holdDmg': 7661.14,
         'skill.crownRadianceDmg': 3111.12,
         'burst.newWorldDmg': 9741.7,
-        'burst.crownExtraStellarswirlDmg': 1708.66,
-        'burst.triumphStellarswirlDmg': 33969.88,
-        'skill.crownStellarswirlDmg': 5125.99,
+        'burst.crownExtraStellarswirlDmg': 1879.53,
+        'burst.triumphStellarswirlDmg': 37366.87,
+        'skill.crownStellarswirlDmg': 5638.59,
         'reaction.stellarswirl': 2636.16,
         'reaction.stellarswirl_vortex1': 7029.77,
         'reaction.stellarswirl_vortex2': 10544.66,
@@ -690,5 +690,109 @@ describe('version 7.3 damage', () => {
       for (const path of absent)
         expect(nodeAt(path)?.isEmpty ?? true, `${key} ${path}`).toBe(true)
     })
+  })
+
+  // Read from a recording of the game: a C0 level 80 Anastasya with 1,124 ATK,
+  // 100% CRIT Rate and 202.4% CRIT DMG, level 8 Skill, and a level 80 Lan Yan,
+  // against a level 100 opponent
+  it.each([
+    [
+      'love',
+      undefined,
+      { crownDmg: 1542 },
+      ['crownRadianceDmg', 'crownStellarswirlDmg'],
+    ],
+    ['love', 'ss', { crownRadianceDmg: 1542, crownStellarswirlDmg: 3043 }, []],
+    [
+      'honor',
+      undefined,
+      {
+        holdDmg: 3799,
+        spear1Dmg: 1511,
+        spear2Dmg: 791,
+        spear3Dmg: 1922,
+        spear4Dmg: 709,
+        spear5Dmg: 854,
+      },
+      ['spear1StellarswirlDmg'],
+    ],
+    [
+      'honor',
+      'ss',
+      {
+        spear2RadianceDmg: 791,
+        spear4RadianceDmg: 709,
+        spear5RadianceDmg: 854,
+        spear1StellarswirlDmg: 3925,
+        spear2StellarswirlDmg: 4112,
+        spear3StellarswirlDmg: 4992,
+        spear4StellarswirlDmg: 5706,
+        spear5StellarswirlDmg: 6962,
+      },
+      ['spear1Dmg', 'spear3Dmg'],
+    ],
+  ])('matches the game: %s, Radiance %s', (blessing, radiance, shown, absent) => {
+    const { database, teamId, loadoutData } = setupTeam({
+      name: '',
+      hitMode: 'critHit',
+      reaction: {},
+      expected: {},
+      chars: [
+        {
+          key: 'Anastasya',
+          constellation: 0,
+          weapon: 'HuntersBow',
+          refinement: 1,
+          goblet: 'hp_',
+          sets: {},
+          conditional: {
+            Anastasya: {
+              blessing,
+              ...(radiance ? { a0StellarRadiance: radiance } : {}),
+            },
+          },
+        },
+        {
+          key: 'LanYan',
+          constellation: 6,
+          weapon: 'ApprenticesNotes',
+          refinement: 1,
+          goblet: 'hp_',
+          sets: {},
+          conditional: {},
+        },
+      ],
+    })
+    for (const [i, key] of (['Anastasya', 'LanYan'] as const).entries()) {
+      database.chars.set(key, {
+        level: 80,
+        ascension: i ? 6 : 5,
+        talent: { auto: 1, skill: 8, burst: 8 },
+      })
+      database.buildTcs.set(loadoutData[i].buildTcId, (build) => {
+        build.weapon.level = 1
+        build.weapon.ascension = 0
+        build.artifact.slots.sands.statKey = 'enerRech_'
+        const { stats } = build.artifact.substats
+        // Fill up to the ATK, CRIT Rate and CRIT DMG shown in the game
+        Object.assign(stats, {
+          atk: 475.3,
+          atk_: 0,
+          eleMas: 0,
+          critRate_: 100,
+          critDMG_: 123.6,
+        })
+      })
+    }
+    const skill = getTeamDataCalc(
+      database,
+      teamId,
+      'F',
+      loadoutData[0].teamCharId
+    )!.Anastasya!.target.getDisplay()['skill'] as Record<string, CalcResult>
+    for (const [name, value] of Object.entries(shown))
+      expect(Math.abs(skill[name].value - value), name).toBeLessThan(1.5)
+    for (const name of absent)
+      expect(skill[name]?.isEmpty ?? true, name).toBe(true)
   })
 })

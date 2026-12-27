@@ -641,6 +641,9 @@ export default function cryo(
                 text: st('elementalReaction.stellar.gainRadianceSs'),
               },
               {
+                text: st('elementalReaction.stellar.conductFirst'),
+              },
+              {
                 text: stg('duration'),
                 value: 8,
                 unit: 's',

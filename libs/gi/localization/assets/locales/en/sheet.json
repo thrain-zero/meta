@@ -215,6 +215,7 @@
       "radiance": "Radiance effect",
       "gainRadianceSc": "Character gains the <strong>Radiance: Stellar-Conduct</strong> effect",
       "gainRadianceSs": "Character gains the <strong>Radiance: Stellar Swirl</strong> effect",
+      "conductFirst": "Choose <strong>Radiance: Stellar-Conduct</strong> if both are active, because it takes priority",
       "triggerOrHit": "Character triggers a Stellar Glimmer reaction or deals Stellar Glimmer reaction DMG"
     },
     "polestar": {
