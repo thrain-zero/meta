@@ -11,9 +11,9 @@ const listeners = new Set<() => void>()
 function read(): ThemeChoice {
   try {
     const saved = localStorage.getItem(storageKey) as ThemeChoice
-    return themeChoices.includes(saved) ? saved : 'system'
+    return themeChoices.includes(saved) ? saved : 'dark'
   } catch {
-    return 'system'
+    return 'dark'
   }
 }
 let choice = read()
@@ -52,7 +52,7 @@ export function useThemeMode(): ThemeMode {
     document.documentElement.dataset.theme = mode
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', mode === 'dark' ? '#0f172a' : '#ffffff')
+      ?.setAttribute('content', mode === 'dark' ? '#101626' : '#f6f3ed')
   }, [mode])
   return mode
 }

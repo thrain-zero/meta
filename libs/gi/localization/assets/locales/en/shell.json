@@ -43,22 +43,19 @@
     "credits": "Help"
   },
   "welcome": {
-    "title": "Get the most out of the artifacts you already own",
-    "desc": "Bring in your inventory, pick a character and a goal, and see the strongest builds you can equip today.",
-    "import": {
-      "title": "Import your inventory",
-      "desc": "Record your bag, or drop in a file from another optimizer."
-    },
-    "pick": {
-      "title": "Pick a character and a goal",
-      "desc": "For example, their burst damage or healing."
-    },
-    "generate": {
-      "title": "Generate builds",
-      "desc": "Compare the results with what you wear now, then equip."
-    },
-    "noFile": "No file yet?",
-    "sample": "Try a sample inventory"
+    "game": "Genshin Impact",
+    "title": "Optimizer",
+    "desc": "Find the best builds for your characters with the weapons and artifacts you already own.",
+    "sample": "Try sample inventory",
+    "sampleShort": "Try sample",
+    "artwork": "Featured artwork",
+    "show": "Show {{name}} artwork",
+    "more": "More ways to start",
+    "file": "Import from file",
+    "fileDesc": "Upload your inventory in GOOD format (.json).",
+    "scannerDesc": "Read gear from a video of your inventory.",
+    "manual": "Add manually",
+    "manualDesc": "Add characters and equipment by hand."
   },
   "home": {
     "title": "Home",

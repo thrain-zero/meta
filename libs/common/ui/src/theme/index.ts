@@ -165,82 +165,70 @@ const defaultTheme = createTheme()
 
 export type ThemeMode = 'light' | 'dark'
 
-/** The same in both modes, so they can also be mixed with `alpha()` */
-export const activeColor = '#ff8904'
-const starColor = '#f59e0b'
+export const displayFont = '"Lora", Georgia, serif'
+export const activeColor = '#edca87'
 
 /** Navy shown through badges and scrims that lie on artwork */
 export const shade = (opacity: number) => `rgba(15, 23, 42, ${opacity})`
-const lightShade = (opacity: number) => `rgba(148, 163, 184, ${opacity})`
+const lightShade = (opacity: number) => `rgba(166, 187, 228, ${opacity})`
 
-/**
- * Design tokens: cards on a pale or night sky, slate text, orange for whatever
- * is active, and navy tiles behind the game's own symbols.
- */
+/** Parchment and starlight. Keep the artwork and element colors in both modes. */
 const lightTokens = {
-  canvas: '#f4f7fb',
-  /** Bars that stay on screen */
-  bar: 'rgba(255, 255, 255, 0.9)',
-  surface: '#ffffff',
-  surfaceSunken: '#f1f5f9',
-  /** Faint fill that lifts an element off any surface */
+  canvas: '#f6f3ed',
+  bar: 'rgba(255, 253, 248, 0.96)',
+  surface: '#fffdf9',
+  surfaceSunken: '#efede7',
   tint: shade(0.05),
   tintStrong: shade(0.08),
-  line: shade(0.12),
-  lineStrong: '#cbd5e1',
-  text: '#0f172a',
-  /** Labels of quiet buttons */
-  textSoft: '#314158',
-  textMuted: '#526077',
-  accent: '#e65f00',
-  accentHover: '#cc5200',
-  accentInk: '#ffffff',
-  accentText: '#c24d00',
-  /** Fill of something hovered or picked */
-  accentSoft: '#fff4e6',
-  accentLine: '#fbd0a4',
-  /** Selected symbol tile */
-  active: activeColor,
-  star: starColor,
+  line: shade(0.13),
+  lineStrong: '#c9c5bd',
+  text: '#20283f',
+  textSoft: '#3d465d',
+  textMuted: '#586174',
+  accent: '#856024',
+  accentHover: '#6d4b13',
+  accentInk: '#fffdf7',
+  accentText: '#80591d',
+  accentSoft: '#f9eed9',
+  accentLine: '#dabe89',
+  active: '#ad792b',
+  star: '#c68419',
   good: '#d9efdc',
-  /** Navy tile behind a symbol */
-  tile: '#1e293b',
+  tile: '#232e49',
   tileLine: '#52627a',
-  /** Glyphs on a navy tile */
   tileInk: '#f8fafc',
-  shadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+  shadow: '0 5px 18px rgba(51, 46, 39, 0.06)',
   shadowStrong: '0 12px 32px rgba(15, 23, 42, 0.18)',
-  /** Turns the slate version of a symbol into the white one */
   inkFilter: 'none',
 }
 export type Tokens = Record<keyof typeof lightTokens, string>
 
 const darkTokens: Tokens = {
-  canvas: '#070b14',
-  bar: 'rgba(15, 23, 42, 0.88)',
-  surface: '#0f172a',
-  surfaceSunken: '#18233a',
-  tint: lightShade(0.1),
-  tintStrong: lightShade(0.18),
+  canvas: '#0d1426',
+  bar: 'rgba(14, 21, 38, 0.95)',
+  surface: '#182239',
+  surfaceSunken: '#111b31',
+  tint: lightShade(0.09),
+  tintStrong: lightShade(0.16),
   line: lightShade(0.18),
-  lineStrong: '#3a4a63',
-  text: '#f1f5f9',
-  textSoft: '#e2e8f0',
-  textMuted: '#a3b1c6',
+  lineStrong: '#404f6b',
+  text: '#faf6ee',
+  textSoft: '#dbe1f0',
+  textMuted: '#b2bfd6',
   accent: activeColor,
-  accentHover: '#ffa23d',
-  accentInk: '#0f172a',
-  accentText: '#ffa447',
-  accentSoft: '#2b2118',
-  accentLine: '#7c4a16',
+  accentHover: '#ffe4af',
+  accentInk: '#222339',
+  accentText: '#f6d799',
+  accentSoft: '#332f32',
+  accentLine: '#887351',
   active: activeColor,
-  star: '#fbb034',
+  star: '#ffce6a',
   good: '#1f4a34',
-  tile: '#334155',
-  tileLine: '#52627a',
+  tile: '#2a3752',
+  tileLine: '#536380',
   tileInk: '#f8fafc',
-  shadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
-  shadowStrong: '0 12px 32px rgba(0, 0, 0, 0.6)',
+  shadow: '0 6px 20px rgba(3, 6, 18, 0.2)',
+  shadowStrong: '0 12px 32px rgba(0, 0, 0, 0.5)',
   inkFilter: 'invert(1) hue-rotate(180deg)',
 }
 
@@ -281,7 +269,7 @@ export function softColors(theme: Theme, colorKey: string) {
   }
 }
 
-/** White buttons with a slate outline, and one orange button to move forward */
+/** Outlined controls and a solid gold primary action */
 function buttonStyles(theme: Theme, variant: string, c: string) {
   const neutral = c === 'primary' || c === 'info' || c === 'inherit'
   const base = {
@@ -448,8 +436,18 @@ function makeTheme(mode: ThemeMode) {
         '"Noto Sans Thai"',
         'sans-serif',
       ].join(','),
-      h4: { fontSize: '1.875rem', fontWeight: 700, letterSpacing: '-0.01em' },
-      h5: { fontSize: '1.3125rem', fontWeight: 700, letterSpacing: '-0.01em' },
+      h4: {
+        fontFamily: displayFont,
+        fontSize: '2rem',
+        fontWeight: 600,
+        letterSpacing: '-0.015em',
+      },
+      h5: {
+        fontFamily: displayFont,
+        fontSize: '1.4375rem',
+        fontWeight: 600,
+        letterSpacing: '-0.01em',
+      },
       h6: { fontSize: '1.125rem', fontWeight: 600 },
       subtitle1: { fontWeight: 600 },
       subtitle2: { fontWeight: 600 },
@@ -472,13 +470,12 @@ function makeTheme(mode: ThemeMode) {
           '.ink-symbol': { filter: tokens.inkFilter },
           body: {
             background: 'transparent',
-            // A warm light on the left and a cool one on the right
             '&::before': {
               content: '""',
               position: 'fixed',
               inset: 0,
               zIndex: -1,
-              background: `radial-gradient(circle at 12% -8%, rgba(245, 158, 11, 0.12), transparent min(448px, 70vw)), radial-gradient(circle at 88% 8%, rgba(14, 165, 233, 0.12), transparent min(520px, 70vw)), ${tokens.canvas}`,
+              background: `radial-gradient(ellipse at 50% 0%, ${pick('rgba(211, 184, 135, .2)', 'rgba(69, 95, 161, .23)')}, transparent 66%), ${tokens.canvas}`,
             },
           },
           a: { color: tokens.accentText },

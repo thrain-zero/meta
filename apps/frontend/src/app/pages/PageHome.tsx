@@ -4,10 +4,12 @@ import {
 } from '@genshin-optimizer/common/database-ui'
 import {
   ArrowForwardIcon,
+  DatabaseIcon,
+  ExpandMoreIcon,
   UidIcon,
   UploadIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, ModalWrapper, tokens } from '@genshin-optimizer/common/ui'
+import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { addSampleData, sampleInventoryName } from '@genshin-optimizer/gi/db'
@@ -20,10 +22,7 @@ import {
   CharacterAvatar,
   CharacterTile,
   DatabaseCard,
-  PageHeader,
-  SplashArt,
   UidImportCard,
-  UidScopeNotice,
   UploadCard,
   useConfirm,
 } from '@genshin-optimizer/gi/ui'
@@ -43,7 +42,9 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { ScannerLink } from '../ScannerLink'
 import { useInventoryCounts } from '../shell/useNavState'
 import { uidRelayUrl } from '../uidRelay'
+import styles from './Home.module.css'
 import { findSetups } from './setups'
+import { InventoryTools, WelcomeBanner } from './Welcome'
 
 const recentTeams = 6
 const quickCharacters = 14
@@ -60,146 +61,35 @@ function useDatabaseIndex() {
 }
 
 function Welcome() {
-  const { t } = useTranslation(['shell', 'ui'])
   const database = useDatabase()
   const index = useDatabaseIndex()
   const navigate = useNavigate()
-  const [importingUid, setImportingUid] = useState(false)
+  const [dialog, setDialog] = useState<'file' | 'uid' | null>(null)
+  const close = () => setDialog(null)
+  const optimize = () => navigate('/optimize')
+
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: 'minmax(0, 1fr)',
-          lg: 'minmax(0, 5fr) minmax(0, 6fr)',
-        },
-        gap: { xs: 4, lg: 8 },
-        alignItems: 'start',
-        maxWidth: 1240,
-        mx: 'auto',
-        pt: { xs: 0, lg: 3 },
-      }}
-    >
-      <Box>
-        <Box
-          sx={{
-            position: 'relative',
-            overflow: 'hidden',
-            height: { xs: 230, sm: 320 },
-            mb: 3,
-            borderRadius: 2,
-            background:
-              'radial-gradient(90% 90% at 50% 40%, rgba(120, 150, 220, 0.28), transparent)',
-          }}
-        >
-          <SplashArt characterKey="Columbina" height="150%" at={[52, 48]} />
-        </Box>
-        <Typography
-          component="h1"
-          sx={{
-            fontSize: { xs: '2.375rem', sm: '3.25rem' },
-            fontWeight: 700,
-            lineHeight: 1.08,
-            textWrap: 'balance',
-          }}
-        >
-          {t('shell:welcome.title')}
-        </Typography>
-        <Typography
-          sx={{
-            color: 'text.secondary',
-            fontSize: '1.0625rem',
-            mt: 2,
-            maxWidth: '48ch',
-          }}
-        >
-          {t('shell:welcome.desc')}
-        </Typography>
-        <Box
-          component="ol"
-          sx={{
-            listStyle: 'none',
-            p: 0,
-            m: 0,
-            mt: 4,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 2.5,
-          }}
-        >
-          {(['import', 'pick', 'generate'] as const).map((step, i) => (
-            <Box
-              component="li"
-              key={step}
-              sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}
-            >
-              <Box
-                aria-hidden
-                sx={{
-                  width: 32,
-                  height: 32,
-                  flexShrink: 0,
-                  display: 'grid',
-                  placeItems: 'center',
-                  borderRadius: '50%',
-                  fontWeight: 700,
-                  bgcolor: i ? tokens.tile : 'accent.main',
-                  color: '#fff',
-                }}
-              >
-                {i + 1}
-              </Box>
-              <Box>
-                <Typography sx={{ fontWeight: 650 }}>
-                  {t(`shell:welcome.${step}.title`)}
-                </Typography>
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  {t(`shell:welcome.${step}.desc`)}
-                </Typography>
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Button
-          color="accent"
-          size="large"
-          startIcon={<UidIcon />}
-          onClick={() => setImportingUid(true)}
-          sx={{ py: 1.5, fontSize: '1.125rem' }}
-        >
-          {t('shell:home.uid')}
-        </Button>
-        <UidScopeNotice />
-        <UidImport
-          open={importingUid}
-          onClose={() => setImportingUid(false)}
-          onDone={() => navigate('/optimize')}
-        />
-        <UploadCard index={index} onReplace={() => navigate('/optimize')} />
-        <ScannerLink />
-        <Typography sx={{ color: 'text.secondary', mt: 1 }}>
-          {t('shell:welcome.noFile')}
-        </Typography>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-          <Button
-            onClick={() => {
-              addSampleData(database)
-              navigate('/optimize')
-            }}
-          >
-            {t('shell:welcome.sample')}
-          </Button>
-          <Button component={RouterLink} to="/characters">
-            {t('shell:home.manualCta')}
-          </Button>
-        </Box>
-      </Box>
-      <Box sx={{ gridColumn: '1 / -1' }}>
+    <div className={styles.welcome}>
+      <WelcomeBanner
+        onImport={() => setDialog('uid')}
+        onSample={() => {
+          addSampleData(database)
+          optimize()
+        }}
+      />
+      <div className={styles.content}>
+        <InventoryTools onImport={() => setDialog('file')} />
         <DatabaseSection />
-      </Box>
-    </Box>
+      </div>
+      <UidImport open={dialog === 'uid'} onClose={close} onDone={optimize} />
+      <ModalWrapper
+        open={dialog === 'file'}
+        onClose={close}
+        containerProps={{ maxWidth: 'sm' }}
+      >
+        <UploadCard index={index} onClose={close} onReplace={optimize} />
+      </ModalWrapper>
+    </div>
   )
 }
 
@@ -226,9 +116,16 @@ function Dashboard() {
     })
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box
+      className={styles.content}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: 3 }}
+    >
       {confirmDialog}
-      <ModalWrapper open={importing} onClose={() => setImporting(false)}>
+      <ModalWrapper
+        open={importing}
+        onClose={() => setImporting(false)}
+        containerProps={{ maxWidth: 'sm' }}
+      >
         <UploadCard
           index={index}
           onClose={() => setImporting(false)}
@@ -252,26 +149,23 @@ function Dashboard() {
         onClose={() => setMessage('')}
         message={message}
       />
-      <PageHeader
-        title={t('shell:home.title')}
-        actions={
-          <>
-            <Button
-              startIcon={<UploadIcon />}
-              onClick={() => setImporting(true)}
-            >
-              {t('shell:home.update')}
-            </Button>
-            <Button
-              color="accent"
-              startIcon={<UidIcon />}
-              onClick={() => setImportingUid(true)}
-            >
-              {t('shell:home.uid')}
-            </Button>
-          </>
-        }
-      />
+      <div className={styles.dashboardBanner}>
+        <Typography component="h1" variant="h4" noWrap>
+          {dbName || t('shell:home.title')}
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+          <Button startIcon={<UploadIcon />} onClick={() => setImporting(true)}>
+            {t('shell:home.update')}
+          </Button>
+          <Button
+            color="accent"
+            startIcon={<UidIcon />}
+            onClick={() => setImportingUid(true)}
+          >
+            {t('shell:home.uid')}
+          </Button>
+        </Box>
+      </div>
       {dbName === sampleInventoryName && (
         <Alert
           severity="info"
@@ -285,8 +179,8 @@ function Dashboard() {
         </Alert>
       )}
       <QuickOptimize />
-      <DatabaseSection />
       <RecentTeams />
+      <DatabaseSection />
       <ScannerLink />
     </Box>
   )
@@ -303,7 +197,11 @@ function UidImport({
 }) {
   const index = useDatabaseIndex()
   return (
-    <ModalWrapper open={open} onClose={onClose}>
+    <ModalWrapper
+      open={open}
+      onClose={onClose}
+      containerProps={{ maxWidth: 'sm' }}
+    >
       <UidImportCard
         index={index}
         relayUrl={uidRelayUrl}
@@ -316,13 +214,26 @@ function UidImport({
 
 function DatabaseSection() {
   const { t } = useTranslation('shell')
+  const { name } = useDBMeta()
   return (
-    <Section title={t('home.database')}>
-      <Typography sx={{ color: 'text.secondary', maxWidth: '72ch', mb: 1.5 }}>
+    <details className={styles.database}>
+      <summary>
+        <DatabaseIcon />
+        {t('home.database')}
+        <Typography
+          variant="body2"
+          noWrap
+          sx={{ ml: 'auto', color: 'text.secondary' }}
+        >
+          {name}
+        </Typography>
+        <ExpandMoreIcon />
+      </summary>
+      <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>
         {t('slots.desc')}
       </Typography>
       <DatabaseCard />
-    </Section>
+    </details>
   )
 }
 

@@ -2169,6 +2169,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/lora@npm:^5":
+  version: 5.3.1
+  resolution: "@fontsource/lora@npm:5.3.1"
+  checksum: b2a5edc6d1339b3b92fe16b2e9d4e573f59f1d2d870dcc3209312c63f23709d46e8d7fa2ecc39fd6c4283901f0c3365fde12517db0ab815641b569a9f18b291a
+  languageName: node
+  linkType: hard
+
 "@fontsource/public-sans@npm:^5":
   version: 5.3.1
   resolution: "@fontsource/public-sans@npm:5.3.1"
@@ -8860,6 +8867,7 @@ __metadata:
     "@emotion/babel-plugin": 11.13.5
     "@emotion/react": 11.14.0
     "@emotion/styled": 11.14.1
+    "@fontsource/lora": ^5
     "@fontsource/public-sans": ^5
     "@mui/icons-material": 9.5.0
     "@mui/lab": 9.0.0-beta.10

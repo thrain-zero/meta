@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { brand } from '../brand'
+import landscape from '../pages/mondstadt.webp'
 import { MobileTabBar, MobileTopBar, mobileNavHeight } from './MobileNav'
 import { QuickSearch } from './QuickSearch'
 import { TopBar } from './TopBar'
@@ -28,7 +29,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
   // Start each page at the top, but keep position while switching tabs or
   // opening editors inside the same page.
-  const section = useLocation().pathname.split('/').slice(0, 3).join('/')
+  const { pathname } = useLocation()
+  const home = pathname === '/'
+  const section = pathname.split('/').slice(0, 3).join('/')
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [section])
@@ -38,6 +41,19 @@ export function Shell({ children }: { children: ReactNode }) {
       sx={{
         minHeight: '100vh',
         color: 'text.primary',
+        ...(!home && {
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            inset: '0 0 auto',
+            height: 'clamp(320px, 32vw, 520px)',
+            background: `url(${landscape}) center / cover`,
+            maskImage: 'linear-gradient(#000 25%, transparent)',
+            opacity: (theme) => (theme.palette.mode === 'dark' ? 0.25 : 0.12),
+            pointerEvents: 'none',
+            zIndex: -1,
+          },
+        }),
       }}
     >
       <Box
@@ -45,7 +61,10 @@ export function Shell({ children }: { children: ReactNode }) {
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
-          pb: { xs: `${mobileNavHeight}px`, md: 0 },
+          pb: {
+            xs: `calc(${mobileNavHeight}px + env(safe-area-inset-bottom))`,
+            md: 0,
+          },
         }}
       >
         <Box id="back-to-top-anchor" />
@@ -56,10 +75,10 @@ export function Shell({ children }: { children: ReactNode }) {
           sx={{
             flexGrow: 1,
             width: '100%',
-            maxWidth: 1480,
+            maxWidth: home ? 'none' : 1480,
             mx: 'auto',
-            px: { xs: 1.5, sm: 3 },
-            py: { xs: 2, sm: 3 },
+            px: home ? 0 : { xs: 1.5, sm: 3 },
+            py: home ? 0 : { xs: 2, sm: 3 },
           }}
         >
           <Suspense

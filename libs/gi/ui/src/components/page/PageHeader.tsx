@@ -24,15 +24,31 @@ export function PageHeader({
         pb: 1,
       }}
     >
-      <Typography variant="h4" component="h1">
+      <Typography
+        variant="h4"
+        component="h1"
+        sx={{
+          fontSize: 'clamp(1.625rem, 3.4vw, 2.25rem)',
+          textWrap: 'balance',
+        }}
+      >
         {title}
       </Typography>
       <Box
         aria-hidden
         sx={{
-          width: 56,
-          height: 2,
-          background: `linear-gradient(90deg, transparent, ${tokens.active}, transparent)`,
+          width: 160,
+          height: 1.5,
+          display: 'grid',
+          placeItems: 'center',
+          background: `linear-gradient(90deg, transparent, ${tokens.active} 40%, transparent 46% 54%, ${tokens.active} 60%, transparent)`,
+          '&::before': {
+            content: '""',
+            width: 8,
+            height: 8,
+            bgcolor: tokens.active,
+            transform: 'translateY(-3px) rotate(45deg)',
+          },
         }}
       />
       {description && (

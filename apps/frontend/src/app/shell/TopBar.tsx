@@ -4,14 +4,11 @@ import { Box, ButtonBase, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { brand } from '../brand'
-import { Logo } from './Logo'
+import { Wordmark } from './Logo'
 import type { NavItem } from './nav'
 import { allNavItems } from './nav'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useCurrentPage } from './useNavState'
-
-/** From here on the pages fit beside the name; below it they get a second row */
-const oneRow = '@media (min-width: 1280px)'
 
 /** Desktop navigation. Phones use the bars in MobileNav instead. */
 export function TopBar({ onSearch }: { onSearch: () => void }) {
@@ -35,12 +32,10 @@ export function TopBar({ onSearch }: { onSearch: () => void }) {
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          columnGap: 2,
-          rowGap: 0.75,
+          columnGap: 1.5,
           maxWidth: 1480,
           mx: 'auto',
-          px: 3,
-          py: 1,
+          px: { md: 2.5, lg: 4, xl: 6 },
         }}
       >
         <Box
@@ -55,33 +50,7 @@ export function TopBar({ onSearch }: { onSearch: () => void }) {
             textDecoration: 'none',
           }}
         >
-          <Logo size={44} />
-          <Box>
-            <Typography
-              component="span"
-              sx={{
-                display: 'block',
-                fontWeight: 700,
-                fontSize: '1.375rem',
-                lineHeight: 1,
-              }}
-            >
-              {brand.name}
-            </Typography>
-            <Typography
-              component="span"
-              sx={{
-                display: 'block',
-                fontSize: '0.8125rem',
-                lineHeight: 1.2,
-                color: 'text.secondary',
-                mt: 0.25,
-                [oneRow]: { width: 185 },
-              }}
-            >
-              {brand.longName}
-            </Typography>
-          </Box>
+          <Wordmark />
         </Box>
         <Box
           component="nav"
@@ -90,32 +59,54 @@ export function TopBar({ onSearch }: { onSearch: () => void }) {
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'center',
-            gap: 0.75,
-            order: 3,
-            width: '100%',
-            [oneRow]: { order: 0, width: 'auto' },
+            gap: { md: 0, lg: 0.75, xl: 1.25 },
+            flex: 1,
           }}
         >
           {allNavItems.map((item) => (
             <NavLink key={item.value} item={item} />
           ))}
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <ButtonBase
             onClick={onSearch}
             aria-label={t('shell:search.open')}
             title="Ctrl K"
             sx={{
               gap: 1,
-              px: 1.25,
+              px: { md: 1, lg: 1.5 },
               height: 38,
-              borderRadius: 1,
+              borderRadius: 8,
               color: 'text.secondary',
-              '&:hover': { color: 'text.primary', bgcolor: 'action.hover' },
+              border: `1px solid ${tokens.line}`,
+              bgcolor: tokens.tint,
+              '&:hover': {
+                color: 'text.primary',
+                borderColor: tokens.accentLine,
+              },
             }}
           >
             <SearchIcon fontSize="small" />
-            <Typography variant="body2">{t('shell:search.short')}</Typography>
+            <Typography
+              sx={{ fontSize: 14, display: { md: 'none', lg: 'block' } }}
+            >
+              {t('shell:search.short')}
+            </Typography>
+            <Box
+              component="kbd"
+              sx={{
+                display: { md: 'none', lg: 'block' },
+                font: 'inherit',
+                fontSize: 11,
+                ml: 1,
+                px: 0.6,
+                py: 0.15,
+                borderRadius: 0.5,
+                border: `1px solid ${tokens.lineStrong}`,
+              }}
+            >
+              Ctrl K
+            </Box>
           </ButtonBase>
           <ThemeSwitch />
         </Box>
@@ -133,20 +124,35 @@ function NavLink({ item }: { item: NavItem }) {
       to={item.to}
       aria-current={active ? 'page' : undefined}
       sx={{
-        gap: 0.75,
-        height: 38,
-        px: 1.25,
-        borderRadius: 1,
-        fontSize: '0.9375rem',
-        fontWeight: 700,
+        position: 'relative',
+        minHeight: { md: 60, lg: 70 },
+        px: { md: 1, lg: 1.5 },
+        fontSize: { md: '0.875rem', lg: '0.96875rem' },
+        fontWeight: 600,
         color: active ? tokens.accentText : tokens.textSoft,
-        bgcolor: tokens.surface,
-        border: `1px solid ${active ? tokens.active : tokens.lineStrong}`,
-        '& svg, & .menu-symbol': { fontSize: 21 },
-        '&:hover': { color: tokens.accentText, borderColor: tokens.active },
+        '&:hover': { color: tokens.accentText, bgcolor: tokens.tint },
+        ...(active && {
+          background: `linear-gradient(transparent 30%, ${tokens.tint})`,
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            bottom: 0,
+            insetInline: 4,
+            height: 2,
+            background: `linear-gradient(90deg, transparent, ${tokens.active} 30% 70%, transparent)`,
+          },
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            bottom: -2,
+            width: 7,
+            height: 7,
+            transform: 'rotate(45deg)',
+            bgcolor: tokens.active,
+          },
+        }),
       }}
     >
-      {item.icon}
       {t(item.i18nKey as 'shell:nav.home')}
     </ButtonBase>
   )

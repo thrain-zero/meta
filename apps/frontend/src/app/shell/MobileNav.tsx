@@ -16,7 +16,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { brand } from '../brand'
-import { Logo } from './Logo'
+import { Wordmark } from './Logo'
 import { archive, help, mobileTabs, teams, weapons } from './nav'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useCurrentPage, useInventoryCounts } from './useNavState'
@@ -46,6 +46,7 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
       <Box
         component={RouterLink}
         to="/"
+        aria-label={`${brand.name}: ${brand.longName}`}
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -55,32 +56,7 @@ export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
           textDecoration: 'none',
         }}
       >
-        <Logo size={42} />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography
-            component="span"
-            sx={{
-              display: 'block',
-              fontWeight: 700,
-              fontSize: '1.375rem',
-              lineHeight: 1,
-            }}
-          >
-            {brand.name}
-          </Typography>
-          <Typography
-            component="span"
-            sx={{
-              display: 'block',
-              fontSize: '0.8125rem',
-              lineHeight: 1.2,
-              color: 'text.secondary',
-              mt: 0.25,
-            }}
-          >
-            {brand.longName}
-          </Typography>
-        </Box>
+        <Wordmark />
       </Box>
       <IconButton
         onClick={onSearch}
@@ -200,6 +176,10 @@ function TabButton({
         gap: 0.25,
         color: active ? tokens.accentText : 'text.secondary',
         '& svg, & .menu-symbol': { fontSize: 25 },
+        ...(active && {
+          boxShadow: `inset 0 2px ${tokens.active}`,
+          bgcolor: tokens.tint,
+        }),
       }}
     >
       {icon}

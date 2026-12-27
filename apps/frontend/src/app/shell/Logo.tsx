@@ -1,5 +1,7 @@
+import { displayFont } from '@genshin-optimizer/common/ui'
 import { Box } from '@mui/material'
 import { useId } from 'react'
+import { brand } from '../brand'
 
 /**
  * Celestia's floating island under a thinking star: the star is an open eye
@@ -68,5 +70,26 @@ export function Logo({ size = 28 }: { size?: number }) {
         opacity=".25"
       />
     </Box>
+  )
+}
+
+export function Wordmark() {
+  return (
+    <>
+      <Logo size={40} />
+      <Box
+        component="span"
+        title={brand.longName}
+        sx={{
+          fontFamily: displayFont,
+          fontWeight: 600,
+          fontSize: { xs: 24, lg: 28 },
+          letterSpacing: '0.09em',
+          lineHeight: 1,
+        }}
+      >
+        {brand.name}
+      </Box>
+    </>
   )
 }
