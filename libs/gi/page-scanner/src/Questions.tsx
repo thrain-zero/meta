@@ -1,33 +1,21 @@
-import {
-  CardThemed,
-  GeneralAutocomplete,
-  ImgIcon,
-  tokens,
-} from '@genshin-optimizer/common/ui'
-import { weaponAsset } from '@genshin-optimizer/gi/assets'
+import { CardThemed, tokens } from '@genshin-optimizer/common/ui'
 import type {
   ArtifactRarity,
   ArtifactSetKey,
   ArtifactSlotKey,
-  AscensionKey,
   LocationKey,
   MainStatKey,
-  RefinementKey,
   SubstatKey,
-  WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   allSubstatKeys,
-  allWeaponKeys,
   artMaxLevel,
   artSlotMainKeys,
-  ascensionMaxLevel,
 } from '@genshin-optimizer/gi/consts'
 import { validateArtifact } from '@genshin-optimizer/gi/db'
-import type { IArtifact, IWeapon } from '@genshin-optimizer/gi/good'
+import type { IArtifact } from '@genshin-optimizer/gi/good'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
-import { allStats } from '@genshin-optimizer/gi/stats'
 import {
   ArtifactSetAutocomplete,
   LocationAutocomplete,
@@ -46,11 +34,10 @@ import {
   Typography,
 } from '@mui/material'
 import type { FormEvent, ReactNode } from 'react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { canWear } from './ItemList'
 import type { Issue, SubstatRow } from './scan/item'
-import type { Kind, ScannedItem, UnreadCard } from './scan/scan'
+import type { ScannedItem, UnreadCard } from './scan/scan'
 
 /** A card the scanner is not sure about, for the player to complete */
 export type Question = {
@@ -67,12 +54,10 @@ export type Question = {
 export function Questions({
   questions,
   total,
-  kind,
   onAnswer,
 }: {
   questions: Question[]
   total: number
-  kind: Kind
   /** Without an item the card is left out */
   onAnswer: (id: number, item?: ScannedItem) => void
 }) {
@@ -120,11 +105,7 @@ export function Questions({
           {t('ask.progress', { n: done + 1, total })}
         </Typography>
       </Box>
-      {kind === 'artifact' ? (
-        <ArtifactForm key={question.id} {...props} />
-      ) : (
-        <WeaponForm key={question.id} {...props} />
-      )}
+      <ArtifactForm key={question.id} {...props} />
     </CardThemed>
   )
 }
@@ -239,8 +220,7 @@ const emptyRow: Row = { key: '', value: '', off: false, sure: true }
 
 function ArtifactForm({ question, onAnswer, onLater }: FormProps) {
   const { t } = useTranslation(['page_scanner', 'artifact'])
-  const { read, card, issues } = question
-  const old = read?.kind === 'artifact' ? read : undefined
+  const { read: old, card, issues } = question
   const rarity = (old?.item.rarity ??
     card?.layout.rarity ??
     5) as ArtifactRarity
@@ -315,7 +295,6 @@ function ArtifactForm({ question, onAnswer, onLater }: FormProps) {
         if (!item) return
         const { nickname } = old ?? {}
         onAnswer({
-          kind: 'artifact',
           item,
           rows: [],
           issues: [],
@@ -451,12 +430,10 @@ function Wearer({
   location,
   onChange,
   unsure,
-  weapon,
 }: {
   location: LocationKey
   onChange: (location: LocationKey) => void
   unsure: boolean
-  weapon?: IWeapon | undefined
 }) {
   const { t } = useTranslation('page_scanner')
   return (
@@ -464,149 +441,7 @@ function Wearer({
       <Typography sx={{ fontWeight: 650, mb: 0.75 }}>
         {t('issue.location')}
       </Typography>
-      <LocationAutocomplete
-        location={location}
-        setLocation={onChange}
-        filter={canWear(weapon)}
-      />
+      <LocationAutocomplete location={location} setLocation={onChange} />
     </Box>
-  )
-}
-
-const maxAscension = (key: WeaponKey | '') =>
-  key && allStats.weapon.data[key].rarity < 3 ? 4 : 6
-
-function WeaponForm({ question, onAnswer, onLater }: FormProps) {
-  const { t } = useTranslation(['page_scanner', 'weaponNames_gen'])
-  const { read, card, issues } = question
-  const old = read?.kind === 'weapon' ? read : undefined
-  const [key, setKey] = useState<WeaponKey | ''>(old?.item.key ?? '')
-  const unsureLevel = !old || issues.includes('level')
-  const [level, setLevel] = useState(
-    old && !unsureLevel ? String(old.item.level) : ''
-  )
-  const [ascension, setAscension] = useState<number | ''>(
-    old && !unsureLevel ? old.item.ascension : ''
-  )
-  const [refinement, setRefinement] = useState<number | ''>(
-    old && !issues.includes('refinement') ? old.item.refinement : ''
-  )
-  const [location, setLocation] = useState<LocationKey>(
-    old?.item.location ?? ''
-  )
-  const rarity = old ? undefined : card?.layout.rarity
-  const options = useMemo(
-    () =>
-      allWeaponKeys
-        .filter((k) => !rarity || allStats.weapon.data[k].rarity === rarity)
-        .map((k) => ({ key: k, label: t(`weaponNames_gen:${k}`) }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    [rarity, t]
-  )
-  const limits: readonly number[] = ascensionMaxLevel.slice(
-    0,
-    maxAscension(key) + 1
-  )
-  const n = whole(level)
-  const levelFits =
-    ascension !== '' &&
-    n >= (ascension ? limits[ascension - 1] : 1) &&
-    n <= limits[ascension]
-  const item =
-    key && levelFits && refinement !== ''
-      ? ({
-          lock: card?.layout.lock ?? false,
-          ...old?.item,
-          key,
-          level: n,
-          ascension: ascension as AscensionKey,
-          refinement: refinement as RefinementKey,
-          location,
-        } as IWeapon)
-      : undefined
-
-  return (
-    <Sheet
-      question={question}
-      onLater={onLater}
-      onAnswer={() => onAnswer()}
-      ready={!!item}
-      onSave={() => {
-        if (!item) return
-        const { nickname } = old ?? {}
-        onAnswer({
-          kind: 'weapon',
-          item,
-          issues: [],
-          id: question.id,
-          time: question.time,
-          ...(nickname && !location && { nickname }),
-          ...(question.image && { image: question.image }),
-        })
-      }}
-    >
-      <GeneralAutocomplete
-        size="small"
-        label={t('ask.weapon')}
-        options={options}
-        valueKey={key || null}
-        onChange={(k) => setKey(k ?? '')}
-        toImg={(k) => <ImgIcon src={weaponAsset(k, false)} size={2} />}
-        sx={doubt(!old || issues.includes('name'))}
-      />
-      <Box sx={fields}>
-        <TextField
-          size="small"
-          label={t('issue.level')}
-          value={level}
-          error={!!level && ascension !== '' && !levelFits}
-          sx={doubt(unsureLevel)}
-          onChange={(e) => {
-            const text = e.target.value.trim()
-            setLevel(text)
-            // Most weapons have not reached their limit, so take the lowest
-            if (ascension === '') {
-              const fit = limits.findIndex((max) => whole(text) <= max)
-              if (fit >= 0) setAscension(fit)
-            }
-          }}
-          slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-        />
-        <TextField
-          select
-          size="small"
-          label={t('ask.maxLevel')}
-          value={ascension}
-          sx={doubt(unsureLevel)}
-          onChange={(e) => setAscension(Number(e.target.value))}
-        >
-          {limits.map((max, i) => (
-            <MenuItem key={max} value={i}>
-              {max}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          select
-          size="small"
-          label={t('ask.rank')}
-          value={refinement}
-          sx={doubt(!old || issues.includes('refinement'))}
-          onChange={(e) => setRefinement(Number(e.target.value))}
-        >
-          {[1, 2, 3, 4, 5].map((rank) => (
-            <MenuItem key={rank} value={rank}>
-              {rank}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Box>
-      <Wearer
-        location={location}
-        onChange={setLocation}
-        weapon={item}
-        unsure={issues.includes('location')}
-      />
-    </Sheet>
   )
 }

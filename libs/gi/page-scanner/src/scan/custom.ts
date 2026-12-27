@@ -51,8 +51,8 @@ export function matchCustom(text: string, names: readonly string[]) {
  * guess. `ask` holds the ones the player should have a look at.
  */
 export function guessRenamed(
-  /** How often each name was seen, and whether a catalyst was among it */
-  seen: ReadonlyMap<string, { count: number; catalyst: boolean }>,
+  /** How often each name was seen */
+  seen: ReadonlyMap<string, number>,
   names: CustomNames
 ) {
   const who: Record<string, Renamed | ''> = {}
@@ -61,14 +61,10 @@ export function guessRenamed(
   for (const key of allRenamed) if (seen.has(given(key))) who[given(key)] = key
 
   const rest = [...seen].filter(([name]) => who[name] === undefined)
-  if (!names.noWanderer && !given('Wanderer'))
-    // The Traveler and the Manekins can't hold a catalyst
-    for (const [name, { catalyst }] of rest)
-      if (catalyst) who[name] = 'Wanderer'
   if (!given('Traveler')) {
-    const [likely] = rest
-      .filter(([name]) => who[name] === undefined)
-      .sort(([a, m], [b, n]) => n.count - m.count || b.length - a.length)
+    const [likely] = [...rest].sort(
+      ([a, m], [b, n]) => n - m || b.length - a.length
+    )
     if (likely) who[likely[0]] = 'Traveler'
   }
   // With both names known, another one can only be a Manekin. A name that was

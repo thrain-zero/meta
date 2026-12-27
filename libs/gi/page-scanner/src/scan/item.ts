@@ -1,21 +1,13 @@
 import { getUnitStr } from '@genshin-optimizer/common/util'
 import type {
   ArtifactRarity,
-  AscensionKey,
   LocationKey,
   MainStatKey,
-  RefinementKey,
   SubstatKey,
-  WeaponKey,
 } from '@genshin-optimizer/gi/consts'
-import {
-  allSubstatKeys,
-  artSlotMainKeys,
-  ascensionMaxLevel,
-} from '@genshin-optimizer/gi/consts'
+import { allSubstatKeys, artSlotMainKeys } from '@genshin-optimizer/gi/consts'
 import { cachedArtifact, validateArtifact } from '@genshin-optimizer/gi/db'
-import type { IArtifact, ISubstat, IWeapon } from '@genshin-optimizer/gi/good'
-import { allStats } from '@genshin-optimizer/gi/stats'
+import type { IArtifact, ISubstat } from '@genshin-optimizer/gi/good'
 import {
   getMainStatDisplayStr,
   getSubstatRolls,
@@ -23,22 +15,10 @@ import {
 import type { CardLayout, LineKind } from './card'
 import type { Renamed } from './custom'
 import { matchCustom } from './custom'
-import {
-  matchCharacter,
-  matchPiece,
-  matchSet,
-  matchWeapon,
-  similarity,
-} from './names'
+import { matchCharacter, matchPiece, matchSet, similarity } from './names'
 
 /** What could not be read for certain. The page explains each one. */
-export type Issue =
-  | 'name'
-  | 'mainStat'
-  | 'level'
-  | 'substats'
-  | 'refinement'
-  | 'location'
+export type Issue = 'name' | 'mainStat' | 'level' | 'substats' | 'location'
 /** A substat line of the card, in the order of the card */
 export type SubstatRow = {
   key: SubstatKey | ''
@@ -50,10 +30,9 @@ export type ReadItem = {
   issues: Issue[]
   /** Who wears it, when that is a name the player picked */
   nickname?: string
-} & (
-  | { kind: 'artifact'; item: IArtifact; rows: SubstatRow[] }
-  | { kind: 'weapon'; item: IWeapon }
-)
+  item: IArtifact
+  rows: SubstatRow[]
+}
 export type LineText = { kind: LineKind; texts: string[] }
 
 const statNames: Record<string, string> = {
@@ -155,8 +134,7 @@ function readLocation(texts: string[]): { name: string } | undefined {
 }
 function matchLocation(
   texts: string[] | undefined,
-  names: readonly string[],
-  weapon?: WeaponKey
+  names: readonly string[]
 ): { location: LocationKey; sure: boolean; nickname?: string } {
   const read = texts && readLocation(texts)
   if (!read) return { location: '', sure: !texts }
@@ -165,16 +143,8 @@ function matchLocation(
   const custom = matchCustom(read.name, names)
   if (custom && !(match && match.score >= custom.score))
     return { location: '', sure: true, nickname: custom.name }
-  const type = weapon && allStats.weapon.data[weapon].weaponType
-  if (match && match.score >= 0.65) {
-    const char = allStats.char.data[match.value as never] as
-      | { weaponType: string }
-      | undefined
-    if (!type || !char || char.weaponType === type)
-      return { location: match.value, sure: match.score >= 0.75 }
-  }
-  // Close to a name, but of someone who can't hold this weapon
-  if (match && match.score >= 0.65) return { location: '', sure: false }
+  if (match && match.score >= 0.65)
+    return { location: match.value, sure: match.score >= 0.75 }
   return { location: '', sure: true, nickname: read.name }
 }
 
@@ -182,16 +152,10 @@ function matchLocation(
  * The Traveler and the Wanderer carry a name the player picked. The page asks
  * who a name belongs to, and this puts that character on the item.
  */
-export function wornBy(read: ReadItem, character: Renamed | ''): ReadItem {
-  if (read.kind === 'artifact')
-    return { ...read, item: { ...read.item, location: character } }
-  const type = character === 'Wanderer' ? 'catalyst' : 'sword'
-  const fits = allStats.weapon.data[read.item.key].weaponType === type
-  return {
-    ...read,
-    item: { ...read.item, location: fits ? character : '' },
-  }
-}
+export const wornBy = (read: ReadItem, character: Renamed | ''): ReadItem => ({
+  ...read,
+  item: { ...read.item, location: character },
+})
 
 /** Turns the text of a card into an item, checked against the game's data. */
 export function readItem(
@@ -204,9 +168,7 @@ export function readItem(
     lines.filter((l) => l.kind === kind).flatMap((l) => l.texts)
   const title = of('title').join(' ')
   const equip = lines.some((l) => l.kind === 'equip') ? of('equip') : undefined
-  return layout.kind === 'artifact'
-    ? readArtifact(layout, title, of, equip, names)
-    : readWeapon(layout, title, of, equip, names)
+  return readArtifact(layout, title, of, equip, names)
 }
 
 function readArtifact(
@@ -319,97 +281,8 @@ function readArtifact(
   if (!valid) issues.add('substats')
   else if (cachedArtifact(valid, '').errors.length) issues.add('substats')
   return {
-    kind: 'artifact',
     item: raw,
     rows,
-    issues: [...issues],
-    ...(nickname && { nickname }),
-  }
-}
-
-/** Base ATK as the card shows it */
-export function weaponAtk(key: WeaponKey, level: number, asc: number) {
-  const { mainStat, ascensionBonus } = allStats.weapon.data[key]
-  const curve = allStats.weapon.expCurve[mainStat.curve]
-  return Math.round(
-    mainStat.base * curve[level] +
-      ((ascensionBonus as Record<string, number[]>)[mainStat.type ?? 'atk']?.[
-        asc
-      ] ?? 0)
-  )
-}
-
-function readWeapon(
-  { lock, rarity }: CardLayout,
-  title: string,
-  of: (kind: LineKind) => string[],
-  equip: string[] | undefined,
-  names: readonly string[]
-): ReadItem | undefined {
-  const issues = new Set<Issue>()
-  const match = matchWeapon(title)
-  if (!match || match.score < 0.55) return undefined
-  const key = match.value
-  if (match.score < 0.8 || allStats.weapon.data[key].rarity !== rarity)
-    issues.add('name')
-
-  const atk = of('head')
-    .map((text) => (/\d/.test(text) ? readNumber(digits(text)) : undefined))
-    .filter((n) => !!n)
-    .pop()?.value
-  const found = /(\d{1,2})\s*[/\\]?\s*(\d{2})\s*$/.exec(
-    digits(
-      of('level')
-        .join(' ')
-        .replace(/^\W*[Ll][Vv][^\d]*/, '')
-    ).replace(/[^\d/]+$/, '')
-  )
-  let level = found ? Number(found[1]) : 0
-  let ascension = found
-    ? (ascensionMaxLevel as readonly number[]).indexOf(Number(found[2]))
-    : -1
-  if (
-    level < 1 ||
-    ascension < 0 ||
-    level > ascensionMaxLevel[ascension] ||
-    (atk !== undefined && Math.abs(weaponAtk(key, level, ascension) - atk) > 1)
-  ) {
-    // Base ATK tells the level, apart from a few ties
-    const options: { level: number; ascension: number }[] = []
-    if (atk !== undefined)
-      ascensionMaxLevel.forEach((max, asc) => {
-        for (let l = asc ? ascensionMaxLevel[asc - 1] : 1; l <= max; l++)
-          if (weaponAtk(key, l, asc) === atk)
-            options.push({ level: l, ascension: asc })
-      })
-    const pick =
-      options.find((o) => o.level === level || o.ascension === ascension) ??
-      options[0]
-    if (options.length !== 1) issues.add('level')
-    if (pick) ({ level, ascension } = pick)
-    level = Math.max(1, Math.min(90, level))
-    if (ascension < 0)
-      ascension = ascensionMaxLevel.findIndex((max) => level <= max)
-  }
-
-  const rank = /([1-5])\W*$/.exec(of('body').join(' '))
-  // Weapons of 1 and 2 stars have no rank
-  const refinement = rarity < 3 ? 1 : rank ? Number(rank[1]) : 0
-  if (refinement < 1 || refinement > 5) issues.add('refinement')
-  const { location, sure, nickname } = matchLocation(equip, names, key)
-  if (!sure) issues.add('location')
-  return {
-    kind: 'weapon',
-    item: {
-      key,
-      level,
-      ascension: ascension as AscensionKey,
-      refinement: (refinement >= 1 && refinement <= 5
-        ? refinement
-        : 1) as RefinementKey,
-      location,
-      lock,
-    },
     issues: [...issues],
     ...(nickname && { nickname }),
   }

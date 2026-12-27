@@ -18,7 +18,7 @@ import {
   openPreview,
   snapPlace,
 } from './scan/preview'
-import type { Kind, Place } from './scan/scan'
+import type { Place } from './scan/scan'
 
 /** The frame covers the top of a card, which every item has */
 const frameAspect = 1.1
@@ -37,12 +37,10 @@ type Drag = { from: Rect; x: number; y: number; corner?: Corner }
  */
 export function LineUp({
   file,
-  kind,
   onStart,
   onBack,
 }: {
   file: File
-  kind: Kind
   /** Without a place the scanner keeps looking for the card by itself */
   onStart: (place?: Place) => void
   onBack: (error?: ErrorKey) => void
@@ -73,7 +71,7 @@ export function LineUp({
     const open = async () => {
       opened = await openPreview(file)
       if (over || !canvas.current) return opened.close()
-      const moment = await findMoment(opened, canvas.current, kind, () => over)
+      const moment = await findMoment(opened, canvas.current, () => over)
       if (over || !canvas.current) return
       const { width, height } = canvas.current
       setSize({ width, height })
@@ -93,7 +91,7 @@ export function LineUp({
       over = true
       opened?.close()
     }
-  }, [file, kind, see])
+  }, [file, see])
 
   /** Goes to another moment. Only the latest one counts while it is busy. */
   const goTo = async (next: number) => {
@@ -197,7 +195,7 @@ export function LineUp({
     ? 'searching'
     : !layout
       ? 'none'
-      : layout.kind !== kind
+      : layout.kind !== 'artifact'
         ? 'other'
         : 'ready'
   const px = (share: number) => `${share * 100}%`
@@ -348,7 +346,7 @@ export function LineUp({
             aria-live="polite"
             sx={{ flexWrap: 'nowrap' }}
           >
-            {t(`line.${status}`, { context: kind })}
+            {t(`line.${status}`)}
           </Alert>
           <Button
             color="accent"

@@ -5,7 +5,7 @@ export type Spot = { x: number; y: number }
 
 /**
  * Finds tiles in the grid with a bright white frame: the picked one, and the
- * one under the mouse. Two copies of a weapon have the same card, so only the
+ * one under the mouse. Two copies of an item can have the same card, so only the
  * grid tells that the player moved on. `unit` is the width of the card in the
  * same picture, positions are in units too.
  */

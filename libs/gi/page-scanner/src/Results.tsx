@@ -28,22 +28,13 @@ import { missingOf } from './scan/collect'
 import type { CustomNames, Renamed } from './scan/custom'
 import { allRenamed, guessRenamed } from './scan/custom'
 import { wornBy } from './scan/item'
-import type { Kind, ScannedItem, ScanResult } from './scan/scan'
+import type { ScannedItem, ScanResult } from './scan/scan'
 
 /** Counts the names that belong to no character of the game */
 function countNames(items: ScannedItem[]) {
-  const seen = new Map<string, { count: number; catalyst: boolean }>()
-  for (const item of items) {
-    const { nickname } = item
-    if (!nickname) continue
-    const { count = 0, catalyst = false } = seen.get(nickname) ?? {}
-    seen.set(nickname, {
-      count: count + 1,
-      catalyst:
-        catalyst ||
-        (item.kind === 'weapon' && !!wornBy(item, 'Wanderer').item.location),
-    })
-  }
+  const seen = new Map<string, number>()
+  for (const { nickname } of items)
+    if (nickname) seen.set(nickname, (seen.get(nickname) ?? 0) + 1)
   return seen
 }
 
@@ -55,41 +46,35 @@ const copiesOf = (items: ScannedItem[], card: number) =>
   Math.max(1, items.filter(({ id }) => Math.floor(id) === card).length)
 
 function toGood(items: ScannedItem[]) {
-  const artifacts = items.flatMap((i) => (i.kind === 'artifact' ? i.item : []))
-  const weapons = items.flatMap((i) => (i.kind === 'weapon' ? i.item : []))
   return JSON.stringify({
     format: 'GOOD',
     version: 3,
     source: 'META video scanner',
-    ...(artifacts.length && { artifacts }),
-    ...(weapons.length && { weapons }),
+    artifacts: items.map(({ item }) => item),
   })
 }
 
-function saveFile(text: string, kind: Kind) {
+function saveFile(text: string) {
   const url = URL.createObjectURL(
     new Blob([text], { type: 'application/json' })
   )
   const a = document.createElement('a')
   a.href = url
-  a.download = `META_${kind}s.json`
+  a.download = 'META_artifacts.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function Results({
   result,
-  kind,
   hidden,
   error,
   onMore,
   names,
   onNames,
   onAgain,
-  onOther,
 }: {
   result: ScanResult
-  kind: Kind
   hidden: boolean
   /** What went wrong with an extra recording */
   error: ErrorKey | undefined
@@ -98,11 +83,9 @@ export function Results({
   names: CustomNames
   onNames: (names: CustomNames) => void
   onAgain: () => void
-  /** Takes the recording along to the other scanner */
-  onOther: () => void
 }) {
   const { t } = useTranslation('page_scanner')
-  const { items: found, unread, bag, low, others } = result
+  const { items: found, unread, bag, low } = result
   const { databases, database } = useContext(DatabaseContext)
   const [given] = useState(names)
   const guess = useMemo(
@@ -138,7 +121,7 @@ export function Results({
     () =>
       [
         ...found
-          // Copies of a weapon share one card, so one answer is enough
+          // Copies of an item share one card, so one answer is enough
           .filter(({ issues, id }) => issues.length && Number.isInteger(id))
           .map((read) => ({ ...read, image: read.image, read })),
         ...unread.map((card) => ({ ...card, issues: [], card })),
@@ -178,7 +161,7 @@ export function Results({
           const location = moved.get(item.id)
           return location === undefined
             ? item
-            : ({ ...item, item: { ...item.item, location } } as ScannedItem)
+            : { ...item, item: { ...item.item, location } }
         }),
     [found, answers, wearers, moved]
   )
@@ -198,15 +181,13 @@ export function Results({
   const setWearer = (id: number, location: LocationKey) => {
     const next = new Map(moved).set(id, location)
     const item = items.find((i) => i.id === id)
-    // Nobody wears two flowers or holds two weapons
+    // Nobody wears two flowers
     if (location && item)
       for (const other of items)
         if (
           other.id !== id &&
           other.item.location === location &&
-          (other.kind === 'weapon' ||
-            (item.kind === 'artifact' &&
-              other.item.slotKey === item.item.slotKey))
+          other.item.slotKey === item.item.slotKey
         )
           next.set(other.id, '')
     setMoved(next)
@@ -214,7 +195,6 @@ export function Results({
   }
   const seen = found.length + unread.length
   const { missing, lowMissing, gaps } = missingOf(result)
-  const other = kind === 'artifact' ? 'weapon' : 'artifact'
 
   return (
     <Box
@@ -248,7 +228,7 @@ export function Results({
           component="p"
           sx={{ color: tokens.accentText, mt: 1.5 }}
         >
-          {t(`${kind}s`, { count: seen })}
+          {t('artifacts', { count: seen })}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
           {[
@@ -264,13 +244,12 @@ export function Results({
             counted={bag !== undefined}
             gaps={gaps}
             items={found}
-            kind={kind}
             onMore={onMore}
           />
         )}
         {error && (
           <Alert severity="error" sx={{ mb: 1.5 }}>
-            {t(`error.${error}`, { context: kind })}
+            {t(`error.${error}`)}
           </Alert>
         )}
         {bag !== undefined && missing <= 0 && (
@@ -301,8 +280,8 @@ export function Results({
               <Button color="accent" component={RouterLink} to="/optimize">
                 {t('toOptimize')}
               </Button>
-              <Button component={RouterLink} to={`/${kind}s`}>
-                {t(`${kind}.see`)}
+              <Button component={RouterLink} to="/artifacts">
+                {t('see')}
               </Button>
             </>
           ) : (
@@ -311,13 +290,13 @@ export function Results({
               disabled={!chosen.length}
               onClick={() => setAdding(true)}
             >
-              {t(`${kind}.add`, { count: chosen.length })}
+              {t('add', { count: chosen.length })}
             </Button>
           )}
           <Button
             startIcon={<DownloadIcon />}
             disabled={!chosen.length}
-            onClick={() => saveFile(toGood(chosen), kind)}
+            onClick={() => saveFile(toGood(chosen))}
           >
             {t('done.save')}
           </Button>
@@ -325,24 +304,6 @@ export function Results({
             {t('done.again')}
           </Button>
         </Box>
-        {others > 0 && (
-          <Alert
-            severity="info"
-            sx={{ mt: 2 }}
-            action={
-              <Button
-                size="small"
-                component={RouterLink}
-                to={`/scanner/${other}s`}
-                onClick={onOther}
-              >
-                {t(`${other}.next`)}
-              </Button>
-            }
-          >
-            {t(`${other}.also`)}
-          </Alert>
-        )}
       </CardThemed>
       {!!nicknames.length && (
         <CardThemed sx={{ p: { xs: 2, sm: 3 } }}>
@@ -396,7 +357,6 @@ export function Results({
       <Questions
         questions={open}
         total={questions.length}
-        kind={kind}
         onAnswer={(id, item) => {
           setAnswers(new Map(answers).set(id, item))
           setAdded(false)

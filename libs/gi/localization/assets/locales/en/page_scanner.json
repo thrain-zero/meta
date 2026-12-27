@@ -1,27 +1,10 @@
 {
-  "which": "Which items to scan",
-  "artifact": {
-    "tab": "Artifacts",
-    "title": "Artifact scanner",
-    "desc": "Record yourself going through the Artifacts tab of your bag. META reads every artifact from the video.",
-    "scope": "Reads artifacts of 3 stars and up, with who wears them. Artifacts of 1 and 2 stars are only counted.",
-    "add_one": "Add {{count}} artifact to my inventory",
-    "add_other": "Add {{count}} artifacts to my inventory",
-    "see": "See my artifacts",
-    "also": "This recording also shows artifacts.",
-    "next": "Scan artifacts"
-  },
-  "weapon": {
-    "tab": "Weapons",
-    "title": "Weapon scanner",
-    "desc": "Record yourself going through the Weapons tab of your bag. META reads every weapon from the video.",
-    "scope": "Reads weapons of every rarity, with level, refinement and who holds them.",
-    "add_one": "Add {{count}} weapon to my inventory",
-    "add_other": "Add {{count}} weapons to my inventory",
-    "see": "See my weapons",
-    "also": "This recording also shows weapons.",
-    "next": "Scan weapons"
-  },
+  "title": "Artifact scanner",
+  "desc": "Record yourself going through the Artifacts tab of your bag. META reads every artifact from the video.",
+  "scope": "Reads artifacts of 3 stars and up, with who wears them. Artifacts of 1 and 2 stars are only counted.",
+  "add_one": "Add {{count}} artifact to my inventory",
+  "add_other": "Add {{count}} artifacts to my inventory",
+  "see": "See my artifacts",
   "drop": "Drop your recording here",
   "browse": "or click to choose a video (MP4, MOV, WebM or MKV)",
   "private": "The video is read on this device and is never uploaded.",
@@ -33,8 +16,7 @@
     },
     "open": {
       "title": "Open your bag and start recording",
-      "text_artifact": "Go to the Artifacts tab and pick the first item. Record the whole screen in 720p or better.",
-      "text_weapon": "Go to the Weapons tab and pick the first item. Record the whole screen in 720p or better."
+      "text": "Go to the Artifacts tab and pick the first item. Record the whole screen in 720p or better."
     },
     "click": {
       "title": "Go through the items one by one",
@@ -59,11 +41,10 @@
     "searching": "Looking for the item card",
     "ready": "The card is lined up.",
     "none": "There is no item card in the frame yet.",
-    "other_artifact": "This is a weapon. That's fine if the artifacts come at another moment. Weapons are skipped.",
-    "other_weapon": "This is an artifact. That's fine if the weapons come at another moment. Artifacts are skipped.",
     "start": "Start the scan",
     "auto": "Find the card for me",
-    "back": "Choose another video"
+    "back": "Choose another video",
+    "other": "This is a weapon. That's fine if the artifacts come at another moment. Weapons are skipped."
   },
   "run": {
     "start": "Opening the video",
@@ -75,8 +56,6 @@
   },
   "artifacts_one": "{{count}} artifact",
   "artifacts_other": "{{count}} artifacts",
-  "weapons_one": "{{count}} weapon",
-  "weapons_other": "{{count}} weapons",
   "ask": {
     "title_one": "{{count}} card needs your help",
     "title_other": "{{count}} cards need your help",
@@ -93,9 +72,6 @@
     "empty": "None",
     "unusualValue": "Unusual value, please compare",
     "unactivated": "Shown as (unactivated)",
-    "weapon": "Weapon",
-    "maxLevel": "Maximum level",
-    "rank": "Refinement rank",
     "impossible": "No artifact looks like this. Check the set, the main stat and the substats.",
     "save": "Save and continue",
     "skip": "Leave it out",
@@ -130,19 +106,17 @@
     "mainStat": "Main stat",
     "level": "Level",
     "substats": "Substats",
-    "refinement": "Refinement",
     "location": "Worn by"
   },
   "importTitle": "Add to your inventory",
-  "importDesc": "Items you already have are updated, not doubled.",
+  "importDesc": "Artifacts you already have are updated, not doubled. Your weapons stay as they are.",
   "added": "Your inventory is up to date",
   "toOptimize": "Open Optimize",
   "error": {
     "notVideo": "This is not a video. Choose a screen recording.",
     "unplayable": "This browser can't open that video. Try Chrome or Edge, or record as MP4 (H.264).",
     "failed": "The scan stopped unexpectedly. Check your connection, then try again.",
-    "none_artifact": "No artifacts were found in this video. Check that the game was in English and that the Artifacts tab of your bag was open. You can also move the frame onto the item card yourself.",
-    "none_weapon": "No weapons were found in this video. Check that the game was in English and that the Weapons tab of your bag was open. You can also move the frame onto the item card yourself."
+    "none": "No artifacts were found in this video. Check that the game was in English and that the Artifacts tab of your bag was open. You can also move the frame onto the item card yourself."
   },
   "wearer": {
     "title": "Names in your recording",
@@ -156,12 +130,12 @@
   },
   "names": {
     "title": "Names you chose in the game",
-    "desc": "The game lets you rename these characters. With their names, META puts their artifacts and weapons on the right character. Leave a name empty if you never changed it or don't know it.",
+    "desc": "The game lets you rename these characters. With their names, META puts their artifacts on the right character. Leave a name empty if you never changed it or don't know it.",
     "Traveler": "Traveler's name",
     "Wanderer": "Wanderer's name",
     "notOwned": "Don't own yet",
     "empty": "no name given",
-    "manekin": "Artifacts and weapons on Manekins are saved as unequipped.",
+    "manekin": "Artifacts on Manekins are saved as unequipped.",
     "save": "Save names",
     "edit": "Change"
   },
@@ -180,7 +154,6 @@
     "unknown": "Record the rest and add the clip here. What was already read stays.",
     "add": "Add a clip",
     "low": "an artifact of 1 or 2 stars",
-    "other_artifact": "another item",
-    "other_weapon": "another item"
+    "other": "another item"
   }
 }

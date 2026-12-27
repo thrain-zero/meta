@@ -43,16 +43,15 @@
     "credits": "Help"
   },
   "welcome": {
-    "desc": "Your Genshin Impact optimizer. Find the best builds with the weapons and artifacts you already own.",
+    "desc": "Your Genshin Impact optimizer. Find the best builds with the artifacts you already own.",
     "sample": "Try sample inventory",
     "more": "More ways to start",
     "file": "Import from file",
     "fileDesc": "Upload your inventory in GOOD format (.json).",
-    "scannerDesc": "Read gear from a video of your inventory.",
-    "manual": "Add manually",
-    "manualDesc": "Add characters and equipment by hand.",
+    "scannerDesc": "Read your artifacts from a video of your bag.",
     "pause": "Pause the animation",
-    "play": "Play the animation"
+    "play": "Play the animation",
+    "sampleDesc": "Look around with twelve characters and made-up artifacts."
   },
   "home": {
     "title": "Home",
@@ -64,7 +63,6 @@
     "noCharacters": "You have no characters yet.",
     "update": "Update inventory",
     "importCta": "Import inventory",
-    "manualCta": "Add characters by hand",
     "sampleNote": "You are exploring a sample inventory with made-up artifacts.",
     "sampleClear": "Clear the sample",
     "sampleClearTitle": "Clear the sample inventory?",
@@ -74,14 +72,14 @@
   },
   "optimize": {
     "title": "Who do you want to optimize?",
-    "desc": "Pick a character to go straight to their best builds. Favorites come first.",
+    "desc": "Pick a character to go straight to their best builds. Favorites come first, then characters with artifacts.",
     "search": "Search characters",
     "noMatch": "No character matches these filters",
     "choose": "Continue with a team, or start fresh",
     "newSolo": "New setup without teammates",
     "setupName": "{{name}} solo",
     "emptyTitle": "Add a character first",
-    "emptyBody": "The optimizer works with your own characters, weapons and artifacts. Import them once and you are set."
+    "emptyBody": "Add every character and weapon with one click, then bring in your artifacts. Or import what you have."
   },
   "import": {
     "title": "Import inventory",
@@ -173,7 +171,7 @@
     "desc": "Levels, talents and what everyone is wearing.",
     "add": "Add character",
     "empty": "No characters yet",
-    "emptyBody": "Import your inventory to add everyone at once, or add characters one by one.",
+    "emptyBody": "Add every character and weapon of the game with one click, import your inventory, or add characters one by one.",
     "optimize": "Optimize"
   },
   "artifacts": {
@@ -188,7 +186,7 @@
     "desc": "Your weapons and who holds them.",
     "add": "Add weapon",
     "empty": "No weapons yet",
-    "emptyBody": "Import your inventory to add them all at once, or add weapons one by one.",
+    "emptyBody": "Add every character and weapon of the game with one click, import your inventory, or add weapons one by one.",
     "search": "Search weapons"
   },
   "teams": {
@@ -222,6 +220,8 @@
     "confirmDelete": "Delete"
   },
   "opt": {
+    "weapon": "Weapon",
+    "weaponDesc": "This character has none yet, and it changes every result.",
     "goal": "Goal",
     "goalDesc": "The number you want as high as possible.",
     "goalPick": "Choose a goal",
@@ -303,12 +303,12 @@
   "help": {
     "desc": "Short answers to common questions.",
     "scanner": "Video scanner",
-    "scannerDesc": "Record your bag and META reads your artifacts and weapons from the video",
+    "scannerDesc": "Record your bag and META reads your artifacts from the video",
     "format": "GOOD file format",
     "questions": "Common questions",
     "start": {
       "q": "Where do I start?",
-      "a": "Import your inventory on the Home page, open Optimize, and pick a character. Choose a goal, then press Generate builds. You can equip a result with one click."
+      "a": "Press \"Import all characters and weapons\" on the Home page. Then bring in your artifacts with the video scanner, or from a file or your UID. Open Optimize, pick a character and give them a weapon. Choose a goal, then press Generate builds. You can equip a result with one click."
     },
     "goal": {
       "q": "Which goal should I choose?",
@@ -442,7 +442,15 @@
       "title": "Only part of your account comes in",
       "in": "Included: characters in your in-game Character Showcase, with the weapon and artifacts they wear.",
       "out": "Not included: your other characters, and any weapon or artifact that nobody in the showcase wears.",
-      "more": "Bring in your whole bag with the video scanner"
+      "more": "Bring in all your artifacts with the video scanner"
     }
+  },
+  "everything": {
+    "add": "Import all characters and weapons",
+    "characters_one": "{{count}} character",
+    "characters_other": "{{count}} characters",
+    "weapons_one": "{{count}} weapon",
+    "weapons_other": "{{count}} weapons",
+    "done": "Added {{characters}} (C0) and {{weapons}} (R1) at high levels. Click them on a team to set your own values."
   }
 }

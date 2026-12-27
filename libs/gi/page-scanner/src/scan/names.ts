@@ -2,9 +2,8 @@ import type {
   ArtifactSetKey,
   ArtifactSlotKey,
   LocationCharacterKey,
-  WeaponKey,
 } from '@genshin-optimizer/gi/consts'
-import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
+import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
 import i18next from 'i18next'
 
 type SetText = {
@@ -24,7 +23,6 @@ export type Piece = { setKey: ArtifactSetKey; slotKey: ArtifactSlotKey }
 
 const pieces: Entry<Piece>[] = []
 const sets: Entry<ArtifactSetKey>[] = []
-const weapons: Entry<WeaponKey>[] = []
 const characters: Entry<LocationCharacterKey>[] = []
 
 const setSpace = (key: ArtifactSetKey) => `artifact_${key}_gen`
@@ -34,14 +32,12 @@ export async function loadNames() {
   if (characters.length) return
   await i18next.loadNamespaces([
     'charNames_gen',
-    'weaponNames_gen',
     ...allArtifactSetKeys.map(setSpace),
   ])
   const texts = <T>(ns: string): T | undefined =>
     i18next.getResourceBundle('en', ns)
-  const weaponNames = texts<Record<string, string>>('weaponNames_gen')
   const charNames = texts<Record<string, string>>('charNames_gen')
-  if (!weaponNames || !charNames) throw new Error('Names did not load')
+  if (!charNames) throw new Error('Names did not load')
   for (const setKey of allArtifactSetKeys) {
     const text = texts<SetText>(setSpace(setKey))
     if (!text) throw new Error(`Names of ${setKey} did not load`)
@@ -52,9 +48,6 @@ export async function loadNames() {
         value: { setKey, slotKey: slot as ArtifactSlotKey },
       })
   }
-  for (const key of allWeaponKeys)
-    if (weaponNames[key])
-      weapons.push({ text: plain(weaponNames[key]), value: key })
   for (const [key, name] of Object.entries(charNames))
     characters.push({
       text: plain(name),
@@ -101,5 +94,4 @@ export function bestMatch<T>(
 }
 export const matchPiece = (text: string) => bestMatch(text, pieces)
 export const matchSet = (text: string) => bestMatch(text, sets)
-export const matchWeapon = (text: string) => bestMatch(text, weapons)
 export const matchCharacter = (text: string) => bestMatch(text, characters)

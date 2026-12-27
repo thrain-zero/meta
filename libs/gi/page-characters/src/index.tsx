@@ -20,6 +20,7 @@ import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import type { CharacterSortKey } from '@genshin-optimizer/gi/ui'
 import {
+  AddEverythingButton,
   CharacterCard,
   CharacterEditor,
   CharacterSingleSelectionModal,
@@ -292,7 +293,8 @@ export default function PageCharacter() {
           title={t('shell:characters.empty')}
           actions={
             <>
-              <Button color="accent" component={RouterLink} to="/">
+              <AddEverythingButton color="accent" />
+              <Button component={RouterLink} to="/">
                 {t('shell:home.importCta')}
               </Button>
               {addButton}

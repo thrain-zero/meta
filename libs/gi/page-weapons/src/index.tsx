@@ -24,6 +24,7 @@ import { initialWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import {
+  AddEverythingButton,
   EmptyState,
   FilterLayout,
   FilterSection,
@@ -399,7 +400,8 @@ export default function PageWeapon() {
           title={t('shell:weapons.empty')}
           actions={
             <>
-              <Button color="accent" component={RouterLink} to="/">
+              <AddEverythingButton color="accent" />
+              <Button component={RouterLink} to="/">
                 {t('shell:home.importCta')}
               </Button>
               {addButton}

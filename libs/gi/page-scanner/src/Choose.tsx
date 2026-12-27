@@ -4,18 +4,15 @@ import { Alert, Box, Typography } from '@mui/material'
 import type { ChangeEvent, DragEvent } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Kind } from './scan/scan'
 
 export type ErrorKey = 'none' | 'notVideo' | 'unplayable' | 'failed'
 
 export function VideoDrop({
   onFile,
   error,
-  kind,
 }: {
   onFile: (file?: File | null) => void
   error?: ErrorKey | undefined
-  kind: Kind
 }) {
   const { t } = useTranslation('page_scanner')
   const [dragging, setDragging] = useState(false)
@@ -25,7 +22,7 @@ export function VideoDrop({
     >
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {t(`error.${error}`, { context: kind })}
+          {t(`error.${error}`)}
         </Alert>
       )}
       <Box
@@ -89,13 +86,13 @@ export function VideoDrop({
         {t('private')}
       </Typography>
       <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-        {t(`${kind}.scope`)}
+        {t('scope')}
       </Typography>
     </CardThemed>
   )
 }
 
-export function HowTo({ kind }: { kind: Kind }) {
+export function HowTo() {
   const { t } = useTranslation('page_scanner')
   return (
     <CardThemed sx={{ p: { xs: 2, sm: 3 } }}>
@@ -126,10 +123,10 @@ export function HowTo({ kind }: { kind: Kind }) {
             </Box>
             <Box>
               <Typography sx={{ fontWeight: 650 }}>
-                {t(`how.${key}.title`, { context: kind })}
+                {t(`how.${key}.title`)}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                {t(`how.${key}.text`, { context: kind })}
+                {t(`how.${key}.text`)}
               </Typography>
             </Box>
           </Box>

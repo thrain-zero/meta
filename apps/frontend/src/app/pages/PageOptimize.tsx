@@ -15,6 +15,7 @@ import {
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import {
+  AddEverythingButton,
   CharacterAvatar,
   CharacterTile,
   ElementSymbol,
@@ -38,7 +39,12 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom'
-import { createSoloSetup, findSetups, optimizePath } from './setups'
+import {
+  artifactsOf,
+  createSoloSetup,
+  findSetups,
+  optimizePath,
+} from './setups'
 
 /** Pick a character, then land directly in the optimizer. */
 export default function PageOptimize() {
@@ -79,6 +85,7 @@ export default function PageOptimize() {
       const favorite = database.charMeta.get(key).favorite ? 1 : 0
       return (
         favorite * 1e6 +
+        artifactsOf(database, key) * 1e5 +
         level * 100 +
         ascension * 10 +
         (getCharStat(key).rarity ?? 0)
@@ -120,11 +127,9 @@ export default function PageOptimize() {
           title={t('shell:optimize.emptyTitle')}
           actions={
             <>
-              <Button color="accent" component={RouterLink} to="/">
+              <AddEverythingButton color="accent" />
+              <Button component={RouterLink} to="/">
                 {t('shell:home.importCta')}
-              </Button>
-              <Button component={RouterLink} to="/characters">
-                {t('shell:home.manualCta')}
               </Button>
             </>
           }

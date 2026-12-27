@@ -5,7 +5,13 @@ import { Link as RouterLink } from 'react-router-dom'
 import styles from './Home.module.css'
 
 /** The other ways to fill an inventory, for someone who has none yet. */
-export function InventoryTools({ onImport }: { onImport: () => void }) {
+export function InventoryTools({
+  onImport,
+  onSample,
+}: {
+  onImport: () => void
+  onSample: () => void
+}) {
   const { t } = useTranslation('shell')
   const tools = [
     {
@@ -21,10 +27,10 @@ export function InventoryTools({ onImport }: { onImport: () => void }) {
       action: { component: RouterLink, to: '/scanner' },
     },
     {
-      id: 'manual',
-      title: t('welcome.manual'),
-      description: t('welcome.manualDesc'),
-      action: { component: RouterLink, to: '/characters' },
+      id: 'sample',
+      title: t('welcome.sample'),
+      description: t('welcome.sampleDesc'),
+      action: { onClick: onSample },
     },
   ]
   return (

@@ -18,7 +18,9 @@ import {
   useDatabase,
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
+import type { Added } from '@genshin-optimizer/gi/ui'
 import {
+  AddEverythingButton,
   CharacterAvatar,
   CharacterTile,
   DatabaseCard,
@@ -31,7 +33,6 @@ import {
   Box,
   Button,
   ButtonBase,
-  Link,
   Snackbar,
   Typography,
 } from '@mui/material'
@@ -44,7 +45,7 @@ import { useInventoryCounts } from '../shell/useNavState'
 import { uidRelayUrl } from '../uidRelay'
 import { Hero } from './Hero'
 import styles from './Home.module.css'
-import { findSetups } from './setups'
+import { artifactsOf, findSetups } from './setups'
 import { InventoryTools } from './Welcome'
 
 const recentTeams = 6
@@ -53,7 +54,31 @@ const quickCharacters = 14
 export default function PageHome() {
   const counts = useInventoryCounts()
   const isNew = !counts.chars && !counts.arts && !counts.weapons
-  return isNew ? <Welcome /> : <Dashboard />
+  const { t } = useTranslation('shell')
+  // Here, because the first characters turn the welcome into the dashboard
+  const [message, setMessage] = useState('')
+  const onAdded = (added: Added) =>
+    setMessage(
+      t('everything.done', {
+        characters: t('everything.characters', { count: added.characters }),
+        weapons: t('everything.weapons', { count: added.weapons }),
+      })
+    )
+  return (
+    <>
+      {isNew ? (
+        <Welcome onAdded={onAdded} />
+      ) : (
+        <Dashboard onAdded={onAdded} onMessage={setMessage} />
+      )}
+      <Snackbar
+        open={!!message}
+        autoHideDuration={6000}
+        onClose={() => setMessage('')}
+        message={message}
+      />
+    </>
+  )
 }
 
 function useDatabaseIndex() {
@@ -61,7 +86,7 @@ function useDatabaseIndex() {
   return Math.max(0, databases.indexOf(database))
 }
 
-function Welcome() {
+function Welcome({ onAdded }: { onAdded: (added: Added) => void }) {
   const { t } = useTranslation('shell')
   const database = useDatabase()
   const index = useDatabaseIndex()
@@ -73,27 +98,24 @@ function Welcome() {
   return (
     <>
       <Hero>
+        <AddEverythingButton color="accent" size="large" onAdded={onAdded} />
         <Button
-          color="accent"
+          variant="outlined"
           size="large"
           startIcon={<UidIcon />}
           onClick={() => setDialog('uid')}
         >
           {t('home.uid')}
         </Button>
-        <Button
-          variant="outlined"
-          size="large"
-          onClick={() => {
+      </Hero>
+      <div className={styles.content}>
+        <InventoryTools
+          onImport={() => setDialog('file')}
+          onSample={() => {
             addSampleData(database)
             optimize()
           }}
-        >
-          {t('welcome.sample')}
-        </Button>
-      </Hero>
-      <div className={styles.content}>
-        <InventoryTools onImport={() => setDialog('file')} />
+        />
         <DatabaseSection />
       </div>
       <UidImport open={dialog === 'uid'} onClose={close} onDone={optimize} />
@@ -108,14 +130,19 @@ function Welcome() {
   )
 }
 
-function Dashboard() {
+function Dashboard({
+  onAdded,
+  onMessage,
+}: {
+  onAdded: (added: Added) => void
+  onMessage: (message: string) => void
+}) {
   const { t } = useTranslation(['shell', 'ui', 'charNames_gen'])
   const database = useDatabase()
   const index = useDatabaseIndex()
   const { name: dbName } = useDBMeta()
   const [importing, setImporting] = useState(false)
   const [importingUid, setImportingUid] = useState(false)
-  const [message, setMessage] = useState('')
   const [confirm, confirmDialog] = useConfirm()
 
   const clearSample = () =>
@@ -143,7 +170,7 @@ function Dashboard() {
           onClose={() => setImporting(false)}
           onReplace={() => {
             setImporting(false)
-            setMessage(t('shell:import.done'))
+            onMessage(t('shell:import.done'))
           }}
         />
       </ModalWrapper>
@@ -152,14 +179,8 @@ function Dashboard() {
         onClose={() => setImportingUid(false)}
         onDone={(count) => {
           setImportingUid(false)
-          setMessage(t('shell:uid.done', { count }))
+          onMessage(t('shell:uid.done', { count }))
         }}
-      />
-      <Snackbar
-        open={!!message}
-        autoHideDuration={3500}
-        onClose={() => setMessage('')}
-        message={message}
       />
       <Hero
         note={
@@ -185,6 +206,11 @@ function Dashboard() {
         >
           {t('shell:home.update')}
         </Button>
+        <AddEverythingButton
+          variant="outlined"
+          size="large"
+          onAdded={onAdded}
+        />
       </Hero>
       <div className={styles.content}>
         <QuickOptimize />
@@ -297,8 +323,10 @@ function QuickOptimize() {
   const charKeys = useDataManagerKeys(database.chars) as CharacterKey[]
   const metas = useDataManagerValues(database.charMeta)
   const top = useMemo(() => {
+    // With every character in the inventory, those with artifacts matter most
     const rank = (key: CharacterKey) =>
-      (database.charMeta.get(key).favorite ? 1000 : 0) +
+      (database.charMeta.get(key).favorite ? 10000 : 0) +
+      artifactsOf(database, key) * 1000 +
       (database.chars.get(key)?.level ?? 0)
     return (
       metas &&
@@ -359,10 +387,7 @@ function QuickOptimize() {
           </Box>
         ) : (
           <Typography sx={{ color: 'text.secondary' }}>
-            {t('shell:home.noCharacters')}{' '}
-            <Link component={RouterLink} to="/characters">
-              {t('shell:home.manualCta')}
-            </Link>
+            {t('shell:home.noCharacters')}
           </Typography>
         )}
       </Section>

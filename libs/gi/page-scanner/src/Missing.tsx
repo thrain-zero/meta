@@ -1,11 +1,11 @@
 import { AddIcon } from '@genshin-optimizer/common/svgicons'
 import { tokens } from '@genshin-optimizer/common/ui'
-import { artifactAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
+import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import { Alert, Box, Button, Typography } from '@mui/material'
 import type { ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clock } from './Running'
-import type { Gap, Kind, ScannedItem, Step } from './scan/scan'
+import type { Gap, ScannedItem, Step } from './scan/scan'
 
 const mostGaps = 6
 
@@ -15,7 +15,6 @@ export function Missing({
   counted,
   gaps,
   items,
-  kind,
   onMore,
 }: {
   missing: number
@@ -23,7 +22,6 @@ export function Missing({
   counted: boolean
   gaps: Gap[]
   items: ScannedItem[]
-  kind: Kind
   onMore: (file: File) => void
 }) {
   const { t } = useTranslation('page_scanner')
@@ -63,9 +61,9 @@ export function Missing({
                   time: clock(before.time),
                 })}
               </Box>
-              <Neighbor step={before} items={items} kind={kind} />
+              <Neighbor step={before} items={items} />
               <span>{t('missing.and')}</span>
-              <Neighbor step={after} items={items} kind={kind} />
+              <Neighbor step={after} items={items} />
             </Box>
           ))}
         </Box>
@@ -103,31 +101,17 @@ export function Missing({
 }
 
 /** The item right before or after the missing ones */
-function Neighbor({
-  step,
-  items,
-  kind,
-}: {
-  step: Step
-  items: ScannedItem[]
-  kind: Kind
-}) {
+function Neighbor({ step, items }: { step: Step; items: ScannedItem[] }) {
   const { t } = useTranslation([
     'page_scanner',
     'artifact',
     'artifactNames_gen',
-    'weaponNames_gen',
   ])
   const found = items.find(({ id }) => Math.floor(id) === step.id)
   if (!found)
     return (
-      <span>
-        {t(step.key === 'low' ? 'missing.low' : 'missing.other', {
-          context: kind,
-        })}
-      </span>
+      <span>{t(step.key === 'low' ? 'missing.low' : 'missing.other')}</span>
     )
-  const art = found.kind === 'artifact'
   return (
     <Box
       component="span"
@@ -135,19 +119,13 @@ function Neighbor({
     >
       <Box
         component="img"
-        src={
-          art
-            ? artifactAsset(found.item.setKey, found.item.slotKey)
-            : weaponAsset(found.item.key, found.item.ascension >= 2)
-        }
+        src={artifactAsset(found.item.setKey, found.item.slotKey)}
         alt=""
         sx={{ width: 28, height: 28, objectFit: 'contain' }}
       />
-      {art
-        ? `${t(`artifactNames_gen:${found.item.setKey}`)}, ${t(
-            `artifact:slotName.${found.item.slotKey}`
-          )} +${found.item.level}`
-        : t(`weaponNames_gen:${found.item.key}`)}
+      {`${t(`artifactNames_gen:${found.item.setKey}`)}, ${t(
+        `artifact:slotName.${found.item.slotKey}`
+      )} +${found.item.level}`}
     </Box>
   )
 }

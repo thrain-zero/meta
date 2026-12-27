@@ -22,19 +22,6 @@ function toCanvas({ data, width, height }: Pixels) {
   return canvas
 }
 
-function enlarge(from: HTMLCanvasElement, zoom: number) {
-  if (zoom === 1) return from
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(from.width * zoom)
-  canvas.height = Math.round(from.height * zoom)
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(from, 0, 0, canvas.width, canvas.height)
-  }
-  return canvas
-}
-
 /** Artifacts of 1 and 2 stars are only counted */
 export const isLow = ({ kind, rarity }: CardLayout) =>
   kind === 'artifact' && rarity < 3
@@ -80,12 +67,12 @@ export class Reader {
     this.waiting = []
     for (const worker of this.idle.splice(0)) void worker.terminate()
   }
-  async text(image: Pixels, zoom = 1) {
+  async text(image: Pixels) {
     const worker =
       this.idle.pop() ??
       (await new Promise<Worker>((resolve) => this.waiting.push(resolve)))
     try {
-      return (await worker.recognize(enlarge(toCanvas(image), zoom))).data.lines
+      return (await worker.recognize(toCanvas(image))).data.lines
     } finally {
       const next = this.waiting.shift()
       if (this.stopped) void worker.terminate()
@@ -94,10 +81,11 @@ export class Reader {
     }
   }
   /** Reads a card that was scaled to `cardWidth` */
-  async card(card: Pixels, kind: ReadItem['kind']): Promise<CardResult> {
+  async card(card: Pixels): Promise<CardResult> {
     const layout = readLayout(card)
     if (!layout) return { texts: [] }
-    if (layout.kind !== kind || isLow(layout)) return { layout, texts: [] }
+    if (layout.kind !== 'artifact' || isLow(layout))
+      return { layout, texts: [] }
     const { image, slots } = composeText(card, layout.lines)
     const lines = await this.text(image)
     const texts: LineText[] = slots.map(({ kind, y1, y2 }) => ({
@@ -110,18 +98,7 @@ export class Reader {
         .map(({ text }) => text.trim())
         .filter(Boolean),
     }))
-    let read = readItem(layout, texts, this.names)
-    // The rank is one small digit, so take a closer look when it got lost
-    for (const zoom of [1.5, 2, 1.25, 0.8, 1.75]) {
-      if (!read?.issues.includes('refinement')) break
-      const body = layout.lines.filter(({ kind }) => kind === 'body')
-      const again = await this.text(composeText(card, body).image, zoom)
-      const closer = [
-        ...texts.filter(({ kind }) => kind !== 'body'),
-        { kind: 'body' as const, texts: again.map(({ text }) => text.trim()) },
-      ]
-      read = readItem(layout, closer, this.names) ?? read
-    }
+    const read = readItem(layout, texts, this.names)
     return { layout, texts, ...(read && { read }) }
   }
 }

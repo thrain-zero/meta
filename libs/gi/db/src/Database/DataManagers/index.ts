@@ -3,6 +3,7 @@ import { cachedArtifact, validateArtifact } from './ArtifactDataManager'
 import type { BuildTc, BuildTcArtifactSlot } from './BuildTcDataManager'
 import { initCharTC, toBuildTc } from './BuildTcDataManager'
 import type { ICachedCharacter } from './CharacterDataManager'
+import { initialCharacter } from './CharacterDataManager'
 import type {
   BonusStats,
   CustomMultiTarget,
@@ -130,6 +131,7 @@ export {
   initCharTC,
   initCustomMultiTarget,
   initCustomTarget,
+  initialCharacter,
   initialPandoTeam,
   initialWeapon,
   isPandoTeamCharacterKey,

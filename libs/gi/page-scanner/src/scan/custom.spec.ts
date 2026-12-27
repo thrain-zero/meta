@@ -1,15 +1,8 @@
 import type { CustomNames } from './custom'
 import { guessRenamed, matchCustom, noNames } from './custom'
 
-const seen = (names: Record<string, number>, mage?: string) =>
-  new Map(
-    Object.entries(names).map(([name, count]) => [
-      name,
-      { count, catalyst: name === mage },
-    ])
-  )
-const guess = (names: Partial<CustomNames>, ...args: Parameters<typeof seen>) =>
-  guessRenamed(seen(...args), { ...noNames, ...names })
+const guess = (names: Partial<CustomNames>, seen: Record<string, number>) =>
+  guessRenamed(new Map(Object.entries(seen)), { ...noNames, ...names })
 
 describe('names the player gave', () => {
   it('forgives a letter that was read wrong', () => {
@@ -43,8 +36,8 @@ describe('names the player gave', () => {
     expect([...ask]).toEqual(['Selene'])
   })
   it('guesses without any names', () => {
-    const { who, ask } = guess({}, { Selene: 6, x: 1, Hat: 2 }, 'Hat')
-    expect(who).toEqual({ Selene: 'Traveler', x: '', Hat: 'Wanderer' })
+    const { who, ask } = guess({}, { Selene: 6, x: 1, Hat: 2 })
+    expect(who).toEqual({ Selene: 'Traveler', x: '', Hat: '' })
     expect(ask.size).toBe(3)
   })
 })

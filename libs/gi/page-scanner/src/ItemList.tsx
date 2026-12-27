@@ -1,15 +1,11 @@
 import { CardThemed, SqBadge, tokens } from '@genshin-optimizer/common/ui'
 import { getUnitStr } from '@genshin-optimizer/common/util'
-import { artifactAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
-import type { CharacterKey, LocationKey } from '@genshin-optimizer/gi/consts'
-import {
-  allArtifactSlotKeys,
-  charKeyToLocCharKey,
-} from '@genshin-optimizer/gi/consts'
+import { artifactAsset } from '@genshin-optimizer/gi/assets'
+import type { LocationKey } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import type { IArtifact, ISubstat, IWeapon } from '@genshin-optimizer/gi/good'
+import type { IArtifact, ISubstat } from '@genshin-optimizer/gi/good'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
-import { allStats } from '@genshin-optimizer/gi/stats'
 import { CharIconSide, LocationAutocomplete } from '@genshin-optimizer/gi/ui'
 import { artDisplayValue } from '@genshin-optimizer/gi/util'
 import {
@@ -26,12 +22,6 @@ import { useTranslation } from 'react-i18next'
 import type { ScannedItem } from './scan/scan'
 
 const pageSize = 60
-
-/** Who can hold this item. Anyone can wear an artifact. */
-export const canWear = (weapon?: IWeapon) => (character: CharacterKey) =>
-  !weapon ||
-  allStats.char.data[charKeyToLocCharKey(character)].weaponType ===
-    allStats.weapon.data[weapon.key].weaponType
 
 function useWearerName() {
   const { t } = useTranslation('charNames_gen')
@@ -69,10 +59,8 @@ export function ItemList({
   ])
   const nameOf = useWearerName()
   const worn = items.filter(({ item }) => item.location)
-  const slotOf = (item: ScannedItem) =>
-    item.kind === 'artifact'
-      ? allArtifactSlotKeys.indexOf(item.item.slotKey)
-      : 0
+  const slotOf = ({ item }: ScannedItem) =>
+    allArtifactSlotKeys.indexOf(item.slotKey)
   // What one character wears belongs together
   const list = wornOnly
     ? worn.sort(
@@ -159,9 +147,6 @@ export function ItemList({
                 onWearer(picked.id, location)
                 setPicking(undefined)
               }}
-              filter={canWear(
-                picked.kind === 'weapon' ? picked.item : undefined
-              )}
             />
           </Box>
         )}
@@ -181,21 +166,11 @@ function ItemRow({
   onToggle: () => void
   onPick: (anchor: HTMLElement) => void
 }) {
-  const { t } = useTranslation([
-    'page_scanner',
-    'weaponNames_gen',
-    'artifactNames_gen',
-  ])
+  const { t } = useTranslation(['page_scanner', 'artifactNames_gen'])
   const database = useDatabase()
   const nameOf = useWearerName()
-  const isArt = item.kind === 'artifact'
-  const { location } = item.item
-  const name = isArt
-    ? t(`artifactNames_gen:${item.item.setKey}`)
-    : t(`weaponNames_gen:${item.item.key}`)
-  const rarity = isArt
-    ? item.item.rarity
-    : allStats.weapon.data[item.item.key].rarity
+  const { setKey, slotKey, rarity, location } = item.item
+  const name = t(`artifactNames_gen:${setKey}`)
   return (
     <Box
       component="label"
@@ -223,11 +198,7 @@ function ItemRow({
         <Box
           component="img"
           className={`grad-${rarity}star`}
-          src={
-            isArt
-              ? artifactAsset(item.item.setKey, item.item.slotKey)
-              : weaponAsset(item.item.key, item.item.ascension >= 2)
-          }
+          src={artifactAsset(setKey, slotKey)}
           alt=""
           loading="lazy"
           sx={{
@@ -245,11 +216,7 @@ function ItemRow({
         >
           {name}
         </Typography>
-        {isArt ? (
-          <ArtifactLines item={item.item} />
-        ) : (
-          <WeaponLine item={item.item} />
-        )}
+        <ArtifactLines item={item.item} />
         <Button
           size="small"
           variant="outlined"
@@ -327,14 +294,5 @@ function ArtifactLines({ item }: { item: IArtifact }) {
         ))}
       </Typography>
     </>
-  )
-}
-
-function WeaponLine({ item }: { item: IWeapon }) {
-  const { t } = useTranslation('shell')
-  return (
-    <Typography variant="body2">
-      {t('common.level', { level: item.level })}, R{item.refinement}
-    </Typography>
   )
 }

@@ -1,8 +1,7 @@
 import { PageHeader } from '@genshin-optimizer/gi/ui'
-import { Box, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import { Box } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Link as RouterLink, useParams } from 'react-router-dom'
 import type { ErrorKey } from './Choose'
 import { HowTo, VideoDrop } from './Choose'
 import { LineUp } from './LineUp'
@@ -12,7 +11,7 @@ import { Running } from './Running'
 import { allRenamed, nameOf, noNames } from './scan/custom'
 import { UnplayableError } from './scan/frames'
 import { merge } from './scan/merge'
-import type { Kind, Place, ScanProgress, ScanResult } from './scan/scan'
+import type { Place, ScanProgress, ScanResult } from './scan/scan'
 import { scanVideo } from './scan/scan'
 
 type State =
@@ -28,35 +27,13 @@ type Recording = { file: File; place?: Place | undefined }
 const videoName = /\.(mp4|m4v|mov|webm|mkv)$/i
 const isVideo = ({ type, name }: File) =>
   type.startsWith('video/') || videoName.test(name)
-const kinds = { artifacts: 'artifact', weapons: 'weapon' } as const
-type Page = keyof typeof kinds
 
-/** `/scanner/artifacts` and `/scanner/weapons`, each with a scan of its own */
+/** Reads the artifacts in a recording of the bag */
 export default function PageScanner() {
-  const { page } = useParams()
-  // One recording may show both, so it can go along to the other scanner
-  const [next, setNext] = useState<Recording>()
-  if (page !== 'artifacts' && page !== 'weapons')
-    return <Navigate to="/scanner/artifacts" replace />
-  return <Scanner key={page} page={page} recording={next} onPassOn={setNext} />
-}
-
-function Scanner({
-  page,
-  recording,
-  onPassOn,
-}: {
-  page: Page
-  recording: Recording | undefined
-  onPassOn: (recording: Recording | undefined) => void
-}) {
   const { t } = useTranslation('page_scanner')
-  const kind: Kind = kinds[page]
-  const [state, setState] = useState<State>(
-    recording ? { step: 'scan' } : { step: 'choose' }
-  )
+  const [state, setState] = useState<State>({ step: 'choose' })
   const [names, setNames] = useCustomNames()
-  const current = useRef(recording)
+  const current = useRef<Recording | undefined>(undefined)
   const running = useRef<AbortController | null>(null)
 
   const start = () => {
@@ -78,7 +55,6 @@ function Scanner({
   ) =>
     scanVideo(
       file,
-      kind,
       place,
       allRenamed.map((who) => nameOf(names ?? noNames, who)),
       signal,
@@ -127,15 +103,7 @@ function Scanner({
       showExtra({ error: errorOf(e) })
     }
   }
-  const begin = useRef(scan)
-  useEffect(() => {
-    // Passed on from the other scanner, so go straight on
-    if (current.current) {
-      onPassOn(undefined)
-      void begin.current(current.current)
-    }
-    return () => running.current?.abort()
-  }, [onPassOn])
+  useEffect(() => () => running.current?.abort(), [])
 
   const choose = (file?: File | null) => {
     if (!file) return
@@ -151,28 +119,7 @@ function Scanner({
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      <PageHeader title={t(`${kind}.title`)} description={t(`${kind}.desc`)} />
-      <ToggleButtonGroup
-        exclusive
-        value={page}
-        aria-label={t('which')}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        <ToggleButton
-          value="artifacts"
-          component={RouterLink}
-          to="/scanner/artifacts"
-        >
-          {t('artifact.tab')}
-        </ToggleButton>
-        <ToggleButton
-          value="weapons"
-          component={RouterLink}
-          to="/scanner/weapons"
-        >
-          {t('weapon.tab')}
-        </ToggleButton>
-      </ToggleButtonGroup>
+      <PageHeader title={t('title')} description={t('desc')} />
       {state.step === 'choose' && (
         <NamesCard names={names} onChange={setNames} />
       )}
@@ -188,14 +135,13 @@ function Scanner({
             alignItems: 'start',
           }}
         >
-          <VideoDrop onFile={choose} error={state.error} kind={kind} />
-          <HowTo kind={kind} />
+          <VideoDrop onFile={choose} error={state.error} />
+          <HowTo />
         </Box>
       )}
       {state.step === 'line' && current.current && (
         <LineUp
           file={current.current.file}
-          kind={kind}
           onStart={(place) => {
             if (current.current)
               void scan({ file: current.current.file, place })
@@ -204,11 +150,7 @@ function Scanner({
         />
       )}
       {state.step === 'scan' && (
-        <Running
-          progress={state.progress}
-          onCancel={() => reset()}
-          kind={kind}
-        />
+        <Running progress={state.progress} onCancel={() => reset()} />
       )}
       {state.step === 'done' && state.extra && !state.extra.error && (
         <Running
@@ -217,7 +159,6 @@ function Scanner({
             running.current?.abort()
             setState({ step: 'done', result: state.result })
           }}
-          kind={kind}
         />
       )}
       {state.step === 'done' && (
@@ -227,11 +168,9 @@ function Scanner({
           error={state.extra?.error}
           onMore={(file) => void scanMore(state.result, file)}
           result={state.result}
-          kind={kind}
           names={names ?? noNames}
           onNames={setNames}
           onAgain={() => reset()}
-          onOther={() => onPassOn(current.current)}
         />
       )}
     </Box>

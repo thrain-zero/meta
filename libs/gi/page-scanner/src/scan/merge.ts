@@ -30,7 +30,7 @@ function findMissing(base: Step[], at: number, steps: Step[], most: number) {
   const runs = runsOf(steps)
   runs.forEach((run, i) => {
     if (run.key !== before) return
-    // All of them are the same weapon
+    // All of them are copies of one item
     if (before === after) return
     const end = runs.find(({ key }, j) => j > i && key === after)
     if (!end) return
@@ -45,7 +45,7 @@ function findMissing(base: Step[], at: number, steps: Step[], most: number) {
 
 /**
  * Adds a second recording to a first one. What both of them show counts once.
- * Weapons can have copies that look alike, so those next to a gap are told by
+ * Artifacts can have copies that look alike, so those next to a gap are told by
  * their place, and others by how many of them each recording shows.
  */
 export function merge(base: ScanResult, extra: ScanResult): ScanResult {

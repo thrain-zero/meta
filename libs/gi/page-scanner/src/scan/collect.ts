@@ -19,7 +19,6 @@ export type UnreadCard = {
   image: string
   layout: CardLayout
 }
-export type Kind = ReadItem['kind']
 export type ScanResult = {
   items: ScannedItem[]
   /** Cards that could not be read at all */
@@ -28,8 +27,6 @@ export type ScanResult = {
   bag?: number
   /** Artifacts of 1 and 2 stars, which are left out */
   low: number
-  /** Weapons in a scan for artifacts and the other way around */
-  others: number
   /** Everything in the order it was shown */
   trail: Step[]
   /**
@@ -216,7 +213,7 @@ const middle = (values: number[]) =>
 
 /** No two of these are the same. The first few of a kind are often just alike. */
 export const isUnique = (read: ReadItem | undefined) =>
-  read?.kind === 'artifact' && rolls(read.item) >= 3
+  !!read && rolls(read.item) >= 3
 
 /**
  * Counts the copies on every card, and the tiles passed before it whose card
@@ -271,7 +268,6 @@ function copiesOf(shots: Shot[], count: ReturnType<typeof counter>) {
 /** Turns the cards of a recording into items, each of them once */
 export function collect(
   shots: readonly Shot[],
-  kind: Kind,
   bag: number | undefined
 ): ScanResult {
   const sorted = ownPlaces(
@@ -287,7 +283,6 @@ export function collect(
   const trail: Step[] = []
   const known = new Set<string>()
   let low = 0
-  let others = 0
   let last: Shot | undefined
   results.forEach((shot, n) => {
     const { read, layout, segment, image } = shot
@@ -304,9 +299,10 @@ export function collect(
     if (!read) {
       // Things to enhance items with belong to no set
       if (!layout?.lines.some(isItem)) {
-        if (layout?.kind === kind) step('material')
-      } else if (layout.kind !== kind) {
-        others += copies
+        if (layout?.kind === 'artifact') step('material')
+      } else if (layout.kind !== 'artifact') {
+        // Weapons are in another tab of the bag, and not wanted
+        return
       } else if (isLowRarity(layout)) {
         low += copies
         step('low')
@@ -366,7 +362,6 @@ export function collect(
     items: items.filter((item) => !items.some((o) => partOf(item, o))),
     unread,
     low,
-    others,
     trail,
     endsLow: low > 0 && trail.slice(firstLow).every(isLowStep),
     ...(bag !== undefined && { bag }),
@@ -414,8 +409,7 @@ export function missingOf({
   return { missing: left - lowMissing, lowMissing, gaps }
 }
 
-export const keyOf = ({ kind, item }: Pick<ReadItem, 'kind' | 'item'>) =>
-  JSON.stringify([kind, item])
+export const keyOf = ({ item }: Pick<ReadItem, 'item'>) => JSON.stringify(item)
 /** Artifacts of 1 and 2 stars are only counted */
 const isLowRarity = ({ kind, rarity }: CardLayout) =>
   kind === 'artifact' && rarity < 3
@@ -426,12 +420,7 @@ export function isMix(
   before: ReadItem | undefined,
   after: ReadItem | undefined
 ) {
-  const near = [before, after].filter((r) => r?.kind === read.kind)
-  if (read.kind === 'weapon')
-    return near.some(
-      (r) => r?.kind === 'weapon' && r.item.key === read.item.key
-    )
-  const arts = near.flatMap((r) => (r?.kind === 'artifact' ? [r.item] : []))
+  const arts = [before, after].flatMap((r) => (r ? [r.item] : []))
   const { item } = read
   return (
     arts.some((a) => a.setKey === item.setKey && a.slotKey === item.slotKey) &&
@@ -469,13 +458,10 @@ const toItem = (
 const rolls = ({ substats, unactivatedSubstats }: IArtifact) =>
   substats.length + (unactivatedSubstats?.length ?? 0)
 const alike = (a: ReadItem, b: ReadItem) =>
-  a.kind === 'artifact'
-    ? b.kind === 'artifact' &&
-      a.item.setKey === b.item.setKey &&
-      a.item.slotKey === b.item.slotKey &&
-      a.item.mainStatKey === b.item.mainStatKey &&
-      a.item.level === b.item.level
-    : b.kind === 'weapon' && a.item.key === b.item.key
+  a.item.setKey === b.item.setKey &&
+  a.item.slotKey === b.item.slotKey &&
+  a.item.mainStatKey === b.item.mainStatKey &&
+  a.item.level === b.item.level
 
 /** Whether `clear` is what a card that was hard to read shows */
 export const sameButUnsure = (unsure: ReadItem, clear: ReadItem) =>
@@ -483,16 +469,12 @@ export const sameButUnsure = (unsure: ReadItem, clear: ReadItem) =>
   !clear.issues.length &&
   alike(unsure, clear) &&
   unsure.item.location === clear.item.location &&
-  (unsure.kind === 'weapon' ||
-    (clear.kind === 'artifact' &&
-      unsure.item.substats.filter((a) =>
-        clear.item.substats.some((b) => b.key === a.key && b.value === a.value)
-      ).length >= 2))
+  unsure.item.substats.filter((a) =>
+    clear.item.substats.some((b) => b.key === a.key && b.value === a.value)
+  ).length >= 2
 
 /** A bad reading of an artifact that was read in full another time */
 const partOf = (a: ReadItem, b: ReadItem) =>
-  a.kind === 'artifact' &&
-  b.kind === 'artifact' &&
   a.issues.includes('substats') &&
   a.item.substats.length >= 2 &&
   rolls(a.item) < rolls(b.item) &&

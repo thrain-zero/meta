@@ -12,7 +12,7 @@ import {
 import { loadVideo } from './frames'
 import { cardHeight } from './ocr'
 import type { Pixels, Rect } from './pixels'
-import type { Kind, Place } from './scan'
+import type { Place } from './scan'
 
 /** Single pictures of a video, to line up the scanner with the card */
 export type Preview = {
@@ -130,11 +130,10 @@ export function snapPlace(canvas: HTMLCanvasElement, rect: Rect): Place {
   return { rect: times(1 / pixels.width, fit), ...(by && { balance: by }) }
 }
 
-/** Looks through the video for a moment with a card of the right kind */
+/** Looks through the video for a moment with an artifact */
 export async function findMoment(
   preview: Preview,
   canvas: HTMLCanvasElement,
-  kind: Kind,
   isOver: () => boolean
 ): Promise<{ time: number; place: Place } | undefined> {
   const shares = [0.01, 0.5, 0.25, 0.75, 0.125, 0.625, 0.375, 0.875]
@@ -147,7 +146,7 @@ export async function findMoment(
     const place = findPlace(canvas)
     if (!place) continue
     const { layout } = look(canvas, place)
-    if (layout?.kind === kind) return { time, place }
+    if (layout?.kind === 'artifact') return { time, place }
     if (layout) other ??= { time, place }
   }
   if (other) await preview.show(other.time, canvas)

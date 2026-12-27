@@ -14,6 +14,12 @@ export function teamMembers(database: ArtCharDatabase, team: Team) {
   })
 }
 
+/** How many artifacts a character wears */
+export const artifactsOf = (database: ArtCharDatabase, key: CharacterKey) =>
+  Object.values(database.chars.get(key)?.equippedArtifacts ?? {}).filter(
+    Boolean
+  ).length
+
 /** Teams that already contain the character, most recently used first */
 export function findSetups(
   database: ArtCharDatabase,

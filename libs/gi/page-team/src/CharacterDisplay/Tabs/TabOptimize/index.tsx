@@ -95,6 +95,7 @@ import {
   useState,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { MemberWeapon } from '../../../TeamSetting/MemberEditors'
 import useCompareData from '../../../useCompareData'
 import CompareBtn from '../../CompareBtn'
 import ArtifactSetConfig from './Components/ArtifactSetConfig'
@@ -114,6 +115,20 @@ import { UseTeammateArt } from './Components/UseTeammateArt'
 import ScalesWith from './ScalesWith'
 
 const assumptionLevels = [0, 4, 8, 12, 16, 20] as const
+
+/** Without a weapon the results mean little, so it comes before the goal */
+function WeaponStep() {
+  const { t } = useTranslation('shell')
+  const database = useDatabase()
+  const { loadoutDatum } = useContext(TeamCharacterContext)
+  useContext(DataContext) // renewed when the weapon changes
+  if (database.teams.getLoadoutWeapon(loadoutDatum).id) return null
+  return (
+    <StepCard title={t('opt.weapon')} description={t('opt.weaponDesc')}>
+      <MemberWeapon loadoutDatum={loadoutDatum} />
+    </StepCard>
+  )
+}
 
 function initBuildStatus(): BuildStatus {
   return {
@@ -746,6 +761,7 @@ export default function TabBuild() {
       {/* Setup */}
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         {noArtifact && <NoArtWarning />}
+        <WeaponStep />
         <GoalCard
           disabled={generatingBuilds}
           isEmpty={

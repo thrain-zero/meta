@@ -3,7 +3,7 @@ import { CardThemed, tokens } from '@genshin-optimizer/common/ui'
 import { Box, Button, LinearProgress, Typography } from '@mui/material'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Kind, ScanProgress } from './scan/scan'
+import type { ScanProgress } from './scan/scan'
 
 export const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
@@ -11,11 +11,9 @@ export const clock = (seconds: number) =>
 export function Running({
   progress,
   onCancel,
-  kind,
 }: {
   progress: ScanProgress | undefined
   onCancel: () => void
-  kind: Kind
 }) {
   const { t } = useTranslation('page_scanner')
   const watched = !!progress && progress.time >= progress.duration
@@ -71,7 +69,7 @@ export function Running({
           component="p"
           sx={{ my: 1, fontVariantNumeric: 'tabular-nums' }}
         >
-          {t(`${kind}s`, { count: progress?.found ?? 0 })}
+          {t('artifacts', { count: progress?.found ?? 0 })}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t('run.keepOpen')}

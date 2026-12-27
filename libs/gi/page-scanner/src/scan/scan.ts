@@ -6,7 +6,7 @@ import {
   paperOf,
   rowsBelow,
 } from './card'
-import type { Kind, ScanResult, Shot, Visit } from './collect'
+import type { ScanResult, Shot, Visit } from './collect'
 import { collect, mostCommon } from './collect'
 import type { Frame } from './frames'
 import { openVideo } from './frames'
@@ -16,7 +16,6 @@ import type { Pixels, Rect, Rgb } from './pixels'
 
 export type {
   Gap,
-  Kind,
   ScannedItem,
   ScanResult,
   Step,
@@ -104,7 +103,6 @@ export function difference(
 /** Follows the item card through a recording and reads every card once. */
 export async function scanVideo(
   file: File,
-  kind: Kind,
   place: Place | undefined,
   /** What the player calls the Traveler and the Wanderer */
   names: readonly string[],
@@ -121,7 +119,7 @@ export async function scanVideo(
       openVideo(file, signal),
       readers,
     ])
-    return await new Scan(reader, kind, place, video.duration, onProgress).run(
+    return await new Scan(reader, place, video.duration, onProgress).run(
       video.frames,
       signal
     )
@@ -151,7 +149,6 @@ class Scan {
 
   constructor(
     private reader: Reader,
-    private kind: Kind,
     private place: Place | undefined,
     private duration: number,
     private onProgress: (progress: ScanProgress) => void
@@ -179,7 +176,7 @@ class Scan {
       this.report(this.duration || time)
       signal.throwIfAborted()
     }
-    return collect(this.results, this.kind, mostCommon(this.bagReads))
+    return collect(this.results, mostCommon(this.bagReads))
   }
 
   /** Most pictures show just what the one before did, and need no work */
@@ -398,7 +395,7 @@ class Scan {
     if (rect.y < rect.w * 0.05) return
     // Several times for each tab of the bag, then only now and then
     const kind = this.results.at(-1)?.layout?.kind
-    if (kind && kind !== this.kind) return
+    if (kind && kind !== 'artifact') return
     const enough = this.bagReads.length >= 5
     if (this.count % (enough ? 40 : 3) !== 1) return
     const box = {
@@ -425,13 +422,11 @@ class Scan {
     this.track(
       this.reader.text(image).then((lines) => {
         for (const { text } of lines) {
-          const match =
-            /(artifact|weapon)s?\W{0,3}(\d{1,4})\s*\/\s*(\d{3,4})/i.exec(text)
-          if (
-            match?.[1].toLowerCase() === this.kind &&
-            Number(match[2]) <= Number(match[3])
+          const match = /artifacts?\W{0,3}(\d{1,4})\s*\/\s*(\d{3,4})/i.exec(
+            text
           )
-            this.bagReads.push(Number(match[2]))
+          if (match && Number(match[1]) <= Number(match[2]))
+            this.bagReads.push(Number(match[1]))
         }
       })
     )
@@ -452,21 +447,19 @@ class Scan {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     this.track(
-      this.reader
-        .card(this.cardPixels(ctx), this.kind)
-        .then(({ layout, read }) => {
-          const look =
-            layout?.kind === this.kind &&
-            !isLow(layout) &&
-            (!read || read.issues.length || read.nickname)
-          this.results.push({
-            segment,
-            ...(layout && { layout }),
-            ...(read && { read }),
-            ...(look && { image: canvas.toDataURL('image/webp', 0.8) }),
-          })
-          this.spare.push(canvas)
+      this.reader.card(this.cardPixels(ctx)).then(({ layout, read }) => {
+        const look =
+          layout?.kind === 'artifact' &&
+          !isLow(layout) &&
+          (!read || read.issues.length || read.nickname)
+        this.results.push({
+          segment,
+          ...(layout && { layout }),
+          ...(read && { read }),
+          ...(look && { image: canvas.toDataURL('image/webp', 0.8) }),
         })
+        this.spare.push(canvas)
+      })
     )
   }
 }
