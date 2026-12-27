@@ -83,7 +83,8 @@ export default function PageHelp() {
               MIT License
             </Link>
             .
-          </Trans>
+          </Trans>{' '}
+          {t('help.aboutModel')}
         </Typography>
       </Box>
     </Box>

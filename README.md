@@ -36,6 +36,7 @@ The build is a folder of static files, so any static host works. To use GitHub P
 | `apps/frontend/src/app` | Shell, navigation, search, Home, Optimize and Help |
 | `apps/frontend/src/app/brand.ts` | The site's name. Also change it in `apps/frontend/index.html`, `apps/frontend/public/site.webmanifest` and the `pageTitle` entries of `ui.json` |
 | `libs/gi/page-*` | One folder per page |
+| `apps/frontend/src/app/pages/meta-idle.mp4` | META's loop on the homepage: the picture on top, its outline in white below. `cutout.ts` joins them. Rendered with skowt.cc's viewer |
 | `libs/common/svgicons/src/icons` | Interface icons, from [Phosphor Icons](https://phosphoricons.com) (MIT) |
 | `libs/gi/good/src/enka` | Turns a player profile into inventory data |
 | `relay` | The small Cloudflare Worker behind Import from UID, with its setup guide |
