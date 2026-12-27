@@ -15,6 +15,7 @@ import { cardHeight, isLow, Reader } from './ocr'
 import type { Pixels, Rect, Rgb } from './pixels'
 
 export type {
+  Gap,
   Kind,
   ScannedItem,
   ScanResult,

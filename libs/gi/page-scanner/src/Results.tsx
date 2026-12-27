@@ -24,6 +24,7 @@ import { Missing } from './Missing'
 import type { Question } from './Questions'
 import { Questions } from './Questions'
 import { readLayout } from './scan/card'
+import { missingOf } from './scan/collect'
 import type { CustomNames, Renamed } from './scan/custom'
 import { allRenamed, guessRenamed } from './scan/custom'
 import { wornBy } from './scan/item'
@@ -45,6 +46,9 @@ function countNames(items: ScannedItem[]) {
   }
   return seen
 }
+
+/** The count of artifacts that look just alike can be off by this many */
+const slips = 8
 
 /** Copies of an item have the number of its card and a fraction */
 const copiesOf = (items: ScannedItem[], card: number) =>
@@ -74,7 +78,7 @@ function saveFile(text: string, kind: Kind) {
 }
 
 export function Results({
-  result: { items: found, unread, bag, low, others, trail },
+  result,
   kind,
   hidden,
   error,
@@ -98,6 +102,7 @@ export function Results({
   onOther: () => void
 }) {
   const { t } = useTranslation('page_scanner')
+  const { items: found, unread, bag, low, others } = result
   const { databases, database } = useContext(DatabaseContext)
   const [given] = useState(names)
   const guess = useMemo(
@@ -208,9 +213,7 @@ export function Results({
     setAdded(false)
   }
   const seen = found.length + unread.length
-  const skipped = trail.reduce((sum, step) => sum + step.skipped, 0)
-  // The counter in the bag knows no difference between low and other items
-  const missing = bag === undefined ? skipped : bag - seen - low
+  const { missing, lowMissing, gaps } = missingOf(result)
   const other = kind === 'artifact' ? 'weapon' : 'artifact'
 
   return (
@@ -259,7 +262,7 @@ export function Results({
           <Missing
             missing={missing}
             counted={bag !== undefined}
-            trail={trail}
+            gaps={gaps}
             items={found}
             kind={kind}
             onMore={onMore}
@@ -271,8 +274,15 @@ export function Results({
           </Alert>
         )}
         {bag !== undefined && missing <= 0 && (
-          <Alert severity={missing ? 'info' : 'success'} sx={{ mb: 1.5 }}>
-            {t(missing ? 'done.more' : 'done.complete', { count: -missing })}
+          <Alert
+            severity={missing || lowMissing > slips ? 'info' : 'success'}
+            sx={{ mb: 1.5 }}
+          >
+            {missing
+              ? t('done.more', { count: -missing })
+              : lowMissing > slips
+                ? t('done.restLow', { count: lowMissing })
+                : t(lowMissing ? 'done.allHigh' : 'done.complete')}
           </Alert>
         )}
         {!!open.length && !added && (

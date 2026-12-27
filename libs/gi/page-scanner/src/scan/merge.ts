@@ -156,6 +156,7 @@ export function merge(base: ScanResult, extra: ScanResult): ScanResult {
         .filter(({ id }) => wanted.has(id))
     ),
     low,
+    endsLow: base.endsLow || extra.endsLow,
     trail: trail.concat(later.map((step) => ({ ...step, skipped: 0 }))),
     ...(base.bag === undefined &&
       extra.bag !== undefined && { bag: extra.bag }),

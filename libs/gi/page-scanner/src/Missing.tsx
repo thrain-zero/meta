@@ -5,7 +5,7 @@ import { Alert, Box, Button, Typography } from '@mui/material'
 import type { ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clock } from './Running'
-import type { Kind, ScannedItem, Step } from './scan/scan'
+import type { Gap, Kind, ScannedItem, Step } from './scan/scan'
 
 const mostGaps = 6
 
@@ -13,7 +13,7 @@ const mostGaps = 6
 export function Missing({
   missing,
   counted,
-  trail,
+  gaps,
   items,
   kind,
   onMore,
@@ -21,15 +21,12 @@ export function Missing({
   missing: number
   /** Whether the counter in the bag was there to compare with */
   counted: boolean
-  trail: Step[]
+  gaps: Gap[]
   items: ScannedItem[]
   kind: Kind
   onMore: (file: File) => void
 }) {
   const { t } = useTranslation('page_scanner')
-  const gaps = trail.flatMap(({ skipped }, i) =>
-    skipped && i ? { skipped, before: trail[i - 1], after: trail[i] } : []
-  )
   const known = gaps.reduce((sum, { skipped }) => sum + skipped, 0)
   return (
     <Alert

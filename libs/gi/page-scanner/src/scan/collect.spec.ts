@@ -1,5 +1,5 @@
 import type { Shot } from './collect'
-import { collect } from './collect'
+import { collect, missingOf } from './collect'
 import { merge } from './merge'
 
 const pace = 0.1
@@ -128,5 +128,76 @@ describe('adding a clip', () => {
   it('adds what comes after the end', () => {
     const clip = names(record([e, weapon('F', 7), weapon('G', 8)])).result
     expect(keysOf(merge(first, clip))).toBe('ABDEFG')
+  })
+})
+
+describe('what is still missing', () => {
+  const lines = [{ kind: 'set', w: 200 }]
+  /** Different flowers, and `low` for one of 1 or 2 stars */
+  const artifacts = (cards: [name: string, tile: number][], bag?: number) => {
+    const shots = record(cards.map(([name, tile]) => weapon(name, tile)))
+    return collect(
+      shots.map((shot, i) => {
+        const low = cards[i][0] === 'low'
+        const { read: _, ...rest } = shot
+        const item = {
+          setKey: cards[i][0],
+          slotKey: 'flower',
+          substats: ['hp', 'atk', 'def'].map((key) => ({ key, value: i })),
+        }
+        return {
+          ...rest,
+          layout: { kind: 'artifact', rarity: low ? 1 : 5, lines },
+          ...(!low && { read: { kind: 'artifact', issues: [], item } }),
+        } as unknown as Shot
+      }),
+      'artifact',
+      bag
+    )
+  }
+
+  it('says nothing about artifacts of 1 and 2 stars', () => {
+    const shown: [string, number][] = [
+      ['A', 1],
+      ['B', 2],
+      ['low', 3],
+      ['low', 6],
+    ]
+    expect(artifacts(shown).trail[3].skipped).toBe(2)
+    expect(missingOf(artifacts(shown))).toMatchObject({ missing: 0, gaps: [] })
+    expect(missingOf(artifacts(shown, 6))).toMatchObject({
+      missing: 0,
+      lowMissing: 2,
+      gaps: [],
+    })
+    // Stopped before the end of the bag
+    expect(missingOf(artifacts(shown, 200))).toMatchObject({
+      missing: 0,
+      lowMissing: 196,
+    })
+  })
+  it('tells what better ones are missing', () => {
+    const result = artifacts(
+      [
+        ['A', 1],
+        ['B', 4],
+        ['low', 5],
+        ['low', 7],
+      ],
+      7
+    )
+    const { missing, lowMissing, gaps } = missingOf(result)
+    expect([missing, lowMissing]).toEqual([2, 1])
+    expect(gaps.map(({ skipped }) => skipped)).toEqual([2])
+  })
+  it('expects more when no low ones were reached', () => {
+    const result = artifacts(
+      [
+        ['A', 1],
+        ['B', 2],
+      ],
+      9
+    )
+    expect(missingOf(result)).toMatchObject({ missing: 7, lowMissing: 0 })
   })
 })

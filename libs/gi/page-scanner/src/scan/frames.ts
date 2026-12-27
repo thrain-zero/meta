@@ -207,6 +207,8 @@ async function playVideo(
   signal: AbortSignal
 ): Promise<VideoFrames> {
   const { video, duration, close } = await loadVideo(file)
+  // At full speed the browser leaves out pictures, and the cards on them
+  video.defaultPlaybackRate = video.playbackRate = 0.5
   return { duration, frames: played(video, signal, close) }
 }
 
@@ -224,24 +226,25 @@ async function* played(
     done = true
     wake?.()
   }
-  const grab = () => {
+  const grab = (time: number) => {
     const canvas = spare.pop() ?? document.createElement('canvas')
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
     canvas.getContext('2d')?.drawImage(video, 0, 0)
-    queue.push({ canvas, time: video.currentTime })
+    queue.push({ canvas, time })
     if (queue.length > 6) video.pause()
     wake?.()
   }
-  const next = () => {
+  const next = (time: number) => {
     if (done) return
-    grab()
+    grab(time)
     request()
   }
+  const now = () => video.currentTime
   const request = () => {
     if ('requestVideoFrameCallback' in video)
-      video.requestVideoFrameCallback(next)
-    else window.setTimeout(next, 1000 / maxRate)
+      video.requestVideoFrameCallback((_, { mediaTime }) => next(mediaTime))
+    else window.setTimeout(() => next(now()), 1000 / maxRate)
   }
   const resume = () => {
     if (!done && !document.hidden && queue.length < 3)

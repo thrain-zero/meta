@@ -32,6 +32,11 @@ export type ScanResult = {
   others: number
   /** Everything in the order it was shown */
   trail: Step[]
+  /**
+   * The bag is sorted by rarity, and the recording goes on into the artifacts
+   * of 1 and 2 stars. Nothing better comes after them.
+   */
+  endsLow: boolean
 }
 /** One tile of the grid that the player went to */
 export type Step = {
@@ -356,14 +361,57 @@ export function collect(
     for (let i = 0; i < copies; i++)
       items.push({ ...toItem(shot, read, image), id: segment.index + i / 100 })
   })
+  const firstLow = trail.findIndex(isLowStep)
   return {
     items: items.filter((item) => !items.some((o) => partOf(item, o))),
     unread,
     low,
     others,
     trail,
+    endsLow: low > 0 && trail.slice(firstLow).every(isLowStep),
     ...(bag !== undefined && { bag }),
   }
+}
+
+/** Things to enhance items with come after the artifacts of 1 and 2 stars */
+const isLowStep = ({ key }: Step) => key === 'low' || key === 'material'
+
+/** Tiles passed without showing their card, and the ones around them */
+export type Gap = { skipped: number; before: Step; after: Step }
+/**
+ * What the player should still record. Artifacts of 1 and 2 stars are not
+ * wanted, and many look just alike, so their number can be off by a few.
+ */
+export function missingOf({
+  items,
+  unread,
+  low,
+  bag,
+  trail,
+  endsLow,
+}: ScanResult): {
+  /** Below zero when there are more items than the bag holds */
+  missing: number
+  /** Not shown either, but of 1 or 2 stars */
+  lowMissing: number
+  gaps: Gap[]
+} {
+  let lowPassed = 0
+  const gaps = trail.flatMap((after, i): Gap[] => {
+    const before = trail[i - 1]
+    const { skipped } = after
+    if (!skipped || !before) return []
+    if (!isLowStep(before) || !isLowStep(after))
+      return [{ skipped, before, after }]
+    lowPassed += skipped
+    return []
+  })
+  const passed = gaps.reduce((sum, { skipped }) => sum + skipped, 0)
+  if (bag === undefined) return { missing: passed, lowMissing: 0, gaps }
+  const left = bag - items.length - unread.length - low
+  const rest = Math.max(0, left - passed)
+  const lowMissing = endsLow ? rest : Math.min(rest, lowPassed)
+  return { missing: left - lowMissing, lowMissing, gaps }
 }
 
 export const keyOf = ({ kind, item }: Pick<ReadItem, 'kind' | 'item'>) =>
