@@ -38,7 +38,7 @@
     },
     "click": {
       "title": "Go through the items one by one",
-      "text": "Tap or click each item, or hold the stick on a controller. Every card has to show for a moment. Keep the mouse off the card."
+      "text": "Tap or click each item, or hold the stick on a controller. You can go as fast as the game lets you. Keep the mouse off the card."
     },
     "finish": {
       "title": "Stop recording and choose the file here",
@@ -104,8 +104,6 @@
   "done": {
     "title": "Found in your recording",
     "complete": "That matches the counter in your bag.",
-    "fewer_one": "Your bag holds {{count}} more. Tiles you passed too quickly may be missing. Record that part again and add it too.",
-    "fewer_other": "Your bag holds {{count}} more. Tiles you passed too quickly may be missing. Record that part again and add it too.",
     "more": "That is {{count}} more than the counter in your bag says. Look for doubles in the list and untick them.",
     "open_one": "{{count}} card below still needs your help and is left out until then.",
     "open_other": "{{count}} cards below still need your help and are left out until then.",
@@ -164,5 +162,23 @@
     "manekin": "Artifacts and weapons on Manekins are saved as unequipped.",
     "save": "Save names",
     "edit": "Change"
+  },
+  "missing": {
+    "counted_one": "{{count}} item of your bag has not been shown yet.",
+    "counted_other": "{{count}} items of your bag have not been shown yet.",
+    "passed_one": "{{count}} item was passed without its card showing.",
+    "passed_other": "{{count}} items were passed without their card showing.",
+    "some_one": "{{count}} is missing at {{time}}, between",
+    "some_other": "{{count}} are missing at {{time}}, between",
+    "here": "At least {{count}} missing at {{time}}, between",
+    "and": "and",
+    "places_one": "And in {{count}} more place.",
+    "places_other": "And in {{count}} more places.",
+    "how": "Record just these items, from the one before to the one after, and add the clip here. What was already read stays.",
+    "unknown": "Record the rest and add the clip here. What was already read stays.",
+    "add": "Add a clip",
+    "low": "an artifact of 1 or 2 stars",
+    "other_artifact": "another item",
+    "other_weapon": "another item"
   }
 }

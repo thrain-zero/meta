@@ -1,4 +1,6 @@
+import type { VideoSample } from 'mediabunny'
 import { ALL_FORMATS, BlobSource, Input, VideoSampleSink } from 'mediabunny'
+import type { Rect } from './pixels'
 
 type Context = CanvasRenderingContext2D
 export type Frame = {
@@ -19,6 +21,20 @@ export type Frame = {
       dh: number,
     ]
   ) => void
+  /**
+   * Quick check whether this part looks like it did the last time the answer
+   * was no. It hands out the brightness of the whole picture as well. Not
+   * every video can tell.
+   */
+  compare?: (part: Rect) => Promise<{ same: boolean; light?: Light }>
+}
+/** One byte of brightness for each pixel */
+export type Light = {
+  data: Uint8Array
+  offset: number
+  stride: number
+  width: number
+  height: number
 }
 export type VideoFrames = {
   duration: number
@@ -28,8 +44,8 @@ export type VideoFrames = {
 /** This browser has no way to play the file */
 export class UnplayableError extends Error {}
 
-/** More pictures per second than this hold nothing new */
-const maxRate = 31
+/** The game draws no more pictures per second than this */
+const maxRate = 61
 
 /**
  * Opens a recording. Pictures are decoded one after the other as fast as the
@@ -62,21 +78,102 @@ async function* decoded(
   signal: AbortSignal
 ): AsyncGenerator<Frame> {
   let last = Number.NEGATIVE_INFINITY
+  const compare = compareBrightness()
+  // Taking a picture out of the video is slow, so all parts come from one copy
+  const canvas = document.createElement('canvas')
+  const copy = canvas.getContext('2d', { willReadFrequently: true })
   for await (const sample of sink.samples()) {
     try {
       if (signal.aborted) return
-      if (sample.timestamp - last < 1 / maxRate - 0.002) continue
+      if (sample.timestamp - last < 1 / maxRate - 0.001) continue
       last = sample.timestamp
+      const { displayWidth: width, displayHeight: height } = sample
+      let copied = false
       yield {
         time: sample.timestamp,
-        width: sample.displayWidth,
-        height: sample.displayHeight,
-        draw: (ctx, ...box) => sample.draw(ctx, ...box),
+        width,
+        height,
+        draw: (ctx, ...box) => {
+          if (!copy) return sample.draw(ctx, ...box)
+          if (!copied) {
+            if (canvas.width !== width || canvas.height !== height) {
+              canvas.width = width
+              canvas.height = height
+            }
+            sample.draw(copy, 0, 0, width, height)
+            copied = true
+          }
+          ctx.drawImage(canvas, ...box)
+        },
+        compare: (part) => compare(sample, part),
       }
     } finally {
       sample.close()
     }
   }
+}
+
+/** Largest change in brightness of a small block that is only noise */
+const noise = 5
+
+/** Compares raw pictures, which is a lot faster than drawing them */
+function compareBrightness() {
+  let old: Uint8Array<ArrayBuffer> | undefined
+  let now = new Uint8Array(0)
+  return async (
+    sample: VideoSample,
+    part: Rect
+  ): Promise<{ same: boolean; light?: Light }> => {
+    const { format, visibleRect, rotation, flip } = sample
+    const { width, height } = visibleRect
+    // Only these start with one byte of brightness for each pixel
+    if (format !== 'NV12' && format !== 'I420') return { same: false }
+    if (rotation || flip || width !== sample.displayWidth)
+      return { same: false }
+    const size = sample.allocationSize()
+    if (now.length !== size) now = new Uint8Array(size)
+    const [{ offset, stride }] = await sample.copyTo(now)
+    const light = { data: now, offset, stride, width, height }
+    const usable = old?.length === size
+    if (
+      usable &&
+      old &&
+      sameBlocks(old, now, offset, stride, {
+        x: Math.max(0, Math.floor(part.x)),
+        y: Math.max(0, Math.floor(part.y)),
+        w: Math.min(width, Math.floor(part.x + part.w)),
+        h: Math.min(height, Math.floor(part.y + part.h)),
+      })
+    )
+      return { same: true, light }
+    const spare = usable && old ? old : new Uint8Array(size)
+    old = now
+    now = spare
+    return { same: false, light }
+  }
+}
+
+/** `w` and `h` are where the part ends */
+function sameBlocks(
+  a: Uint8Array,
+  b: Uint8Array,
+  offset: number,
+  stride: number,
+  { x, y, w, h }: Rect
+) {
+  const size = 8
+  for (let top = y; top + size <= h; top += size)
+    for (let left = x; left + size <= w; left += size) {
+      let sum = 0
+      // Every other pixel is plenty
+      for (let j = top; j < top + size; j += 2) {
+        const row = offset + j * stride
+        for (let i = row + left; i < row + left + size; i += 2)
+          sum += Math.abs(a[i] - b[i])
+      }
+      if (sum > noise * 16) return false
+    }
+  return true
 }
 
 /** Opens the file in a hidden player */

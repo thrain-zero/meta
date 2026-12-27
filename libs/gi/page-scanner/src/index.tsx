@@ -11,6 +11,7 @@ import { Results } from './Results'
 import { Running } from './Running'
 import { allRenamed, nameOf, noNames } from './scan/custom'
 import { UnplayableError } from './scan/frames'
+import { merge } from './scan/merge'
 import type { Kind, Place, ScanProgress, ScanResult } from './scan/scan'
 import { scanVideo } from './scan/scan'
 
@@ -18,11 +19,15 @@ type State =
   | { step: 'choose'; error?: ErrorKey }
   | { step: 'line' }
   | { step: 'scan'; progress?: ScanProgress }
-  | { step: 'done'; result: ScanResult }
+  | { step: 'done'; result: ScanResult; extra?: Extra }
+/** A second recording, for items that are missing in the first one */
+type Extra = { progress?: ScanProgress | undefined; error?: ErrorKey }
 /** A recording, and where the player put the frame when that was needed */
 type Recording = { file: File; place?: Place | undefined }
 
 const videoName = /\.(mp4|m4v|mov|webm|mkv)$/i
+const isVideo = ({ type, name }: File) =>
+  type.startsWith('video/') || videoName.test(name)
 const kinds = { artifacts: 'artifact', weapons: 'weapon' } as const
 type Page = keyof typeof kinds
 
@@ -54,24 +59,41 @@ function Scanner({
   const current = useRef(recording)
   const running = useRef<AbortController | null>(null)
 
-  const scan = async (from: Recording) => {
-    current.current = from
+  const start = () => {
     running.current?.abort()
     const controller = new AbortController()
     running.current = controller
     const { signal } = controller
-    const show = (next: State) => {
-      if (!signal.aborted) setState(next)
+    return {
+      signal,
+      show: (next: State) => {
+        if (!signal.aborted) setState(next)
+      },
     }
+  }
+  const read = (
+    { file, place }: Recording,
+    signal: AbortSignal,
+    onProgress: (progress: ScanProgress) => void
+  ) =>
+    scanVideo(
+      file,
+      kind,
+      place,
+      allRenamed.map((who) => nameOf(names ?? noNames, who)),
+      signal,
+      onProgress
+    )
+  const errorOf = (e: unknown): ErrorKey =>
+    e instanceof UnplayableError ? 'unplayable' : 'failed'
+
+  const scan = async (from: Recording) => {
+    current.current = from
+    const { signal, show } = start()
     show({ step: 'scan' })
     try {
-      const result = await scanVideo(
-        from.file,
-        kind,
-        from.place,
-        allRenamed.map((who) => nameOf(names ?? noNames, who)),
-        signal,
-        (progress) => show({ step: 'scan', progress })
+      const result = await read(from, signal, (progress) =>
+        show({ step: 'scan', progress })
       )
       show(
         result.items.length || result.unread.length
@@ -81,10 +103,28 @@ function Scanner({
     } catch (e) {
       if (signal.aborted) return
       console.error(e)
-      show({
-        step: 'choose',
-        error: e instanceof UnplayableError ? 'unplayable' : 'failed',
-      })
+      show({ step: 'choose', error: errorOf(e) })
+    }
+  }
+  /** Reads another recording and adds what is new in it */
+  const scanMore = async (result: ScanResult, file: File) => {
+    const { signal, show } = start()
+    const showExtra = (extra: Extra) => show({ step: 'done', result, extra })
+    if (!isVideo(file)) return showExtra({ error: 'notVideo' })
+    showExtra({})
+    try {
+      const onProgress = (progress: ScanProgress) => showExtra({ progress })
+      let more = await read({ file }, signal, onProgress)
+      // Where the player had put the frame is the next best guess
+      const place = current.current?.place
+      if (place && !more.trail.length)
+        more = await read({ file, place }, signal, onProgress)
+      if (more.trail.length) show({ step: 'done', result: merge(result, more) })
+      else showExtra({ error: 'none' })
+    } catch (e) {
+      if (signal.aborted) return
+      console.error(e)
+      showExtra({ error: errorOf(e) })
     }
   }
   const begin = useRef(scan)
@@ -99,8 +139,7 @@ function Scanner({
 
   const choose = (file?: File | null) => {
     if (!file) return
-    if (!file.type.startsWith('video/') && !videoName.test(file.name))
-      return setState({ step: 'choose', error: 'notVideo' })
+    if (!isVideo(file)) return setState({ step: 'choose', error: 'notVideo' })
     current.current = { file }
     setState({ step: 'line' })
   }
@@ -171,8 +210,22 @@ function Scanner({
           kind={kind}
         />
       )}
+      {state.step === 'done' && state.extra && !state.extra.error && (
+        <Running
+          progress={state.extra.progress}
+          onCancel={() => {
+            running.current?.abort()
+            setState({ step: 'done', result: state.result })
+          }}
+          kind={kind}
+        />
+      )}
       {state.step === 'done' && (
         <Results
+          // What the player filled in so far stays there in the meantime
+          hidden={!!state.extra && !state.extra.error}
+          error={state.extra?.error}
+          onMore={(file) => void scanMore(state.result, file)}
           result={state.result}
           kind={kind}
           names={names ?? noNames}

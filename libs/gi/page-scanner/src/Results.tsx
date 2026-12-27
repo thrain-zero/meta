@@ -18,7 +18,9 @@ import type { SyntheticEvent } from 'react'
 import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
+import type { ErrorKey } from './Choose'
 import { ItemList } from './ItemList'
+import { Missing } from './Missing'
 import type { Question } from './Questions'
 import { Questions } from './Questions'
 import { readLayout } from './scan/card'
@@ -72,8 +74,11 @@ function saveFile(text: string, kind: Kind) {
 }
 
 export function Results({
-  result: { items: found, unread, bag, low, others },
+  result: { items: found, unread, bag, low, others, trail },
   kind,
+  hidden,
+  error,
+  onMore,
   names,
   onNames,
   onAgain,
@@ -81,6 +86,11 @@ export function Results({
 }: {
   result: ScanResult
   kind: Kind
+  hidden: boolean
+  /** What went wrong with an extra recording */
+  error: ErrorKey | undefined
+  /** Adds another recording to this one */
+  onMore: (file: File) => void
   names: CustomNames
   onNames: (names: CustomNames) => void
   onAgain: () => void
@@ -89,22 +99,26 @@ export function Results({
 }) {
   const { t } = useTranslation('page_scanner')
   const { databases, database } = useContext(DatabaseContext)
-  const [{ who: wearers, ask }, setGuess] = useState(() =>
-    guessRenamed(countNames(found), names)
+  const [given] = useState(names)
+  const guess = useMemo(
+    () => guessRenamed(countNames(found), given),
+    [found, given]
   )
+  // Who the player says they are
+  const [told, setTold] = useState<Record<string, Renamed | ''>>({})
+  const wearers = useMemo(() => ({ ...guess.who, ...told }), [guess, told])
+  const ask = new Set([...guess.ask].filter((name) => !(name in told)))
   // The ones to look at come first
-  const nicknames = Object.keys(wearers).sort(
+  const nicknames = Object.keys(guess.who).sort(
     (a, b) => Number(ask.has(b)) - Number(ask.has(a))
   )
   const rename = (name: string, who: Renamed | '') => {
+    const next = { ...told, [name]: who }
     // Only one of the names can be the Traveler
-    const others = Object.entries(wearers).map(
-      ([other, was]) => [other, was === who ? '' : was] as const
-    )
-    setGuess({
-      who: { ...Object.fromEntries(others), [name]: who },
-      ask: new Set([...ask].filter((n) => n !== name)),
-    })
+    if (who)
+      for (const [other, was] of Object.entries(wearers))
+        if (other !== name && was === who) next[other] = ''
+    setTold(next)
     setAdded(false)
     // Next time it is known from the start
     if (who)
@@ -194,20 +208,19 @@ export function Results({
     setAdded(false)
   }
   const seen = found.length + unread.length
+  const skipped = trail.reduce((sum, step) => sum + step.skipped, 0)
   // The counter in the bag knows no difference between low and other items
-  const gap = bag === undefined ? undefined : seen + low - bag
-  const check =
-    gap === undefined
-      ? undefined
-      : gap > 0
-        ? 'more'
-        : gap < 0
-          ? 'fewer'
-          : 'complete'
+  const missing = bag === undefined ? skipped : bag - seen - low
   const other = kind === 'artifact' ? 'weapon' : 'artifact'
 
   return (
-    <>
+    <Box
+      sx={{
+        display: hidden ? 'none' : 'flex',
+        flexDirection: 'column',
+        gap: 2.5,
+      }}
+    >
       <ModalWrapper open={adding} onClose={() => setAdding(false)}>
         <UploadCard
           index={Math.max(0, databases.indexOf(database))}
@@ -242,12 +255,24 @@ export function Results({
             .filter(Boolean)
             .join(' ')}
         </Typography>
-        {check && (
-          <Alert
-            severity={check === 'complete' ? 'success' : 'info'}
-            sx={{ mb: 1.5 }}
-          >
-            {t(`done.${check}`, { count: Math.abs(gap ?? 0) })}
+        {missing > 0 && (
+          <Missing
+            missing={missing}
+            counted={bag !== undefined}
+            trail={trail}
+            items={found}
+            kind={kind}
+            onMore={onMore}
+          />
+        )}
+        {error && (
+          <Alert severity="error" sx={{ mb: 1.5 }}>
+            {t(`error.${error}`, { context: kind })}
+          </Alert>
+        )}
+        {bag !== undefined && missing <= 0 && (
+          <Alert severity={missing ? 'info' : 'success'} sx={{ mb: 1.5 }}>
+            {t(missing ? 'done.more' : 'done.complete', { count: -missing })}
           </Alert>
         )}
         {!!open.length && !added && (
@@ -376,7 +401,7 @@ export function Results({
           onWearer={setWearer}
         />
       )}
-    </>
+    </Box>
   )
 }
 

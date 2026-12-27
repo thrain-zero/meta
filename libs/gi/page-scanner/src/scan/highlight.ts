@@ -1,3 +1,4 @@
+import type { Light } from './frames'
 import type { Pixels } from './pixels'
 
 export type Spot = { x: number; y: number }
@@ -53,6 +54,40 @@ export function findHighlights(p: Pixels, unit: number): Spot[] {
       if (!spots.some((s) => samePlace(s, spot))) spots.push(spot)
     }
   return spots
+}
+
+/**
+ * Quick check whether a tile still has its white frame, from the left side of
+ * it. `unit` is the width of the card in the video.
+ */
+export function isLit(
+  { data, offset, stride, width, height }: Light,
+  spot: Spot,
+  unit: number
+) {
+  const step = Math.max(2, Math.round(unit * 0.014))
+  const reach = Math.ceil(unit * 0.03)
+  const middle = Math.round(spot.x * unit)
+  const top = Math.max(0, Math.round((spot.y - 0.03) * unit))
+  const end = Math.min(height, Math.round((spot.y + 0.3) * unit))
+  const enough = unit * 0.15
+  for (let x = middle - reach; x <= middle + reach; x++) {
+    if (x < step || x + step >= width) continue
+    let run = 0
+    let miss = 0
+    for (let y = top; y < end; y++) {
+      const i = offset + y * stride + x
+      if (
+        data[i] > 165 &&
+        data[i] - data[i - step] > 30 &&
+        data[i] - data[i + step] > 30
+      ) {
+        miss = 0
+        if (++run >= enough) return true
+      } else if (++miss > 2) run = 0
+    }
+  }
+  return false
 }
 
 export const samePlace = (a: Spot, b: Spot) =>

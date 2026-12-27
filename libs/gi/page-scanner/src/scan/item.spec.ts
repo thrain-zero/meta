@@ -1,6 +1,7 @@
+import { mostCommon } from './collect'
 import type { ReadItem } from './item'
 import { readNumber, readSubstat, wornBy } from './item'
-import { difference, mostCommon } from './scan'
+import { difference } from './scan'
 
 describe('reading a card', () => {
   it('reads numbers', () => {

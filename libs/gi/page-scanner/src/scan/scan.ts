@@ -1,5 +1,3 @@
-import type { IArtifact } from '@genshin-optimizer/gi/good'
-import type { CardLayout, Line } from './card'
 import {
   balance,
   cardWidth,
@@ -8,29 +6,22 @@ import {
   paperOf,
   rowsBelow,
 } from './card'
+import type { Kind, ScanResult, Shot, Visit } from './collect'
+import { collect, mostCommon } from './collect'
 import type { Frame } from './frames'
 import { openVideo } from './frames'
-import type { Spot } from './highlight'
-import { findHighlights, samePlace } from './highlight'
-import type { ReadItem } from './item'
+import { findHighlights, isLit, samePlace } from './highlight'
 import { cardHeight, isLow, Reader } from './ocr'
 import type { Pixels, Rect, Rgb } from './pixels'
 
-export type ScannedItem = ReadItem & {
-  id: number
-  /** When it was on screen, in seconds */
-  time: number
-  /** The card, kept for items the player should look at */
-  image?: string
-}
-/** A card with text that made no sense, for the player to fill in */
-export type UnreadCard = {
-  id: number
-  time: number
-  image: string
-  layout: CardLayout
-}
-export type Kind = ReadItem['kind']
+export type {
+  Kind,
+  ScannedItem,
+  ScanResult,
+  Step,
+  UnreadCard,
+} from './collect'
+
 /** Where the player put the frame, as shares of the picture's width */
 export type Place = { rect: Rect; balance?: Rgb }
 export type ScanProgress = {
@@ -43,18 +34,6 @@ export type ScanProgress = {
   /** The latest card */
   card?: HTMLCanvasElement
 }
-export type ScanResult = {
-  items: ScannedItem[]
-  /** Cards that could not be read at all */
-  unread: UnreadCard[]
-  /** The counter at the top of the bag, when it was readable */
-  bag?: number
-  /** Artifacts of 1 and 2 stars, which are left out */
-  low: number
-  /** Weapons in a scan for artifacts and the other way around */
-  others: number
-}
-
 /** Cards are compared at this width */
 const thumbW = 200
 const thumbH = 404
@@ -62,8 +41,6 @@ const thumbH = 404
 const gridUnit = 60
 const spotUnit = 400
 const block = 8
-/** From one tile of the grid to the next, as a share of the card's width */
-const tileStep = 0.285
 /** Change of the average brightness of a block that counts as a new picture */
 const changed = 9
 const maxWaiting = 24
@@ -71,17 +48,13 @@ const maxWaiting = 24
 type Segment = {
   index: number
   time: number
+  /** When it was last seen */
+  until: number
   frames: number
   canvas: HTMLCanvasElement
   thumb: Uint8Array
-  spot?: Spot
-  copies: number
-}
-type Result = {
-  segment: Pick<Segment, 'index' | 'time' | 'frames' | 'spot' | 'copies'>
-  layout?: CardLayout
-  read?: ReadItem
-  image?: string
+  /** The tiles that were picked while this card was there */
+  places: Visit[]
 }
 
 function newCanvas(width: number, height: number) {
@@ -167,15 +140,12 @@ class Scan {
   private spots = newCanvas(1, 1)
   private spare: HTMLCanvasElement[] = []
   private missing = 0
-  /** The first and last column of the grid, as far as seen */
-  private left = Number.POSITIVE_INFINITY
-  private right = Number.NEGATIVE_INFINITY
-  private before: Uint8Array | undefined
   private gridBefore: Uint8Array | undefined
   private current: Segment | undefined
   private count = 0
+  private looked = Number.NEGATIVE_INFINITY
   private reading = new Set<Promise<void>>()
-  private results: Result[] = []
+  private results: Shot[] = []
   private bagReads: number[] = []
 
   constructor(
@@ -191,6 +161,7 @@ class Scan {
     let time = 0
     for await (const frame of frames) {
       time = frame.time
+      if (await this.still(frame)) continue
       this.frame(frame)
       // Let the page draw, and never run far ahead of the text readers
       if (performance.now() - shown > 120) {
@@ -207,7 +178,33 @@ class Scan {
       this.report(this.duration || time)
       signal.throwIfAborted()
     }
-    return this.collect()
+    return collect(this.results, this.kind, mostCommon(this.bagReads))
+  }
+
+  /** Most pictures show just what the one before did, and need no work */
+  private async still(frame: Frame) {
+    const { rect, current } = this
+    if (!rect || !current) {
+      // Nothing to miss while there is no card
+      if (frame.time - this.looked < 1 / 31) return true
+      this.looked = frame.time
+      return false
+    }
+    // The picture gets sharper after a change, so look again now and then
+    if ([2, 7, 31].includes(current.frames)) return false
+    const card = { ...rect, h: rect.w * 2.05 }
+    const { same, light } = (await frame.compare?.(card)) ?? {}
+    if (!same || !light) return false
+    // The picked tile glows, so the grid never stands still. It is enough
+    // that the same tile is still the picked one. Otherwise every other
+    // picture will do, as the scan can tell how many tiles were passed.
+    const picked = current.places.at(-1)
+    const lit = picked && isLit(light, picked, rect.w)
+    if (!lit && current.frames % 2 === 0 && this.gridBox(frame, rect))
+      return false
+    current.frames++
+    current.until = frame.time
+    return true
   }
 
   private report(time: number) {
@@ -251,7 +248,6 @@ class Scan {
     )
       return
     this.rect = rect
-    this.before = undefined
     this.gridBefore = undefined
   }
 
@@ -308,7 +304,6 @@ class Scan {
     const pixels = this.cardPixels(this.thumb.ctx)
     if (!looksLikeCard(pixels)) {
       this.missing ||= 1
-      this.before = undefined
       return this.endSegment()
     }
     this.missing = 0
@@ -317,31 +312,31 @@ class Scan {
     blank(gray, thumbW, iconsOf(pixels))
     for (const y of rowsBelow(pixels))
       gray.fill(0, y * thumbW, (y + 1) * thumbW)
-    const { before } = this
-    this.before = gray
     const { current } = this
     if (current) {
       if (difference(current.thumb, gray, thumbW) <= changed) {
         current.frames++
-        // The picture gets sharper after a change, so take a later one
-        if ([1, 2, 3, 4, 8, 16].includes(current.frames)) {
+        current.until = frame.time
+        // The picture gets sharper after a change, and the lock and the star
+        // take a moment to fade in, so take a later one
+        if (current.frames <= 10 || [16, 32].includes(current.frames))
           this.drawCard(frame, current.canvas, rect)
-        }
         if (this.gridMoved(frame, rect)) this.follow(frame, rect, current)
         return
       }
       this.endSegment()
     }
-    // Wait until the card stands still
-    if (!before || difference(before, gray, thumbW) > changed) return
+    // On a fast pass a card may be there for a single picture, so each one
+    // counts. What turns out to be half drawn is sorted out at the end.
     this.gridMoved(frame, rect)
     const segment: Segment = {
       index: this.count++,
       time: frame.time,
+      until: frame.time,
       frames: 1,
       canvas: this.spare.pop() ?? newCanvas(cardWidth, cardHeight).canvas,
       thumb: gray,
-      copies: 1,
+      places: [],
     }
     this.drawCard(frame, segment.canvas, rect)
     this.current = segment
@@ -384,7 +379,7 @@ class Scan {
    * Notes which tile is picked. When that changes and the card does not, the
    * player went to another copy of the same item.
    */
-  private follow(frame: Frame, rect: Rect, segment: Segment) {
+  private follow(frame: Frame, rect: Rect, { places }: Segment) {
     const box = this.gridBox(frame, rect)
     if (!box) return
     const { canvas, ctx } = this.spots
@@ -392,30 +387,10 @@ class Scan {
     canvas.height = Math.round((box.h / rect.w) * spotUnit)
     this.crop(frame, ctx, box)
     const spots = findHighlights(pixelsOf(ctx), spotUnit)
-    const last = segment.spot
+    const last = places.at(-1)
     // The mouse lights up tiles as well. The picked one stays lit.
     if (last && spots.some((s) => samePlace(s, last))) return
-    if (spots.length !== 1) return
-    const [spot] = spots
-    // Only up or down is what scrolling looks like
-    if (last && Math.abs(last.x - spot.x) > 0.12)
-      segment.copies += this.steps(last, spot)
-    this.left = Math.min(this.left, spot.x)
-    this.right = Math.max(this.right, spot.x)
-    segment.spot = spot
-  }
-
-  /**
-   * How many tiles the player went on. The card stayed the same, so the tiles
-   * that were passed too quickly to see hold the same item.
-   */
-  private steps(from: Spot, to: Spot) {
-    const tiles = (width: number) => Math.round(width / tileStep)
-    const ahead = tiles(to.x - from.x)
-    if (ahead > 0) return ahead <= 3 ? ahead : 1
-    // On to the start of the next row
-    const wrapped = tiles(this.right - from.x) + tiles(to.x - this.left) + 1
-    return wrapped <= 3 ? wrapped : 1
+    if (spots.length === 1) places.push({ ...spots[0], time: frame.time })
   }
 
   private readBag(frame: Frame, rect: Rect) {
@@ -493,137 +468,7 @@ class Scan {
         })
     )
   }
-
-  private collect(): ScanResult {
-    const results = this.results.sort(
-      (a, b) => a.segment.index - b.segment.index
-    )
-    const items: ScannedItem[] = []
-    const unread: ScanResult['unread'] = []
-    const known = new Set<string>()
-    let low = 0
-    let others = 0
-    let last: Result | undefined
-    results.forEach((result, n) => {
-      const { read, layout, segment, image } = result
-      if (!read) {
-        // Things to enhance items with belong to no set
-        if (!layout?.lines.some(isItem)) return
-        if (layout.kind !== this.kind) others += segment.copies
-        else if (isLow(layout)) low += segment.copies
-        else if (image && segment.frames > 2)
-          unread.push({ id: segment.index, time: segment.time, image, layout })
-        return
-      }
-      const key = JSON.stringify([read.kind, read.item])
-      const next = results[n + 1]
-      // A half drawn card, right before the finished one of the same tile
-      if (
-        segment.frames < 4 &&
-        read.issues.length &&
-        next?.read &&
-        alike(read, next.read) &&
-        !(
-          segment.spot &&
-          next.segment.spot &&
-          !samePlace(segment.spot, next.segment.spot)
-        )
-      )
-        return
-      const previous = last
-      last = result
-      const moved =
-        !!previous?.segment.spot &&
-        !!segment.spot &&
-        !samePlace(previous.segment.spot, segment.spot)
-      if (previous?.read) {
-        const same = JSON.stringify([previous.read.kind, previous.read.item])
-        // Something passed in front of the card, like the mouse
-        if (same === key && !moved) return
-        if (
-          alike(previous.read, read) &&
-          previous.segment.spot &&
-          segment.spot &&
-          !moved &&
-          (previous.read.issues.length || read.issues.length)
-        ) {
-          if (read.issues.length < previous.read.issues.length) {
-            items.pop()
-            items.push(toItem(result, read, image))
-          } else last = previous
-          return
-        }
-      }
-      // No two artifacts are the same, so the player went back to this one
-      if (read.kind === 'artifact' && rolls(read.item) >= 3) {
-        if (known.has(key)) return
-        known.add(key)
-      }
-      // The first few artifacts of a kind are often just alike
-      const copies =
-        read.kind === 'weapon' || rolls(read.item) < 3 ? segment.copies : 1
-      for (let i = 0; i < copies; i++)
-        items.push({
-          ...toItem(result, read, image),
-          id: segment.index + i / 100,
-        })
-    })
-    const whole = items.filter((item) => !items.some((o) => partOf(item, o)))
-    const bag = mostCommon(this.bagReads)
-    return {
-      items: whole,
-      unread,
-      low,
-      others,
-      ...(bag !== undefined && { bag }),
-    }
-  }
 }
-
-/** The value that was read most often, when it was read more than once */
-export function mostCommon(values: number[]) {
-  const counts = new Map<number, number>()
-  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1)
-  const [best, second] = [...counts].sort((a, b) => b[1] - a[1])
-  return best && best[1] > 1 && best[1] !== second?.[1] ? best[0] : undefined
-}
-
-/** Every weapon has a wide level badge, every artifact the name of its set */
-const isItem = ({ kind, w }: Line) =>
-  kind === 'set' || (kind === 'level' && w > cardWidth * 0.16)
-const toItem = (
-  { segment }: Result,
-  read: ReadItem,
-  image: string | undefined
-): ScannedItem => ({
-  ...read,
-  id: segment.index,
-  time: segment.time,
-  ...(image && { image }),
-})
-const rolls = ({ substats, unactivatedSubstats }: IArtifact) =>
-  substats.length + (unactivatedSubstats?.length ?? 0)
-const alike = (a: ReadItem, b: ReadItem) =>
-  a.kind === 'artifact'
-    ? b.kind === 'artifact' &&
-      a.item.setKey === b.item.setKey &&
-      a.item.slotKey === b.item.slotKey &&
-      a.item.mainStatKey === b.item.mainStatKey &&
-      a.item.level === b.item.level
-    : b.kind === 'weapon' && a.item.key === b.item.key
-
-/** A bad reading of an artifact that was read in full another time */
-const partOf = (a: ReadItem, b: ReadItem) =>
-  a.kind === 'artifact' &&
-  b.kind === 'artifact' &&
-  a.issues.includes('substats') &&
-  a.item.substats.length >= 2 &&
-  rolls(a.item) < rolls(b.item) &&
-  a.item.location === b.item.location &&
-  alike(a, b) &&
-  a.item.substats.every(({ key, value }) =>
-    b.item.substats.some((s) => s.key === key && s.value === value)
-  )
 
 /** Quick check for the pale paper at the left edge of the card */
 const looksLikeCard = (p: Pixels) =>
