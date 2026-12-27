@@ -115,7 +115,15 @@
     "save": "Save as file",
     "again": "Scan another video",
     "inBag": "Your bag holds {{bag}}.",
-    "list": "What was read"
+    "list": "What was read",
+    "worn_one": "{{count}} of them is equipped, by {{characters}} character.",
+    "worn_other": "{{count}} of them are equipped, by {{characters}} characters.",
+    "wornDesc": "Press a character's name to change it.",
+    "show": "Which items to show",
+    "all": "All",
+    "equipped": "Equipped, by character",
+    "nobody": "Not equipped",
+    "change": "{{name}}: {{wearer}}. Change who has it."
   },
   "issue": {
     "name": "Name",

@@ -158,6 +158,9 @@ export class WeaponDataManager extends DataManager<
 
     result.weapons.import = weapons.length
     const idsToRemove = new Set(this.values.map((w) => w.id))
+    const placeholders = this.values
+      .filter((w) => w.location && isPlaceholder(w))
+      .map((w) => w.id)
     const hasEquipment = weapons.some((w) => w.location)
     weapons.forEach((w): void => {
       const weapon = this.validate(w)
@@ -225,6 +228,15 @@ export class WeaponDataManager extends DataManager<
         takenIds.add(importId)
       }
       this.set(importId, importWeapon, !foundDupOrUpgrade)
+    })
+
+    // A character that came without a weapon was given one to hold. It is of no
+    // use once the import brings the real weapon.
+    placeholders.forEach((id) => {
+      const weapon = this.get(id)
+      if (!idsToRemove.has(id) || !weapon || weapon.location) return
+      this.remove(id)
+      idsToRemove.delete(id)
     })
 
     // Shouldn't remove Somnia's signature
@@ -296,6 +308,19 @@ export function defaultInitialWeaponKey(type: WeaponTypeKey): WeaponKey {
 export const defaultInitialWeapon = (
   type: WeaponTypeKey = 'sword'
 ): ICachedWeapon => initialWeapon(defaultInitialWeaponKey(type))
+
+/** Whether this is a weapon as `ensureEquipment` hands it out */
+function isPlaceholder({ key, ...weapon }: ICachedWeapon): boolean {
+  const { weaponType } = allStats.weapon.data[key]
+  if (key !== defaultInitialWeaponKey(weaponType)) return false
+  const { level, ascension } = parseWeapon(initialWeapon(key)) ?? {}
+  return (
+    weapon.level === level &&
+    weapon.ascension === ascension &&
+    weapon.refinement === 1 &&
+    !weapon.lock
+  )
+}
 
 export const initialWeapon = (key: WeaponKey): ICachedWeapon => ({
   id: '',

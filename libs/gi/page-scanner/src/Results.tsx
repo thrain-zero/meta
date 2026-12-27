@@ -3,6 +3,7 @@ import {
   VideoCameraIcon,
 } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper, tokens } from '@genshin-optimizer/common/ui'
+import type { LocationKey } from '@genshin-optimizer/gi/consts'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import { UploadCard } from '@genshin-optimizer/gi/ui'
 import {
@@ -110,6 +111,10 @@ export function Results({
     ReadonlyMap<number, ScannedItem | undefined>
   >(new Map())
   const open = questions.filter(({ id }) => !answers.has(id))
+  // Wearers the player changed in the list
+  const [moved, setMoved] = useState<ReadonlyMap<number, LocationKey>>(
+    new Map()
+  )
   const items = useMemo(
     () =>
       found
@@ -129,8 +134,14 @@ export function Results({
           item.nickname === undefined
             ? item
             : { ...item, ...wornBy(item, wearers[item.nickname]) }
-        ),
-    [found, answers, wearers]
+        )
+        .map((item) => {
+          const location = moved.get(item.id)
+          return location === undefined
+            ? item
+            : ({ ...item, item: { ...item.item, location } } as ScannedItem)
+        }),
+    [found, answers, wearers, moved]
   )
   const [left, setLeft] = useState<ReadonlySet<number>>(new Set())
   const [adding, setAdding] = useState(false)
@@ -143,6 +154,23 @@ export function Results({
     const next = new Set(left)
     if (!next.delete(id)) next.add(id)
     setLeft(next)
+    setAdded(false)
+  }
+  const setWearer = (id: number, location: LocationKey) => {
+    const next = new Map(moved).set(id, location)
+    const item = items.find((i) => i.id === id)
+    // Nobody wears two flowers or holds two weapons
+    if (location && item)
+      for (const other of items)
+        if (
+          other.id !== id &&
+          other.item.location === location &&
+          (other.kind === 'weapon' ||
+            (item.kind === 'artifact' &&
+              other.item.slotKey === item.item.slotKey))
+        )
+          next.set(other.id, '')
+    setMoved(next)
     setAdded(false)
   }
   const seen = found.length + unread.length
@@ -303,6 +331,7 @@ export function Results({
           items={items}
           left={left}
           onToggle={toggle}
+          onWearer={setWearer}
         />
       )}
     </>

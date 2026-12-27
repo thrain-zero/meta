@@ -69,4 +69,35 @@ describe('WeaponDataManager', () => {
     const { weaponId } = database.builds.get(buildId)!
     expect(weapons.get(weaponId!)?.key).toBe('DullBlade')
   })
+
+  it('should drop stand-in weapons once an import brings the real ones', () => {
+    const good = { format: 'GOOD', version: 3, source: 'test' } as const
+    const flower = {
+      setKey: 'GladiatorsFinale',
+      slotKey: 'flower',
+      level: 0,
+      rarity: 5,
+      mainStatKey: 'hp',
+      substats: [],
+      lock: false,
+    }
+    const artifacts = ['Bennett', 'Xingqiu'].map((location) => ({
+      ...flower,
+      location,
+    }))
+    database.importGOOD({ ...good, artifacts } as any, true, true, false)
+    expect(weapons.values.map(({ key }) => key)).toEqual([
+      'DullBlade',
+      'DullBlade',
+    ])
+
+    const spare = weapons.new(initialWeapon('DullBlade'))
+    const real = { ...initialWeapon('FavoniusSword'), location: 'Bennett' }
+    database.importGOOD({ ...good, weapons: [real] } as any, true, true, false)
+    // Xingqiu still needs one, and the spare one belongs to the player
+    expect(
+      weapons.values.map(({ key, location }) => `${key} ${location}`).sort()
+    ).toEqual(['DullBlade ', 'DullBlade Xingqiu', 'FavoniusSword Bennett'])
+    expect(weapons.get(spare)?.location).toBe('')
+  })
 })

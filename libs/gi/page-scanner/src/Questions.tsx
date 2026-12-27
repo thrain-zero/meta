@@ -48,6 +48,7 @@ import {
 import type { FormEvent, ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { canWear } from './ItemList'
 import type { Issue, SubstatRow } from './scan/item'
 import type { Kind, ScannedItem, UnreadCard } from './scan/scan'
 
@@ -450,10 +451,12 @@ function Wearer({
   location,
   onChange,
   unsure,
+  weapon,
 }: {
   location: LocationKey
   onChange: (location: LocationKey) => void
   unsure: boolean
+  weapon?: IWeapon | undefined
 }) {
   const { t } = useTranslation('page_scanner')
   return (
@@ -461,7 +464,11 @@ function Wearer({
       <Typography sx={{ fontWeight: 650, mb: 0.75 }}>
         {t('issue.location')}
       </Typography>
-      <LocationAutocomplete location={location} setLocation={onChange} />
+      <LocationAutocomplete
+        location={location}
+        setLocation={onChange}
+        filter={canWear(weapon)}
+      />
     </Box>
   )
 }
@@ -597,6 +604,7 @@ function WeaponForm({ question, onAnswer, onLater }: FormProps) {
       <Wearer
         location={location}
         onChange={setLocation}
+        weapon={item}
         unsure={issues.includes('location')}
       />
     </Sheet>
