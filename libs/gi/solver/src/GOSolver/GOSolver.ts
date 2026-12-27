@@ -178,7 +178,8 @@ export class GOSolver extends WorkerCoordinator<WorkerCommand, WorkerResult> {
         oldThreshold =
           this.buildValues[topN - 1].val ?? Number.NEGATIVE_INFINITY
 
-      this.buildValues.filter(({ w }) => w !== worker)
+      // Each message has all of the worker's best builds, so its old ones go
+      this.buildValues = this.buildValues.filter(({ w }) => w !== worker)
       this.buildValues.push(
         ...r.buildValues.map((val) => ({ w: worker!, val }))
       )

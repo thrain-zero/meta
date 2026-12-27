@@ -110,7 +110,7 @@ const dm = {
     duration: skillParam_gen.passive1[1][0],
   },
   passive2: {
-    stellarswirl_mult_: skillParam_gen.passive2[1][0],
+    stellarswirl_reactionMult_: skillParam_gen.passive2[1][0],
   },
   passive3: {
     radianceDuration: skillParam_gen.passive3![0][0],
@@ -163,12 +163,27 @@ const isRadianceScOrNotRadiance = any(
 const [condBlessingPath, condBlessing] = cond(key, 'blessing')
 // While `love`, Anastasya is Sealed. While `honor`, everyone else is Sealed.
 const [condSealedPath, condSealed] = cond(key, 'sealed')
+// Each Blessing has its own effects. Without a choice, both are available.
+const loveOnly = (node: NumNode) => unequal(condBlessing, 'honor', node)
+const honorOnly = (node: NumNode) => unequal(condBlessing, 'love', node)
+
+// With Radiance, the last instance of a Palestar Crown or Blessed Spear attack
+// becomes Stellar DMG, so there is one Cryo instance fewer
+const crownHits = 2
+const spearHits = [1, 2, 1, 3, 3]
+const noRadiance = (node: NumNode) =>
+  equal(condA0StellarRadiance, undefined, node)
+const withRadiance = (node: NumNode) =>
+  unequal(condA0StellarRadiance, undefined, node)
 
 const [condNewWorldPath, condNewWorld] = cond(key, 'newWorld')
-const newWorld_stellar_dmg_ = equal(
-  condNewWorld,
-  'on',
-  subscript(input.total.burstIndex, dm.burst.stellar_dmg_, { unit: '%' })
+// Gaining the Blessing of Honor ends it
+const newWorld_stellar_dmg_ = loveOnly(
+  equal(
+    condNewWorld,
+    'on',
+    subscript(input.total.burstIndex, dm.burst.stellar_dmg_, { unit: '%' })
+  )
 )
 const newWorld_stellar_dmg_obj = objKeyValMap(allStellarReactionKeys, (k) => [
   `${k}_dmg_`,
@@ -329,10 +344,10 @@ const c1Team_eleMas = unequal(
   unequal(target.charEle, 'cryo', c1Team_eleMas_disp)
 )
 
-const a4_stellarswirl_mult_ = greaterEq(
+const a4_stellarswirl_reactionMult_ = greaterEq(
   input.asc,
   4,
-  percent(dm.passive2.stellarswirl_mult_)
+  percent(dm.passive2.stellarswirl_reactionMult_)
 )
 
 const c2Love_stellar_critDMG_ = greaterEq(
@@ -463,19 +478,28 @@ const dmgFormulas = {
   skill: {
     tapDmg: dmgNode('atk', dm.skill.tapDmg, 'skill'),
     holdDmg: dmgNode('atk', dm.skill.holdDmg, 'skill'),
-    crownDmg: dmgNode('atk', dm.skill.crownDmg, 'skill'),
+    crownDmg: loveOnly(noRadiance(dmgNode('atk', dm.skill.crownDmg, 'skill'))),
+    crownRadianceDmg: loveOnly(
+      withRadiance(dmgNode('atk', dm.skill.crownDmg, 'skill'))
+    ),
     ...stellarPair(
       'crown',
       dm.skill.crownStellarconductDmg,
       dm.skill.crownStellarswirlDmg,
       'skill',
-      { needsRadiance: true }
+      { needsRadiance: true, wrap: loveOnly }
     ),
     ...Object.fromEntries(
-      dm.skill.spearHitArr.map((arr, i) => [
-        `spear${i + 1}Dmg`,
-        dmgNode('atk', arr, 'normal', hitEle.cryo, c2Honor_mult_, 'skill'),
-      ])
+      dm.skill.spearHitArr.flatMap((arr, i) => {
+        const hit = () =>
+          dmgNode('atk', arr, 'normal', hitEle.cryo, c2Honor_mult_, 'skill')
+        return [
+          [`spear${i + 1}Dmg`, honorOnly(noRadiance(hit()))],
+          ...(spearHits[i] > 1
+            ? [[`spear${i + 1}RadianceDmg`, honorOnly(withRadiance(hit()))]]
+            : []),
+        ]
+      })
     ),
     ...Object.assign(
       {} as Record<string, NumNode>,
@@ -484,59 +508,64 @@ const dmgFormulas = {
           stellarPair(`spear${i + 1}`, stellarconduct, stellarswirl, 'skill', {
             needsRadiance: true,
             mult: c2Honor_mult_,
+            wrap: honorOnly,
           })
       )
     ),
   } as Record<string, NumNode>,
   burst: {
-    newWorldDmg: dmgNode('atk', dm.burst.newWorldDmg, 'burst'),
+    newWorldDmg: loveOnly(dmgNode('atk', dm.burst.newWorldDmg, 'burst')),
     ...stellarPair(
       'crownExtra',
       dm.burst.crownStellarconductDmg,
       dm.burst.crownStellarswirlDmg,
-      'burst'
+      'burst',
+      { wrap: loveOnly }
     ),
     ...stellarPair(
       'triumph',
       dm.burst.triumphStellarconductDmg,
       dm.burst.triumphStellarswirlDmg,
-      'burst'
+      'burst',
+      { wrap: loveOnly }
     ),
     ...stellarPair(
       'evernight',
       dm.burst.evernightStellarconductDmg,
       dm.burst.evernightStellarswirlDmg,
       'burst',
-      { mult: c2Honor_mult_ }
+      { mult: c2Honor_mult_, wrap: honorOnly }
     ),
-    doom1Dmg: dmgNode(
-      'atk',
-      dm.burst.doom1Dmg,
-      'skill',
-      hitEle.cryo,
-      c2Honor_mult_,
-      'burst'
+    doom1Dmg: honorOnly(
+      dmgNode(
+        'atk',
+        dm.burst.doom1Dmg,
+        'skill',
+        hitEle.cryo,
+        c2Honor_mult_,
+        'burst'
+      )
     ),
     ...stellarPair(
       'doom1',
       dm.burst.doom1StellarconductDmg,
       dm.burst.doom1StellarswirlDmg,
       'burst',
-      { mult: c2Honor_mult_ }
+      { mult: c2Honor_mult_, wrap: honorOnly }
     ),
     ...stellarPair(
       'doom2',
       dm.burst.doom2StellarconductDmg,
       dm.burst.doom2StellarswirlDmg,
       'burst',
-      { mult: c2Honor_mult_ }
+      { mult: c2Honor_mult_, wrap: honorOnly }
     ),
     ...stellarPair(
       'doom3',
       dm.burst.doom3StellarconductDmg,
       dm.burst.doom3StellarswirlDmg,
       'burst',
-      { mult: c2Honor_mult_ }
+      { mult: c2Honor_mult_, wrap: honorOnly }
     ),
   } as Record<string, NumNode>,
   passive3: {
@@ -588,7 +617,7 @@ export const data = dataObjForCharacterSheet(
       premod: {
         stellarconduct_baseDmg_: a0_stellarconduct_baseDmg_,
         stellarswirl_baseDmg_: a0_stellarswirl_baseDmg_,
-        stellarswirl_mult_: a4_stellarswirl_mult_,
+        stellarswirl_reactionMult_: a4_stellarswirl_reactionMult_,
         critDMG_: a1Team_critDMG_,
         atk_: c1Team_atk_,
         eleMas: c1Team_eleMas,
@@ -622,7 +651,7 @@ const pairFields = (
       name: ct.ch(`${prefix}${name}${variant}Dmg`),
     }),
   }))
-const spearMulti = [undefined, 2, undefined, 3, 3]
+const hitMulti = (hits: number) => (hits > 1 ? hits : undefined)
 const accoladesFields = [
   { node: a1Self_critDMG_ },
   { node: a1Team_critDMG_disp },
@@ -694,7 +723,13 @@ const sheet: TalentSheet = {
         {
           node: infoMut(dmgFormulas.skill.crownDmg, {
             name: ct.chg('skill.skillParams.2'),
-            multi: 2,
+            multi: hitMulti(crownHits),
+          }),
+        },
+        {
+          node: infoMut(dmgFormulas.skill.crownRadianceDmg, {
+            name: ct.chg('skill.skillParams.2'),
+            multi: hitMulti(crownHits - 1),
           }),
         },
         ...pairFields(dmgFormulas.skill, 'crown'),
@@ -716,9 +751,19 @@ const sheet: TalentSheet = {
           {
             node: infoMut(dmgFormulas.skill[`spear${i + 1}Dmg`], {
               name: ct.ch(`spear${i + 1}Dmg`),
-              multi: spearMulti[i],
+              multi: hitMulti(spearHits[i]),
             }),
           },
+          ...(spearHits[i] > 1
+            ? [
+                {
+                  node: infoMut(dmgFormulas.skill[`spear${i + 1}RadianceDmg`], {
+                    name: ct.ch(`spear${i + 1}Dmg`),
+                    multi: hitMulti(spearHits[i] - 1),
+                  }),
+                },
+              ]
+            : []),
           ...pairFields(dmgFormulas.skill, `spear${i + 1}`),
         ]),
         {
@@ -799,6 +844,7 @@ const sheet: TalentSheet = {
     ct.condTem('burst', {
       path: condNewWorldPath,
       value: condNewWorld,
+      canShow: loveOnly(one),
       name: ct.ch('newWorldCond'),
       teamBuff: true,
       states: {
@@ -861,7 +907,7 @@ const sheet: TalentSheet = {
     ct.fieldsTem('passive2', {
       teamBuff: true,
       fields: [
-        { node: a4_stellarswirl_mult_ },
+        { node: a4_stellarswirl_reactionMult_ },
         { text: ct.ch('a4PolestarField') },
       ],
     }),

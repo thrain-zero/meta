@@ -179,9 +179,6 @@ export function HeaderContentNew({
         characterKey={characterKey}
         element={getCharEle(characterKey)}
       />
-      <Box>
-        <SqBadge color="warning">NEW</SqBadge>
-      </Box>
       <StarsDisplay stars={charStat.rarity} colored />
     </>
   )

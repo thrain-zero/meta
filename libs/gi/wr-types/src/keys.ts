@@ -176,6 +176,7 @@ export const allNonModStats = [
     `${sr}_reactionDmgInc` as const,
     `${sr}_directDmgInc` as const,
     `${sr}_mult_` as const,
+    `${sr}_reactionMult_` as const,
   ]),
   'stellarconduct_electro_critDMG_' as const,
   ...allStellarReactionKeys.map((sr) => `${sr}_cryo_critRate_` as const),

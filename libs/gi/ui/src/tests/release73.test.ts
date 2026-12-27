@@ -31,6 +31,8 @@ type Scenario = {
   }[]
   /** character -> `section.formula` -> value */
   expected: Record<string, Record<string, number>>
+  /** character -> `section.formula` that don't happen here, so aren't listed */
+  absent?: Record<string, string[]>
 }
 const scenarios: Scenario[] = [
   {
@@ -115,6 +117,9 @@ const scenarios: Scenario[] = [
         'skill.anchor4Dmg': 4315.11,
       },
     },
+    absent: {
+      Anastasya: ['skill.crownRadianceDmg', 'skill.spear2RadianceDmg'],
+    },
   },
   {
     name: 'Blessing of Honor, party Sealed, 12 Polestar stacks',
@@ -189,27 +194,29 @@ const scenarios: Scenario[] = [
         'charged.aimedCharged': 17938.0,
         'skill.tapDmg': 17098.97,
         'skill.holdDmg': 22798.62,
-        'skill.crownDmg': 9258.32,
-        'burst.newWorldDmg': 28990.12,
         'burst.doom1Dmg': 3865.35,
-        'burst.crownExtraStellarconductDmg': 9112.09,
-        'burst.triumphStellarconductDmg': 181157.04,
         'burst.evernightStellarconductDmg': 253619.85,
         'burst.doom1StellarconductDmg': 54347.11,
         'burst.doom2StellarconductDmg': 90578.52,
         'burst.doom3StellarconductDmg': 126809.93,
-        'skill.spear1Dmg': 9070.03,
-        'skill.spear2Dmg': 4751.95,
-        'skill.spear3Dmg': 11536.68,
-        'skill.spear4Dmg': 4255.59,
-        'skill.spear5Dmg': 5125.75,
-        'skill.crownStellarconductDmg': 27336.27,
+        'skill.spear2RadianceDmg': 4751.95,
+        'skill.spear4RadianceDmg': 4255.59,
+        'skill.spear5RadianceDmg': 5125.75,
         'skill.spear1StellarconductDmg': 35257.42,
         'skill.spear2StellarconductDmg': 36944.06,
         'skill.spear3StellarconductDmg': 44846.08,
         'skill.spear4StellarconductDmg': 51257.23,
         'skill.spear5StellarconductDmg': 62540.63,
       },
+    },
+    absent: {
+      // The only Cryo instance of the 1st attack becomes Stellar DMG
+      Anastasya: [
+        'skill.spear1Dmg',
+        'skill.spear2Dmg',
+        'skill.crownRadianceDmg',
+        'burst.newWorldDmg',
+      ],
     },
   },
   {
@@ -286,21 +293,14 @@ const scenarios: Scenario[] = [
         'charged.aimedCharged': 23492.12,
         'skill.tapDmg': 26436.53,
         'skill.holdDmg': 35248.7,
-        'skill.crownDmg': 14314.19,
-        'burst.newWorldDmg': 44821.32,
         'burst.doom1Dmg': 7769.03,
-        'burst.crownExtraStellarconductDmg': 47589.45,
-        'burst.triumphStellarconductDmg': 562530.66,
         'burst.evernightStellarconductDmg': 1007146.24,
         'burst.doom1StellarconductDmg': 231779.95,
         'burst.doom2StellarconductDmg': 372755.6,
         'burst.doom3StellarconductDmg': 513731.4,
-        'skill.spear1Dmg': 18230.0,
-        'skill.spear2Dmg': 9551.02,
-        'skill.spear3Dmg': 23187.76,
-        'skill.spear4Dmg': 8553.37,
-        'skill.spear5Dmg': 10302.34,
-        'skill.crownStellarconductDmg': 102135.56,
+        'skill.spear2RadianceDmg': 9551.02,
+        'skill.spear4RadianceDmg': 8553.37,
+        'skill.spear5RadianceDmg': 10302.34,
         'skill.spear1StellarconductDmg': 157502.24,
         'skill.spear2StellarconductDmg': 164064.99,
         'skill.spear3StellarconductDmg': 194811.59,
@@ -465,27 +465,20 @@ const scenarios: Scenario[] = [
         'charged.aimedCharged': 7941.84,
         'skill.tapDmg': 8937.24,
         'skill.holdDmg': 11916.32,
-        'skill.crownDmg': 4839.11,
-        'burst.newWorldDmg': 15152.48,
         'burst.doom1Dmg': 2626.43,
-        'burst.crownExtraStellarswirlDmg': 7927.29,
-        'burst.triumphStellarswirlDmg': 157602.14,
-        'burst.evernightStellarswirlDmg': 286835.89,
-        'burst.doom1StellarswirlDmg': 61464.83,
-        'burst.doom2StellarswirlDmg': 102441.39,
-        'burst.doom3StellarswirlDmg': 143417.95,
-        'skill.spear1Dmg': 6162.91,
-        'skill.spear2Dmg': 3228.86,
-        'skill.spear3Dmg': 7838.95,
-        'skill.spear4Dmg': 2891.59,
-        'skill.spear5Dmg': 3482.85,
-        'skill.crownStellarswirlDmg': 23781.88,
-        'skill.spear1StellarswirlDmg': 39875.0,
-        'skill.spear2StellarswirlDmg': 41782.55,
-        'skill.spear3StellarswirlDmg': 50719.45,
-        'skill.spear4StellarswirlDmg': 57970.29,
-        'skill.spear5StellarswirlDmg': 70731.42,
-        'constellation6.doom3StellarswirlDmg': 551059.24,
+        'burst.evernightStellarswirlDmg': 198034.94,
+        'burst.doom1StellarswirlDmg': 42436.06,
+        'burst.doom2StellarswirlDmg': 70726.76,
+        'burst.doom3StellarswirlDmg': 99017.47,
+        'skill.spear2RadianceDmg': 3228.86,
+        'skill.spear4RadianceDmg': 2891.59,
+        'skill.spear5RadianceDmg': 3482.85,
+        'skill.spear1StellarswirlDmg': 27530.18,
+        'skill.spear2StellarswirlDmg': 28847.17,
+        'skill.spear3StellarswirlDmg': 35017.32,
+        'skill.spear4StellarswirlDmg': 40023.39,
+        'skill.spear5StellarswirlDmg': 48833.82,
+        'constellation6.doom3StellarswirlDmg': 407107.91,
       },
     },
   },
@@ -535,27 +528,18 @@ const scenarios: Scenario[] = [
         'charged.aimedCharged': 4822.24,
         'skill.tapDmg': 5745.85,
         'skill.holdDmg': 7661.14,
-        'skill.crownDmg': 3111.12,
+        'skill.crownRadianceDmg': 3111.12,
         'burst.newWorldDmg': 9741.7,
-        'burst.doom1Dmg': 1298.89,
-        'burst.crownExtraStellarswirlDmg': 1879.53,
-        'burst.triumphStellarswirlDmg': 37366.87,
-        'burst.evernightStellarswirlDmg': 52313.62,
-        'burst.doom1StellarswirlDmg': 11210.06,
-        'burst.doom2StellarswirlDmg': 18683.44,
-        'burst.doom3StellarswirlDmg': 26156.81,
-        'skill.spear1Dmg': 2438.28,
-        'skill.spear2Dmg': 1277.46,
-        'skill.spear3Dmg': 3101.38,
-        'skill.spear4Dmg': 1144.02,
-        'skill.spear5Dmg': 1377.95,
-        'skill.crownStellarswirlDmg': 5638.59,
-        'skill.spear1StellarswirlDmg': 7272.47,
-        'skill.spear2StellarswirlDmg': 7620.37,
-        'skill.spear3StellarswirlDmg': 9250.3,
-        'skill.spear4StellarswirlDmg': 10572.72,
-        'skill.spear5StellarswirlDmg': 12900.12,
+        'burst.crownExtraStellarswirlDmg': 1708.66,
+        'burst.triumphStellarswirlDmg': 33969.88,
+        'skill.crownStellarswirlDmg': 5125.99,
+        'reaction.stellarswirl': 2636.16,
+        'reaction.stellarswirl_vortex1': 7029.77,
+        'reaction.stellarswirl_vortex2': 10544.66,
       },
+    },
+    absent: {
+      Anastasya: ['skill.spear2RadianceDmg', 'burst.evernightStellarswirlDmg'],
     },
   },
   {
@@ -602,6 +586,24 @@ const scenarios: Scenario[] = [
         'weapon:BlazingLionfang.dmg': 10303.95,
       },
     },
+  },
+  {
+    name: 'Blazing Lionfang without Revitalizing Spark',
+    hitMode: 'critHit',
+    reaction: {},
+    chars: [
+      {
+        key: 'Danica',
+        constellation: 0,
+        weapon: 'BlazingLionfang',
+        refinement: 3,
+        goblet: 'atk_',
+        sets: {},
+        conditional: {},
+      },
+    ],
+    expected: {},
+    absent: { Danica: ['weapon:BlazingLionfang.dmg'] },
   },
 ]
 
@@ -665,8 +667,8 @@ describe('version 7.3 damage', () => {
   it.each(scenarios)('$name', (scenario) => {
     const { database, teamId, loadoutData } = setupTeam(scenario)
     scenario.chars.forEach(({ key }, i) => {
-      const expected = scenario.expected[key]
-      if (!expected) return
+      const expected = scenario.expected[key] ?? {}
+      const absent = scenario.absent?.[key] ?? []
       const teamData = getTeamDataCalc(
         database,
         teamId,
@@ -674,15 +676,19 @@ describe('version 7.3 damage', () => {
         loadoutData[i].teamCharId
       )!
       const display = teamData[key as CharacterKey]!.target.getDisplay()
-      for (const [path, value] of Object.entries(expected)) {
+      const nodeAt = (path: string) => {
         const dot = path.lastIndexOf('.')
-        const node = display[path.slice(0, dot)][
-          path.slice(dot + 1)
-        ] as CalcResult
-        expect(Math.abs(node.value / value - 1), `${key} ${path}`).toBeLessThan(
-          1e-4
-        )
+        return display[path.slice(0, dot)]?.[path.slice(dot + 1)] as
+          | CalcResult
+          | undefined
       }
+      for (const [path, value] of Object.entries(expected))
+        expect(
+          Math.abs(nodeAt(path)!.value / value - 1),
+          `${key} ${path}`
+        ).toBeLessThan(1e-4)
+      for (const path of absent)
+        expect(nodeAt(path)?.isEmpty ?? true, `${key} ${path}`).toBe(true)
     })
   })
 })

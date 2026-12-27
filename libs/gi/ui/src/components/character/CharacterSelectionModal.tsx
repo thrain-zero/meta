@@ -819,7 +819,7 @@ const SelectionCard = memo(function SelectionCard({
           characterKey={characterKey}
           element={getCharEle(characterKey)}
         />
-        {character ? (
+        {character && (
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
             <Box>
               <Typography
@@ -843,10 +843,6 @@ const SelectionCard = memo(function SelectionCard({
             </Box>
             <Typography variant="body2">C{constellation}</Typography>
           </Box>
-        ) : (
-          <Typography component="span" variant="body2">
-            <SqBadge>NEW</SqBadge>
-          </Typography>
         )}
         <Box sx={{ fontSize: '1rem', lineHeight: 1, whiteSpace: 'nowrap' }}>
           <StarsDisplay stars={rarity} colored inline />

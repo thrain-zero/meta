@@ -39,8 +39,9 @@ function stellarDmgMultiplier(
   base: 'reaction' | MainStatKey | SubstatKey,
   variant: StellarReactionKey
 ) {
+  // Talent DMG that counts as Stellar DMG uses `${variant}_mult_` instead
   if (base === 'reaction')
-    return prod(transMulti1, sum(one, input.total[`${variant}_mult_`]))
+    return prod(transMulti1, sum(one, input.total[`${variant}_reactionMult_`]))
   switch (variant) {
     case 'stellarconduct':
       return sum(one, input.total[`${variant}_mult_`])

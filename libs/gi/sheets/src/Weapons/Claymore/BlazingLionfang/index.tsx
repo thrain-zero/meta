@@ -24,15 +24,20 @@ const atk_ = equal(condSpark, 'on', subscript(input.weapon.refinement, atk_arr))
 const dmg = equal(
   input.weapon.key,
   key,
-  customDmgNode(
-    prod(
-      subscript(input.weapon.refinement, dmg_arr, { unit: '%' }),
-      input.total.atk
-    ),
-    'elemental',
-    {
-      hit: { ele: constant('physical') },
-    }
+  // The attack needs Revitalizing Spark, so it always has the ATK bonus too
+  equal(
+    condSpark,
+    'on',
+    customDmgNode(
+      prod(
+        subscript(input.weapon.refinement, dmg_arr, { unit: '%' }),
+        input.total.atk
+      ),
+      'elemental',
+      {
+        hit: { ele: constant('physical') },
+      }
+    )
   )
 )
 
@@ -40,19 +45,6 @@ const data = dataObjForWeaponSheet(key, { premod: { atk_ } }, { dmg })
 
 const sheet: IWeaponSheet = {
   document: [
-    {
-      header: headerTemplate(key, st('base')),
-      fields: [
-        {
-          node: infoMut(dmg, { name: st('dmg') }),
-        },
-        {
-          text: stg('cd'),
-          value: 14,
-          unit: 's',
-        },
-      ],
-    },
     {
       value: condSpark,
       path: condSparkPath,
@@ -63,6 +55,14 @@ const sheet: IWeaponSheet = {
           fields: [
             {
               node: atk_,
+            },
+            {
+              node: infoMut(dmg, { name: trm('switchDmg') }),
+            },
+            {
+              text: stg('cd'),
+              value: 14,
+              unit: 's',
             },
           ],
         },

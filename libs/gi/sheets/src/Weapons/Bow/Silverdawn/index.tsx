@@ -4,15 +4,17 @@ import {
   type WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../../SheetUtil'
+import { cond, st, stg, trans } from '../../../SheetUtil'
 import type { IWeaponSheet } from '../../IWeaponSheet'
 import { dataObjForWeaponSheet } from '../../util'
 import { headerTemplate, WeaponSheet } from '../../WeaponSheet'
 
 const key: WeaponKey = 'Silverdawn'
+const [, trm] = trans('weapon', key)
 
 const atk_arr = [-1, 0.4, 0.52, 0.64, 0.76, 0.88]
 const stellar_critDMG_arr = [-1, 0.4, 0.52, 0.64, 0.76, 0.88]
+const energyArr = [-1, 10, 10.5, 11, 11.5, 12]
 
 const [condPassivePath, condPassive] = cond(key, 'passive')
 const atk_ = equal(
@@ -58,6 +60,20 @@ const sheet: IWeaponSheet = {
           ],
         },
       },
+    },
+    {
+      header: headerTemplate(key, st('base')),
+      fields: [
+        {
+          text: trm('energyRegen'),
+          value: (data) => energyArr[data.get(input.weapon.refinement).value],
+        },
+        {
+          text: stg('cd'),
+          value: 18,
+          unit: 's',
+        },
+      ],
     },
   ],
 }

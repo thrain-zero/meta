@@ -668,6 +668,7 @@ const sheet: TalentSheet = {
         {
           node: infoMut(dmgFormulas.burst.hit234Dmg, {
             name: ct.chg('burst.skillParams.1'),
+            multi: 3,
           }),
         },
         {
