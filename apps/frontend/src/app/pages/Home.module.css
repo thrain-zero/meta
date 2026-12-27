@@ -249,6 +249,9 @@
   .hero {
     --gutter: 4vw;
   }
+  .hero p {
+    max-width: 42vw;
+  }
   .toolIcon {
     width: 52px;
   }
@@ -285,6 +288,7 @@
     font-size: clamp(38px, 11.6vw, 54px);
   }
   .hero p {
+    max-width: none;
     margin-bottom: 20px;
   }
   .actions {
@@ -303,5 +307,12 @@
     width: auto;
     margin-inline: 12px;
     padding-bottom: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .actions > * {
+    padding-inline: 8px;
+    font-size: 14px;
   }
 }
