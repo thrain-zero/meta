@@ -303,7 +303,7 @@
   "help": {
     "desc": "Short answers to common questions.",
     "scanner": "Video scanner",
-    "scannerDesc": "Record your bag and META reads every artifact and weapon in it",
+    "scannerDesc": "Record your bag and META reads your artifacts and weapons from the video",
     "format": "GOOD file format",
     "questions": "Common questions",
     "start": {

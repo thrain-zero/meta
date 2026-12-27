@@ -1,13 +1,20 @@
 import type { IArtifact } from '@genshin-optimizer/gi/good'
-import type { CardLayout } from './card'
-import { cardWidth, findCard } from './card'
+import type { CardLayout, Line } from './card'
+import {
+  balance,
+  cardWidth,
+  findCard,
+  iconsOf,
+  paperOf,
+  rowsBelow,
+} from './card'
 import type { Frame } from './frames'
 import { openVideo } from './frames'
 import type { Spot } from './highlight'
 import { findHighlights, samePlace } from './highlight'
 import type { ReadItem } from './item'
-import { cardHeight, Reader } from './ocr'
-import type { Pixels, Rect } from './pixels'
+import { cardHeight, isLow, Reader } from './ocr'
+import type { Pixels, Rect, Rgb } from './pixels'
 
 export type ScannedItem = ReadItem & {
   id: number
@@ -16,32 +23,47 @@ export type ScannedItem = ReadItem & {
   /** The card, kept for items the player should look at */
   image?: string
 }
+/** A card with text that made no sense, for the player to fill in */
+export type UnreadCard = {
+  id: number
+  time: number
+  image: string
+  layout: CardLayout
+}
+export type Kind = ReadItem['kind']
+/** Where the player put the frame, as shares of the picture's width */
+export type Place = { rect: Rect; balance?: Rgb }
 export type ScanProgress = {
   time: number
   duration: number
   /** Cards seen, and how many of them were read */
   seen: number
   read: number
-  artifacts: number
-  weapons: number
+  found: number
   /** The latest card */
   card?: HTMLCanvasElement
 }
 export type ScanResult = {
   items: ScannedItem[]
   /** Cards that could not be read at all */
-  unread: { id: number; time: number; image: string }[]
-  /** The counters at the top of the bag, when they were readable */
-  bag: { artifact?: number; weapon?: number }
+  unread: UnreadCard[]
+  /** The counter at the top of the bag, when it was readable */
+  bag?: number
+  /** Artifacts of 1 and 2 stars, which are left out */
+  low: number
+  /** Weapons in a scan for artifacts and the other way around */
+  others: number
 }
 
 /** Cards are compared at this width */
 const thumbW = 200
-const thumbH = 340
+const thumbH = 404
 /** Width of a card in the small and the sharp picture of the grid */
 const gridUnit = 60
 const spotUnit = 400
 const block = 8
+/** From one tile of the grid to the next, as a share of the card's width */
+const tileStep = 0.285
 /** Change of the average brightness of a block that counts as a new picture */
 const changed = 9
 const maxWaiting = 24
@@ -81,6 +103,10 @@ function toGray({ data }: Pixels) {
       (data[i * 4] * 77 + data[i * 4 + 1] * 151 + data[i * 4 + 2] * 28) >> 8
   return gray
 }
+function blank(gray: Uint8Array, width: number, { x, y, w, h }: Rect) {
+  for (let j = Math.floor(y); j < y + h; j++)
+    gray.fill(0, j * width + Math.floor(x), j * width + Math.floor(x + w))
+}
 /** Largest change of any block, so one different digit is enough */
 export function difference(
   a: Uint8Array,
@@ -104,6 +130,8 @@ export function difference(
 /** Follows the item card through a recording and reads every card once. */
 export async function scanVideo(
   file: File,
+  kind: Kind,
+  place: Place | undefined,
   signal: AbortSignal,
   onProgress: (progress: ScanProgress) => void
 ): Promise<ScanResult> {
@@ -117,7 +145,7 @@ export async function scanVideo(
       openVideo(file, signal),
       readers,
     ])
-    return await new Scan(reader, video.duration, onProgress).run(
+    return await new Scan(reader, kind, place, video.duration, onProgress).run(
       video.frames,
       signal
     )
@@ -137,19 +165,21 @@ class Scan {
   private spots = newCanvas(1, 1)
   private spare: HTMLCanvasElement[] = []
   private missing = 0
+  /** The first and last column of the grid, as far as seen */
+  private left = Number.POSITIVE_INFINITY
+  private right = Number.NEGATIVE_INFINITY
   private before: Uint8Array | undefined
   private gridBefore: Uint8Array | undefined
   private current: Segment | undefined
   private count = 0
   private reading = new Set<Promise<void>>()
   private results: Result[] = []
-  private bagReads: Record<ReadItem['kind'], number[]> = {
-    artifact: [],
-    weapon: [],
-  }
+  private bagReads: number[] = []
 
   constructor(
     private reader: Reader,
+    private kind: Kind,
+    private place: Place | undefined,
     private duration: number,
     private onProgress: (progress: ScanProgress) => void
   ) {}
@@ -179,14 +209,12 @@ class Scan {
   }
 
   private report(time: number) {
-    const kinds = this.results.map(({ read }) => read?.kind)
     this.onProgress({
       time,
       duration: Math.max(this.duration, time),
       seen: this.count,
       read: this.results.length,
-      artifacts: kinds.filter((k) => k === 'artifact').length,
-      weapons: kinds.filter((k) => k === 'weapon').length,
+      found: this.results.filter(({ read }) => read).length,
       ...(this.current && { card: this.current.canvas }),
     })
   }
@@ -255,9 +283,19 @@ class Scan {
     )
   }
 
+  private cardPixels(ctx: CanvasRenderingContext2D) {
+    const pixels = pixelsOf(ctx)
+    return this.place?.balance ? balance(pixels, this.place.balance) : pixels
+  }
+
   private frame(frame: Frame) {
+    if (this.place) {
+      const { x, y, w, h } = this.place.rect
+      const { width } = frame
+      this.rect = { x: x * width, y: y * width, w: w * width, h: h * width }
+    }
     // Look for the card now and then, until and while there is none
-    if (!this.rect || this.missing > 0)
+    else if (!this.rect || this.missing > 0)
       if (this.missing++ % 6 === 0 || !this.rect) this.locate(frame)
     const { rect } = this
     if (!rect) return
@@ -265,7 +303,7 @@ class Scan {
       ...rect,
       h: (rect.w * thumbH) / thumbW,
     })
-    const pixels = pixelsOf(this.thumb.ctx)
+    const pixels = this.cardPixels(this.thumb.ctx)
     if (!looksLikeCard(pixels)) {
       this.missing ||= 1
       this.before = undefined
@@ -273,6 +311,10 @@ class Scan {
     }
     this.missing = 0
     const gray = toGray(pixels)
+    // Lock and star fade in and out, long after the text is there
+    blank(gray, thumbW, iconsOf(pixels))
+    for (const y of rowsBelow(pixels))
+      gray.fill(0, y * thumbW, (y + 1) * thumbW)
     const { before } = this
     this.before = gray
     const { current } = this
@@ -280,12 +322,10 @@ class Scan {
       if (difference(current.thumb, gray, thumbW) <= changed) {
         current.frames++
         // The picture gets sharper after a change, so take a later one
-        if ([1, 2, 4, 8, 16].includes(current.frames)) {
+        if ([1, 2, 3, 4, 8, 16].includes(current.frames)) {
           this.drawCard(frame, current.canvas, rect)
         }
-        // Half as often as the card, because this takes most of the time
-        if (current.frames % 2 === 0 && this.gridMoved(frame, rect))
-          this.follow(frame, rect, current)
+        if (this.gridMoved(frame, rect)) this.follow(frame, rect, current)
         return
       }
       this.endSegment()
@@ -318,7 +358,7 @@ class Scan {
     // The card fills the picture, so there is no grid to follow
     return w < rect.w * 0.5
       ? undefined
-      : { x: 0, y: 0, w, h: Math.min(frame.height, rect.y + rect.w * 1.7) }
+      : { x: 0, y: 0, w, h: Math.min(frame.height, rect.y + rect.w * 2.05) }
   }
   private gridMoved(frame: Frame, rect: Rect) {
     const box = this.gridBox(frame, rect)
@@ -356,15 +396,32 @@ class Scan {
     if (spots.length !== 1) return
     const [spot] = spots
     // Only up or down is what scrolling looks like
-    if (last && Math.abs(last.x - spot.x) > 0.12) segment.copies++
+    if (last && Math.abs(last.x - spot.x) > 0.12)
+      segment.copies += this.steps(last, spot)
+    this.left = Math.min(this.left, spot.x)
+    this.right = Math.max(this.right, spot.x)
     segment.spot = spot
+  }
+
+  /**
+   * How many tiles the player went on. The card stayed the same, so the tiles
+   * that were passed too quickly to see hold the same item.
+   */
+  private steps(from: Spot, to: Spot) {
+    const tiles = (width: number) => Math.round(width / tileStep)
+    const ahead = tiles(to.x - from.x)
+    if (ahead > 0) return ahead <= 3 ? ahead : 1
+    // On to the start of the next row
+    const wrapped = tiles(this.right - from.x) + tiles(to.x - this.left) + 1
+    return wrapped <= 3 ? wrapped : 1
   }
 
   private readBag(frame: Frame, rect: Rect) {
     if (rect.y < rect.w * 0.05) return
     // Several times for each tab of the bag, then only now and then
-    const kind = this.results.at(-1)?.read?.kind
-    const enough = !!kind && this.bagReads[kind].length >= 5
+    const kind = this.results.at(-1)?.layout?.kind
+    if (kind && kind !== this.kind) return
+    const enough = this.bagReads.length >= 5
     if (this.count % (enough ? 40 : 3) !== 1) return
     const box = {
       x: rect.x - rect.w * 0.2,
@@ -392,10 +449,11 @@ class Scan {
         for (const { text } of lines) {
           const match =
             /(artifact|weapon)s?\W{0,3}(\d{1,4})\s*\/\s*(\d{3,4})/i.exec(text)
-          if (match && Number(match[2]) <= Number(match[3]))
-            this.bagReads[match[1].toLowerCase() as 'artifact' | 'weapon'].push(
-              Number(match[2])
-            )
+          if (
+            match?.[1].toLowerCase() === this.kind &&
+            Number(match[2]) <= Number(match[3])
+          )
+            this.bagReads.push(Number(match[2]))
         }
       })
     )
@@ -416,16 +474,21 @@ class Scan {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     this.track(
-      this.reader.card(pixelsOf(ctx)).then(({ layout, read }) => {
-        const look = layout && (!read || read.issues.length)
-        this.results.push({
-          segment,
-          ...(layout && { layout }),
-          ...(read && { read }),
-          ...(look && { image: canvas.toDataURL('image/webp', 0.8) }),
+      this.reader
+        .card(this.cardPixels(ctx), this.kind)
+        .then(({ layout, read }) => {
+          const look =
+            layout?.kind === this.kind &&
+            !isLow(layout) &&
+            (!read || read.issues.length || read.nickname)
+          this.results.push({
+            segment,
+            ...(layout && { layout }),
+            ...(read && { read }),
+            ...(look && { image: canvas.toDataURL('image/webp', 0.8) }),
+          })
+          this.spare.push(canvas)
         })
-        this.spare.push(canvas)
-      })
     )
   }
 
@@ -436,13 +499,18 @@ class Scan {
     const items: ScannedItem[] = []
     const unread: ScanResult['unread'] = []
     const known = new Set<string>()
+    let low = 0
+    let others = 0
     let last: Result | undefined
     results.forEach((result, n) => {
       const { read, layout, segment, image } = result
       if (!read) {
-        // Without a level it is material to enhance items with
-        if (layout && image && segment.frames > 2)
-          unread.push({ id: segment.index, time: segment.time, image })
+        // Things to enhance items with belong to no set
+        if (!layout?.lines.some(isItem)) return
+        if (layout.kind !== this.kind) others += segment.copies
+        else if (isLow(layout)) low += segment.copies
+        else if (image && segment.frames > 2)
+          unread.push({ id: segment.index, time: segment.time, image, layout })
         return
       }
       const key = JSON.stringify([read.kind, read.item])
@@ -489,7 +557,9 @@ class Scan {
         if (known.has(key)) return
         known.add(key)
       }
-      const copies = read.kind === 'weapon' ? segment.copies : 1
+      // The first few artifacts of a kind are often just alike
+      const copies =
+        read.kind === 'weapon' || rolls(read.item) < 3 ? segment.copies : 1
       for (let i = 0; i < copies; i++)
         items.push({
           ...toItem(result, read, image),
@@ -497,15 +567,13 @@ class Scan {
         })
     })
     const whole = items.filter((item) => !items.some((o) => partOf(item, o)))
-    const artifact = mostCommon(this.bagReads.artifact)
-    const weapon = mostCommon(this.bagReads.weapon)
+    const bag = mostCommon(this.bagReads)
     return {
       items: whole,
       unread,
-      bag: {
-        ...(artifact !== undefined && { artifact }),
-        ...(weapon !== undefined && { weapon }),
-      },
+      low,
+      others,
+      ...(bag !== undefined && { bag }),
     }
   }
 }
@@ -518,6 +586,9 @@ export function mostCommon(values: number[]) {
   return best && best[1] > 1 && best[1] !== second?.[1] ? best[0] : undefined
 }
 
+/** Every weapon has a wide level badge, every artifact the name of its set */
+const isItem = ({ kind, w }: Line) =>
+  kind === 'set' || (kind === 'level' && w > cardWidth * 0.16)
 const toItem = (
   { segment }: Result,
   read: ReadItem,
@@ -553,19 +624,5 @@ const partOf = (a: ReadItem, b: ReadItem) =>
   )
 
 /** Quick check for the pale paper at the left edge of the card */
-function looksLikeCard({ data, width }: Pixels) {
-  let hits = 0
-  let total = 0
-  for (let y = Math.floor(width * 0.74); y < width; y += 2)
-    for (let x = 4; x < 9; x++) {
-      const i = (y * width + x) * 4
-      total++
-      if (
-        Math.abs(data[i] - 236) < 20 &&
-        Math.abs(data[i + 1] - 229) < 20 &&
-        Math.abs(data[i + 2] - 215) < 22
-      )
-        hits++
-    }
-  return hits > total * 0.75
-}
+const looksLikeCard = (p: Pixels) =>
+  !!paperOf(p, { x: 0, y: 0, w: p.width, h: p.height })

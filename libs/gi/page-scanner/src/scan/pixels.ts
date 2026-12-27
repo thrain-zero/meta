@@ -35,3 +35,16 @@ export function share(
     }
   return total ? hits / total : 0
 }
+
+/** The middle value of each color in a box, so a few odd pixels don't count */
+export function median(p: Pixels, { x, y, w, h }: Rect): Rgb {
+  const values: [number[], number[], number[]] = [[], [], []]
+  for (let j = Math.max(0, Math.floor(y)); j < Math.min(p.height, y + h); j++)
+    for (let i = Math.max(0, Math.floor(x)); i < Math.min(p.width, x + w); i++)
+      for (const c of [0, 1, 2])
+        values[c].push(p.data[(j * p.width + i) * 4 + c])
+  const [r, g, b] = values.map(
+    (list) => list.sort((a, b) => a - b)[list.length >> 1] ?? 0
+  )
+  return [r, g, b]
+}

@@ -35,6 +35,10 @@ function enlarge(from: HTMLCanvasElement, zoom: number) {
   return canvas
 }
 
+/** Artifacts of 1 and 2 stars are only counted */
+export const isLow = ({ kind, rarity }: CardLayout) =>
+  kind === 'artifact' && rarity < 3
+
 export type CardResult = {
   layout?: CardLayout
   read?: ReadItem
@@ -88,9 +92,10 @@ export class Reader {
     }
   }
   /** Reads a card that was scaled to `cardWidth` */
-  async card(card: Pixels): Promise<CardResult> {
+  async card(card: Pixels, kind: ReadItem['kind']): Promise<CardResult> {
     const layout = readLayout(card)
     if (!layout) return { texts: [] }
+    if (layout.kind !== kind || isLow(layout)) return { layout, texts: [] }
     const { image, slots } = composeText(card, layout.lines)
     const lines = await this.text(image)
     const texts: LineText[] = slots.map(({ kind, y1, y2 }) => ({

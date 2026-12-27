@@ -1,6 +1,27 @@
 {
-  "title": "Video scanner",
-  "desc": "Record yourself going through your bag. META reads every artifact and weapon from the video.",
+  "which": "Which items to scan",
+  "artifact": {
+    "tab": "Artifacts",
+    "title": "Artifact scanner",
+    "desc": "Record yourself going through the Artifacts tab of your bag. META reads every artifact from the video.",
+    "scope": "Reads artifacts of 3 stars and up, with who wears them. Artifacts of 1 and 2 stars are only counted.",
+    "add_one": "Add {{count}} artifact to my inventory",
+    "add_other": "Add {{count}} artifacts to my inventory",
+    "see": "See my artifacts",
+    "also": "This recording also shows artifacts.",
+    "next": "Scan artifacts"
+  },
+  "weapon": {
+    "tab": "Weapons",
+    "title": "Weapon scanner",
+    "desc": "Record yourself going through the Weapons tab of your bag. META reads every weapon from the video.",
+    "scope": "Reads weapons of every rarity, with level, refinement and who holds them.",
+    "add_one": "Add {{count}} weapon to my inventory",
+    "add_other": "Add {{count}} weapons to my inventory",
+    "see": "See my weapons",
+    "also": "This recording also shows weapons.",
+    "next": "Scan weapons"
+  },
   "drop": "Drop your recording here",
   "browse": "or click to choose a video (MP4, MOV, WebM or MKV)",
   "private": "The video is read on this device and is never uploaded.",
@@ -12,19 +33,38 @@
     },
     "open": {
       "title": "Open your bag and start recording",
-      "text": "Begin on the Artifacts tab, at the first item. Record the whole screen in 720p or better."
+      "text_artifact": "Go to the Artifacts tab and pick the first item. Record the whole screen in 720p or better.",
+      "text_weapon": "Go to the Weapons tab and pick the first item. Record the whole screen in 720p or better."
     },
     "click": {
       "title": "Go through the items one by one",
-      "text": "Tap or click each item and wait until its card has changed. Two or three a second is a safe pace. Keep the mouse off the card."
+      "text": "Tap or click each item, or hold the stick on a controller. Every card has to show for a moment. Keep the mouse off the card."
     },
-    "weapons": {
-      "title": "Do the same on the Weapons tab",
-      "text": "Artifacts and weapons can be in one video. Then stop recording and choose the file here."
+    "finish": {
+      "title": "Stop recording and choose the file here",
+      "text": "You see where META will read first, and can move the frame onto the item card if it is in the wrong place."
+    },
+    "otherClips": {
+      "title": "Other scenes in the recording",
+      "text": "They are skipped. Menus, gameplay and the other tab of your bag do no harm, they only make the scan take longer. Trim long parts you don't need."
     }
   },
   "tools": "On Windows, Win + Alt + R starts and stops a recording. Phones and consoles have a screen recorder built in.",
-  "scope": "Reads artifacts and weapons of 3 stars and up, with who wears them. Character levels and talents are not in the bag. Bring those in with Import from UID.",
+  "line": {
+    "title": "Check the frame",
+    "desc": "The frame should sit on the item card, with its top edge on the colored title bar. If it doesn't, drag it there and pull a corner to resize it. Use the slider to go to a moment with an open item.",
+    "frame": "Frame around the item card. Move it with the arrow keys, resize it with plus and minus.",
+    "time": "Moment in the video",
+    "sees": "What META reads",
+    "searching": "Looking for the item card",
+    "ready": "The card is lined up.",
+    "none": "There is no item card in the frame yet.",
+    "other_artifact": "This is a weapon. That's fine if the artifacts come at another moment. Weapons are skipped.",
+    "other_weapon": "This is an artifact. That's fine if the weapons come at another moment. Artifacts are skipped.",
+    "start": "Start the scan",
+    "auto": "Find the card for me",
+    "back": "Choose another video"
+  },
   "run": {
     "start": "Opening the video",
     "watch": "Reading your recording",
@@ -37,23 +77,44 @@
   "artifacts_other": "{{count}} artifacts",
   "weapons_one": "{{count}} weapon",
   "weapons_other": "{{count}} weapons",
+  "ask": {
+    "title_one": "{{count}} card needs your help",
+    "title_other": "{{count}} cards need your help",
+    "desc": "Compare the picture with the fields and correct what is wrong. Fields with an orange edge are the ones META couldn't read for certain.",
+    "progress": "{{n}} of {{total}}",
+    "picture": "The card from your recording",
+    "unsure": "Not sure about: {{what}}",
+    "unread": "This card couldn't be read. Fill it in from the picture.",
+    "set": "Set",
+    "slot": "Piece",
+    "level": "Level (0 to {{max}})",
+    "substat": "Substat {{n}}",
+    "value": "Value",
+    "empty": "None",
+    "unusualValue": "Unusual value, please compare",
+    "unactivated": "Shown as (unactivated)",
+    "weapon": "Weapon",
+    "maxLevel": "Maximum level",
+    "rank": "Refinement rank",
+    "impossible": "No artifact looks like this. Check the set, the main stat and the substats.",
+    "save": "Save and continue",
+    "skip": "Leave it out",
+    "later": "Ask me later"
+  },
   "done": {
     "title": "Found in your recording",
     "complete": "That matches the counter in your bag.",
-    "fewer": "Your bag holds more than the recording showed. Items below 3 stars are not read, so a small gap is normal. For a larger one, record the missing part and add it too.",
-    "more": "That is more than your bag's own counter says. Look for doubles in the list and untick them.",
-    "check": "Please check these",
-    "checkDesc": "Something on these cards was hard to read. Compare them with the picture and untick any that are wrong.",
-    "all": "Everything else",
+    "fewer_one": "Your bag holds {{count}} more. Tiles you passed too quickly may be missing. Record that part again and add it too.",
+    "fewer_other": "Your bag holds {{count}} more. Tiles you passed too quickly may be missing. Record that part again and add it too.",
+    "more": "That is {{count}} more than the counter in your bag says. Look for doubles in the list and untick them.",
+    "open_one": "{{count}} card below still needs your help and is left out until then.",
+    "open_other": "{{count}} cards below still need your help and are left out until then.",
+    "low_one": "{{count}} artifact of 1 or 2 stars is left out.",
+    "low_other": "{{count}} artifacts of 1 and 2 stars are left out.",
     "include": "Include {{name}}",
-    "unread_one": "{{count}} card could not be read",
-    "unread_other": "{{count}} cards could not be read",
-    "unreadDesc": "Add these by hand, or record them again.",
-    "add_one": "Add {{count}} item to my inventory",
-    "add_other": "Add {{count}} items to my inventory",
     "save": "Save as file",
     "again": "Scan another video",
-    "inBag": "of {{bag}} in your bag",
+    "inBag": "Your bag holds {{bag}}.",
     "list": "What was read"
   },
   "issue": {
@@ -67,17 +128,17 @@
   "importTitle": "Add to your inventory",
   "importDesc": "Items you already have are updated, not doubled.",
   "added": "Your inventory is up to date",
-  "toArtifacts": "See my artifacts",
   "toOptimize": "Open Optimize",
   "error": {
-    "none": "No item cards were found in this video. Check that the game was in English, that the bag was open, and that the whole screen was recorded.",
     "notVideo": "This is not a video. Choose a screen recording.",
     "unplayable": "This browser can't open that video. Try Chrome or Edge, or record as MP4 (H.264).",
-    "failed": "The scan stopped unexpectedly. Check your connection, then try again."
+    "failed": "The scan stopped unexpectedly. Check your connection, then try again.",
+    "none_artifact": "No artifacts were found in this video. Check that the game was in English and that the Artifacts tab of your bag was open. You can also move the frame onto the item card yourself.",
+    "none_weapon": "No weapons were found in this video. Check that the game was in English and that the Weapons tab of your bag was open. You can also move the frame onto the item card yourself."
   },
   "wearer": {
     "title": "Who is {{name}}?",
-    "desc": "This is not a character's own name, so it is probably the name you gave the Traveler or the Wanderer.",
+    "desc": "This is not a character's own name, so it is probably the name you gave the Traveler or the Wanderer. For anyone else, choose \"Someone else\" and the item goes to your inventory without a wearer.",
     "Traveler": "Traveler",
     "Wanderer": "Wanderer",
     "other": "Someone else"

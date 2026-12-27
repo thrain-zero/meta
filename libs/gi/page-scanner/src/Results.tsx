@@ -1,0 +1,357 @@
+import {
+  DownloadIcon,
+  VideoCameraIcon,
+} from '@genshin-optimizer/common/svgicons'
+import { CardThemed, ModalWrapper, tokens } from '@genshin-optimizer/common/ui'
+import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import { UploadCard } from '@genshin-optimizer/gi/ui'
+import {
+  Alert,
+  Box,
+  Button,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material'
+import type { SyntheticEvent } from 'react'
+import { useContext, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link as RouterLink } from 'react-router-dom'
+import { ItemList } from './ItemList'
+import type { Question } from './Questions'
+import { Questions } from './Questions'
+import { readLayout } from './scan/card'
+import { wornBy } from './scan/item'
+import type { Kind, ScannedItem, ScanResult } from './scan/scan'
+
+type Wearer = 'Traveler' | 'Wanderer' | ''
+/**
+ * Most players renamed the Traveler and dress them, so of several names that
+ * is the one seen most. Only the Wanderer holds a catalyst.
+ */
+function likelyWearers(items: ScannedItem[]): Record<string, Wearer> {
+  const names = new Map<string, number>()
+  const mages = new Set<string>()
+  for (const item of items) {
+    const { nickname } = item
+    if (!nickname) continue
+    names.set(nickname, (names.get(nickname) ?? 0) + 1)
+    if (item.kind === 'weapon' && wornBy(item, 'Wanderer').item.location)
+      mages.add(nickname)
+  }
+  const [traveler] = [...names]
+    .filter(([name]) => !mages.has(name))
+    .sort(([a, m], [b, n]) => n - m || b.length - a.length)
+  return Object.fromEntries(
+    [...names.keys()].map((name) => [
+      name,
+      mages.has(name) ? 'Wanderer' : name === traveler?.[0] ? 'Traveler' : '',
+    ])
+  )
+}
+
+/** Copies of an item have the number of its card and a fraction */
+const copiesOf = (items: ScannedItem[], card: number) =>
+  Math.max(1, items.filter(({ id }) => Math.floor(id) === card).length)
+
+function toGood(items: ScannedItem[]) {
+  const artifacts = items.flatMap((i) => (i.kind === 'artifact' ? i.item : []))
+  const weapons = items.flatMap((i) => (i.kind === 'weapon' ? i.item : []))
+  return JSON.stringify({
+    format: 'GOOD',
+    version: 3,
+    source: 'META video scanner',
+    ...(artifacts.length && { artifacts }),
+    ...(weapons.length && { weapons }),
+  })
+}
+
+function saveFile(text: string, kind: Kind) {
+  const url = URL.createObjectURL(
+    new Blob([text], { type: 'application/json' })
+  )
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `META_${kind}s.json`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function Results({
+  result: { items: found, unread, bag, low, others },
+  kind,
+  onAgain,
+  onOther,
+}: {
+  result: ScanResult
+  kind: Kind
+  onAgain: () => void
+  /** Takes the recording along to the other scanner */
+  onOther: () => void
+}) {
+  const { t } = useTranslation('page_scanner')
+  const { databases, database } = useContext(DatabaseContext)
+  const [wearers, setWearers] = useState(() => likelyWearers(found))
+  const nicknames = Object.keys(wearers)
+
+  const questions = useMemo<Question[]>(
+    () =>
+      [
+        ...found
+          // Copies of a weapon share one card, so one answer is enough
+          .filter(({ issues, id }) => issues.length && Number.isInteger(id))
+          .map((read) => ({ ...read, image: read.image, read })),
+        ...unread.map((card) => ({ ...card, issues: [], card })),
+      ].sort((a, b) => a.id - b.id),
+    [found, unread]
+  )
+  // What the player filled in. Undefined for a card to leave out.
+  const [answers, setAnswers] = useState<
+    ReadonlyMap<number, ScannedItem | undefined>
+  >(new Map())
+  const open = questions.filter(({ id }) => !answers.has(id))
+  const items = useMemo(
+    () =>
+      found
+        .filter(({ issues }) => !issues.length)
+        .concat(
+          [...answers.values()].flatMap((item) =>
+            item
+              ? Array.from({ length: copiesOf(found, item.id) }, (_, i) => ({
+                  ...item,
+                  id: item.id + i / 100,
+                }))
+              : []
+          )
+        )
+        .sort((a, b) => a.id - b.id)
+        .map((item) =>
+          item.nickname === undefined
+            ? item
+            : { ...item, ...wornBy(item, wearers[item.nickname]) }
+        ),
+    [found, answers, wearers]
+  )
+  const [left, setLeft] = useState<ReadonlySet<number>>(new Set())
+  const [adding, setAdding] = useState(false)
+  const [added, setAdded] = useState(false)
+  const chosen = useMemo(
+    () => items.filter(({ id }) => !left.has(id)),
+    [items, left]
+  )
+  const toggle = (id: number) => {
+    const next = new Set(left)
+    if (!next.delete(id)) next.add(id)
+    setLeft(next)
+    setAdded(false)
+  }
+  const seen = found.length + unread.length
+  // The counter in the bag knows no difference between low and other items
+  const gap = bag === undefined ? undefined : seen + low - bag
+  const check =
+    gap === undefined
+      ? undefined
+      : gap > 0
+        ? 'more'
+        : gap < 0
+          ? 'fewer'
+          : 'complete'
+  const other = kind === 'artifact' ? 'weapon' : 'artifact'
+
+  return (
+    <>
+      <ModalWrapper open={adding} onClose={() => setAdding(false)}>
+        <UploadCard
+          index={Math.max(0, databases.indexOf(database))}
+          given={{
+            title: t('importTitle'),
+            desc: t('importDesc'),
+            good: toGood(chosen),
+          }}
+          onClose={() => setAdding(false)}
+          onReplace={() => {
+            setAdding(false)
+            setAdded(true)
+          }}
+        />
+      </ModalWrapper>
+      <CardThemed sx={{ p: { xs: 2, sm: 3 } }}>
+        <Typography variant="h5" component="h2">
+          {t('done.title')}
+        </Typography>
+        <Typography
+          variant="h4"
+          component="p"
+          sx={{ color: tokens.accentText, mt: 1.5 }}
+        >
+          {t(`${kind}s`, { count: seen })}
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
+          {[
+            bag !== undefined && t('done.inBag', { bag }),
+            low > 0 && t('done.low', { count: low }),
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        </Typography>
+        {check && (
+          <Alert
+            severity={check === 'complete' ? 'success' : 'info'}
+            sx={{ mb: 1.5 }}
+          >
+            {t(`done.${check}`, { count: Math.abs(gap ?? 0) })}
+          </Alert>
+        )}
+        {!!open.length && !added && (
+          <Alert severity="warning" sx={{ mb: 1.5 }}>
+            {t('done.open', { count: open.length })}
+          </Alert>
+        )}
+        {added && (
+          <Alert severity="success" sx={{ mb: 1.5 }}>
+            {t('added')}
+          </Alert>
+        )}
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
+          {added ? (
+            <>
+              <Button color="accent" component={RouterLink} to="/optimize">
+                {t('toOptimize')}
+              </Button>
+              <Button component={RouterLink} to={`/${kind}s`}>
+                {t(`${kind}.see`)}
+              </Button>
+            </>
+          ) : (
+            <Button
+              color="accent"
+              disabled={!chosen.length}
+              onClick={() => setAdding(true)}
+            >
+              {t(`${kind}.add`, { count: chosen.length })}
+            </Button>
+          )}
+          <Button
+            startIcon={<DownloadIcon />}
+            disabled={!chosen.length}
+            onClick={() => saveFile(toGood(chosen), kind)}
+          >
+            {t('done.save')}
+          </Button>
+          <Button startIcon={<VideoCameraIcon />} onClick={onAgain}>
+            {t('done.again')}
+          </Button>
+        </Box>
+        {others > 0 && (
+          <Alert
+            severity="info"
+            sx={{ mt: 2 }}
+            action={
+              <Button
+                size="small"
+                component={RouterLink}
+                to={`/scanner/${other}s`}
+                onClick={onOther}
+              >
+                {t(`${other}.next`)}
+              </Button>
+            }
+          >
+            {t(`${other}.also`)}
+          </Alert>
+        )}
+      </CardThemed>
+      {nicknames.map((name) => (
+        <CardThemed key={name} sx={{ p: { xs: 2, sm: 3 } }}>
+          <Typography variant="h5" component="h2" id={`wearer-${name}`}>
+            {t('wearer.title', { name })}
+          </Typography>
+          <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>
+            {t('wearer.desc')}
+          </Typography>
+          <WornCard image={found.find((i) => i.nickname === name)?.image} />
+          <ToggleButtonGroup
+            exclusive
+            value={wearers[name]}
+            aria-labelledby={`wearer-${name}`}
+            onChange={(_, wearer: Wearer | null) => {
+              if (wearer === null) return
+              setWearers({ ...wearers, [name]: wearer })
+              setAdded(false)
+            }}
+          >
+            {(['Traveler', 'Wanderer', ''] as const).map((wearer) => (
+              <ToggleButton key={wearer} value={wearer}>
+                {t(`wearer.${wearer || 'other'}`)}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </CardThemed>
+      ))}
+      <Questions
+        questions={open}
+        total={questions.length}
+        kind={kind}
+        onAnswer={(id, item) => {
+          setAnswers(new Map(answers).set(id, item))
+          setAdded(false)
+        }}
+      />
+      {!!items.length && (
+        <ItemList
+          title={t('done.list')}
+          items={items}
+          left={left}
+          onToggle={toggle}
+        />
+      )}
+    </>
+  )
+}
+
+/** The bottom of a card, with the face and the name of who wears it */
+function WornCard({ image }: { image: string | undefined }) {
+  const [band, setBand] = useState<string>()
+  if (!image) return null
+  return (
+    <>
+      {!band && (
+        <Box
+          component="img"
+          src={image}
+          alt=""
+          onLoad={(e: SyntheticEvent<HTMLImageElement>) =>
+            setBand(cutBand(e.currentTarget))
+          }
+          sx={{ display: 'none' }}
+        />
+      )}
+      {band && (
+        <Box
+          component="img"
+          src={band}
+          alt=""
+          sx={{ display: 'block', maxWidth: '100%', width: 340, mb: 1.5 }}
+        />
+      )}
+    </>
+  )
+}
+/** Finds the yellow band on the picture of a card and cuts it out */
+function cutBand(img: HTMLImageElement) {
+  const canvas = document.createElement('canvas')
+  const { naturalWidth: w, naturalHeight: h } = img
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return undefined
+  ctx.drawImage(img, 0, 0)
+  const lines = readLayout(ctx.getImageData(0, 0, w, h))?.lines
+  const band = lines?.find(({ kind }) => kind === 'equip')
+  if (!band) return undefined
+  const cut = document.createElement('canvas')
+  cut.width = w
+  cut.height = band.h
+  cut.getContext('2d')?.drawImage(canvas, 0, -band.y)
+  return cut.toDataURL()
+}

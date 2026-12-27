@@ -1,5 +1,6 @@
 import { getUnitStr } from '@genshin-optimizer/common/util'
 import type {
+  ArtifactRarity,
   AscensionKey,
   LocationKey,
   MainStatKey,
@@ -36,11 +37,21 @@ export type Issue =
   | 'substats'
   | 'refinement'
   | 'location'
+/** A substat line of the card, in the order of the card */
+export type SubstatRow = {
+  key: SubstatKey | ''
+  value: number
+  unactivated: boolean
+  sure: boolean
+}
 export type ReadItem = {
   issues: Issue[]
   /** Who wears it, when that is a name the player picked */
   nickname?: string
-} & ({ kind: 'artifact'; item: IArtifact } | { kind: 'weapon'; item: IWeapon })
+} & (
+  | { kind: 'artifact'; item: IArtifact; rows: SubstatRow[] }
+  | { kind: 'weapon'; item: IWeapon }
+)
 export type LineText = { kind: LineKind; texts: string[] }
 
 const statNames: Record<string, string> = {
@@ -94,7 +105,7 @@ export function readNumber(text: string): StatNumber | undefined {
 
 export function readSubstat(
   line: string,
-  rarity: 3 | 4 | 5
+  rarity: ArtifactRarity
 ): (ISubstat & { sure: boolean; unactivated: boolean }) | undefined {
   const unactivated = /unact|activated|\(un/i.test(line)
   const text = line.replace(/\(.*$/, '').replace(/^[^A-Za-z]+/, '')
@@ -193,11 +204,14 @@ export function readItem(
 }
 
 function readArtifact(
-  { rarity, lock, marked, elixir }: CardLayout,
+  { rarity: stars, lock, marked, elixir }: CardLayout,
   title: string,
   of: (kind: LineKind) => string[],
   equip: string[] | undefined
 ): ReadItem | undefined {
+  // Artifacts of 1 and 2 stars are of no use to a build
+  if (stars < 3) return undefined
+  const rarity = stars as ArtifactRarity
   const issues = new Set<Issue>()
   const piece = matchPiece(title)
   const set = matchSet(of('set').join(' ').replace(/:.*$/, ''))
@@ -255,13 +269,23 @@ function readArtifact(
 
   const substats: ISubstat[] = []
   const unactivatedSubstats: ISubstat[] = []
-  for (const text of of('body')) {
+  const rows: SubstatRow[] = []
+  // "(unactivated)" goes to a line of its own after a long name
+  const body = of('body').reduce<string[]>((lines, text) => {
+    if (lines.length && /^\W*un.?act/i.test(text))
+      lines.push(`${lines.pop()} ${text}`)
+    else lines.push(text)
+    return lines
+  }, [])
+  for (const text of body) {
     if (!/[A-Za-z]{2}/.test(text)) continue
     const sub = readSubstat(text, rarity)
     if (!sub) {
       issues.add('substats')
+      rows.push({ key: '', value: 0, unactivated: false, sure: false })
       continue
     }
+    rows.push(sub)
     if (!sub.sure) issues.add('substats')
     const { key, value } = sub
     if (sub.unactivated) unactivatedSubstats.push({ key, value })
@@ -290,6 +314,7 @@ function readArtifact(
   return {
     kind: 'artifact',
     item: raw,
+    rows,
     issues: [...issues],
     ...(nickname && { nickname }),
   }
@@ -360,7 +385,8 @@ function readWeapon(
   }
 
   const rank = /([1-5])\W*$/.exec(of('body').join(' '))
-  const refinement = rank ? Number(rank[1]) : 0
+  // Weapons of 1 and 2 stars have no rank
+  const refinement = rarity < 3 ? 1 : rank ? Number(rank[1]) : 0
   if (refinement < 1 || refinement > 5) issues.add('refinement')
   const { location, sure, nickname } = matchLocation(equip, key)
   if (!sure) issues.add('location')

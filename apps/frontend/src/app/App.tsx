@@ -75,7 +75,7 @@ export default function App() {
                     <Route path="/archive/*" element={<PageArchive />} />
                     <Route path="/help" element={<PageHelp />} />
                     <Route path="/doc/*" element={<PageDocumentation />} />
-                    <Route path="/scanner" element={<PageScanner />} />
+                    <Route path="/scanner/:page?" element={<PageScanner />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </Shell>

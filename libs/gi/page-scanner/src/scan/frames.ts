@@ -79,10 +79,8 @@ async function* decoded(
   }
 }
 
-async function playVideo(
-  file: File,
-  signal: AbortSignal
-): Promise<VideoFrames> {
+/** Opens the file in a hidden player */
+export async function loadVideo(file: File) {
   const video = document.createElement('video')
   video.muted = true
   video.playsInline = true
@@ -103,10 +101,16 @@ async function playVideo(
     video.src = url
     video.load()
   })
-  return {
-    duration: Number.isFinite(video.duration) ? video.duration : 0,
-    frames: played(video, signal, close),
-  }
+  const duration = Number.isFinite(video.duration) ? video.duration : 0
+  return { video, duration, close }
+}
+
+async function playVideo(
+  file: File,
+  signal: AbortSignal
+): Promise<VideoFrames> {
+  const { video, duration, close } = await loadVideo(file)
+  return { duration, frames: played(video, signal, close) }
 }
 
 async function* played(
