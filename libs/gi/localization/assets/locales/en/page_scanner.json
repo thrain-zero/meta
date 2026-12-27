@@ -145,10 +145,24 @@
     "none_weapon": "No weapons were found in this video. Check that the game was in English and that the Weapons tab of your bag was open. You can also move the frame onto the item card yourself."
   },
   "wearer": {
-    "title": "Who is {{name}}?",
-    "desc": "This is not a character's own name, so it is probably the name you gave the Traveler or the Wanderer. For anyone else, choose \"Someone else\" and the item goes to your inventory without a wearer.",
+    "title": "Names in your recording",
+    "known": "META matched these with the names you gave. Any other name is most likely a Manekin.",
+    "ask": "These are not character names. Check who they are.",
+    "who": "Who is {{name}}?",
+    "name": "{{name}}",
     "Traveler": "Traveler",
     "Wanderer": "Wanderer",
-    "other": "Someone else"
+    "other": "Leave unequipped"
+  },
+  "names": {
+    "title": "Names you chose in the game",
+    "desc": "The game lets you rename these characters. With their names, META puts their artifacts and weapons on the right character. Leave a name empty if you never changed it or don't know it.",
+    "Traveler": "Traveler's name",
+    "Wanderer": "Wanderer's name",
+    "notOwned": "Don't own yet",
+    "empty": "no name given",
+    "manekin": "Artifacts and weapons on Manekins are saved as unequipped.",
+    "save": "Save names",
+    "edit": "Change"
   }
 }

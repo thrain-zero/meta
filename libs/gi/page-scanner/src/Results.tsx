@@ -22,33 +22,26 @@ import { ItemList } from './ItemList'
 import type { Question } from './Questions'
 import { Questions } from './Questions'
 import { readLayout } from './scan/card'
+import type { CustomNames, Renamed } from './scan/custom'
+import { allRenamed, guessRenamed } from './scan/custom'
 import { wornBy } from './scan/item'
 import type { Kind, ScannedItem, ScanResult } from './scan/scan'
 
-type Wearer = 'Traveler' | 'Wanderer' | ''
-/**
- * Most players renamed the Traveler and dress them, so of several names that
- * is the one seen most. Only the Wanderer holds a catalyst.
- */
-function likelyWearers(items: ScannedItem[]): Record<string, Wearer> {
-  const names = new Map<string, number>()
-  const mages = new Set<string>()
+/** Counts the names that belong to no character of the game */
+function countNames(items: ScannedItem[]) {
+  const seen = new Map<string, { count: number; catalyst: boolean }>()
   for (const item of items) {
     const { nickname } = item
     if (!nickname) continue
-    names.set(nickname, (names.get(nickname) ?? 0) + 1)
-    if (item.kind === 'weapon' && wornBy(item, 'Wanderer').item.location)
-      mages.add(nickname)
+    const { count = 0, catalyst = false } = seen.get(nickname) ?? {}
+    seen.set(nickname, {
+      count: count + 1,
+      catalyst:
+        catalyst ||
+        (item.kind === 'weapon' && !!wornBy(item, 'Wanderer').item.location),
+    })
   }
-  const [traveler] = [...names]
-    .filter(([name]) => !mages.has(name))
-    .sort(([a, m], [b, n]) => n - m || b.length - a.length)
-  return Object.fromEntries(
-    [...names.keys()].map((name) => [
-      name,
-      mages.has(name) ? 'Wanderer' : name === traveler?.[0] ? 'Traveler' : '',
-    ])
-  )
+  return seen
 }
 
 /** Copies of an item have the number of its card and a fraction */
@@ -81,19 +74,46 @@ function saveFile(text: string, kind: Kind) {
 export function Results({
   result: { items: found, unread, bag, low, others },
   kind,
+  names,
+  onNames,
   onAgain,
   onOther,
 }: {
   result: ScanResult
   kind: Kind
+  names: CustomNames
+  onNames: (names: CustomNames) => void
   onAgain: () => void
   /** Takes the recording along to the other scanner */
   onOther: () => void
 }) {
   const { t } = useTranslation('page_scanner')
   const { databases, database } = useContext(DatabaseContext)
-  const [wearers, setWearers] = useState(() => likelyWearers(found))
-  const nicknames = Object.keys(wearers)
+  const [{ who: wearers, ask }, setGuess] = useState(() =>
+    guessRenamed(countNames(found), names)
+  )
+  // The ones to look at come first
+  const nicknames = Object.keys(wearers).sort(
+    (a, b) => Number(ask.has(b)) - Number(ask.has(a))
+  )
+  const rename = (name: string, who: Renamed | '') => {
+    // Only one of the names can be the Traveler
+    const others = Object.entries(wearers).map(
+      ([other, was]) => [other, was === who ? '' : was] as const
+    )
+    setGuess({
+      who: { ...Object.fromEntries(others), [name]: who },
+      ask: new Set([...ask].filter((n) => n !== name)),
+    })
+    setAdded(false)
+    // Next time it is known from the start
+    if (who)
+      onNames({
+        ...names,
+        [who]: name,
+        ...(who === 'Wanderer' && { noWanderer: false }),
+      })
+  }
 
   const questions = useMemo<Question[]>(
     () =>
@@ -289,33 +309,55 @@ export function Results({
           </Alert>
         )}
       </CardThemed>
-      {nicknames.map((name) => (
-        <CardThemed key={name} sx={{ p: { xs: 2, sm: 3 } }}>
-          <Typography variant="h5" component="h2" id={`wearer-${name}`}>
-            {t('wearer.title', { name })}
+      {!!nicknames.length && (
+        <CardThemed sx={{ p: { xs: 2, sm: 3 } }}>
+          <Typography variant="h5" component="h2">
+            {t('wearer.title')}
           </Typography>
-          <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>
-            {t('wearer.desc')}
+          <Typography sx={{ color: 'text.secondary' }}>
+            {t(ask.size ? 'wearer.ask' : 'wearer.known')} {t('names.manekin')}
           </Typography>
-          <WornCard image={found.find((i) => i.nickname === name)?.image} />
-          <ToggleButtonGroup
-            exclusive
-            value={wearers[name]}
-            aria-labelledby={`wearer-${name}`}
-            onChange={(_, wearer: Wearer | null) => {
-              if (wearer === null) return
-              setWearers({ ...wearers, [name]: wearer })
-              setAdded(false)
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns:
+                'repeat(auto-fill, minmax(min(340px, 100%), 1fr))',
+              gap: 2.5,
+              mt: 2,
             }}
           >
-            {(['Traveler', 'Wanderer', ''] as const).map((wearer) => (
-              <ToggleButton key={wearer} value={wearer}>
-                {t(`wearer.${wearer || 'other'}`)}
-              </ToggleButton>
+            {nicknames.map((name) => (
+              <Box key={name}>
+                <Typography
+                  id={`wearer-${name}`}
+                  sx={{ fontWeight: 650, mb: 0.75, overflowWrap: 'anywhere' }}
+                >
+                  {t(ask.has(name) ? 'wearer.who' : 'wearer.name', { name })}
+                </Typography>
+                <WornCard
+                  image={found.find((i) => i.nickname === name)?.image}
+                />
+                <ToggleButtonGroup
+                  exclusive
+                  value={wearers[name]}
+                  aria-labelledby={`wearer-${name}`}
+                  onChange={(_, who: Renamed | '' | null) => {
+                    if (who !== null) rename(name, who)
+                  }}
+                >
+                  {([...allRenamed, ''] as const)
+                    .filter((who) => who !== 'Wanderer' || !names.noWanderer)
+                    .map((who) => (
+                      <ToggleButton key={who} value={who}>
+                        {t(`wearer.${who || 'other'}`)}
+                      </ToggleButton>
+                    ))}
+                </ToggleButtonGroup>
+              </Box>
             ))}
-          </ToggleButtonGroup>
+          </Box>
         </CardThemed>
-      ))}
+      )}
       <Questions
         questions={open}
         total={questions.length}

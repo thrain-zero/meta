@@ -50,10 +50,12 @@ export class Reader {
   private idle: Worker[] = []
   private waiting: ((worker: Worker) => void)[] = []
   private stopped = false
+  private names: readonly string[] = []
   private workers: Worker[] = []
 
-  static async start(count: number) {
+  static async start(count: number, custom: readonly string[]) {
     const reader = new Reader()
+    reader.names = custom
     const names = loadNames()
     reader.workers = await Promise.all(
       Array.from({ length: count }, async () => {
@@ -108,7 +110,7 @@ export class Reader {
         .map(({ text }) => text.trim())
         .filter(Boolean),
     }))
-    let read = readItem(layout, texts)
+    let read = readItem(layout, texts, this.names)
     // The rank is one small digit, so take a closer look when it got lost
     for (const zoom of [1.5, 2, 1.25, 0.8, 1.75]) {
       if (!read?.issues.includes('refinement')) break
@@ -118,7 +120,7 @@ export class Reader {
         ...texts.filter(({ kind }) => kind !== 'body'),
         { kind: 'body' as const, texts: again.map(({ text }) => text.trim()) },
       ]
-      read = readItem(layout, closer) ?? read
+      read = readItem(layout, closer, this.names) ?? read
     }
     return { layout, texts, ...(read && { read }) }
   }

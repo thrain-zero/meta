@@ -21,6 +21,8 @@ import {
   getSubstatRolls,
 } from '@genshin-optimizer/gi/util'
 import type { CardLayout, LineKind } from './card'
+import type { Renamed } from './custom'
+import { matchCustom } from './custom'
 import {
   matchCharacter,
   matchPiece,
@@ -153,11 +155,16 @@ function readLocation(texts: string[]): { name: string } | undefined {
 }
 function matchLocation(
   texts: string[] | undefined,
+  names: readonly string[],
   weapon?: WeaponKey
 ): { location: LocationKey; sure: boolean; nickname?: string } {
   const read = texts && readLocation(texts)
   if (!read) return { location: '', sure: !texts }
   const match = matchCharacter(read.name)
+  // The player's own name for someone, unless it fits a character better
+  const custom = matchCustom(read.name, names)
+  if (custom && !(match && match.score >= custom.score))
+    return { location: '', sure: true, nickname: custom.name }
   const type = weapon && allStats.weapon.data[weapon].weaponType
   if (match && match.score >= 0.65) {
     const char = allStats.char.data[match.value as never] as
@@ -175,10 +182,7 @@ function matchLocation(
  * The Traveler and the Wanderer carry a name the player picked. The page asks
  * who a name belongs to, and this puts that character on the item.
  */
-export function wornBy(
-  read: ReadItem,
-  character: 'Traveler' | 'Wanderer' | ''
-): ReadItem {
+export function wornBy(read: ReadItem, character: Renamed | ''): ReadItem {
   if (read.kind === 'artifact')
     return { ...read, item: { ...read.item, location: character } }
   const type = character === 'Wanderer' ? 'catalyst' : 'sword'
@@ -192,22 +196,25 @@ export function wornBy(
 /** Turns the text of a card into an item, checked against the game's data. */
 export function readItem(
   layout: CardLayout,
-  lines: LineText[]
+  lines: LineText[],
+  /** What the player calls the Traveler and the Wanderer */
+  names: readonly string[] = []
 ): ReadItem | undefined {
   const of = (kind: LineKind) =>
     lines.filter((l) => l.kind === kind).flatMap((l) => l.texts)
   const title = of('title').join(' ')
   const equip = lines.some((l) => l.kind === 'equip') ? of('equip') : undefined
   return layout.kind === 'artifact'
-    ? readArtifact(layout, title, of, equip)
-    : readWeapon(layout, title, of, equip)
+    ? readArtifact(layout, title, of, equip, names)
+    : readWeapon(layout, title, of, equip, names)
 }
 
 function readArtifact(
   { rarity: stars, lock, marked, elixir }: CardLayout,
   title: string,
   of: (kind: LineKind) => string[],
-  equip: string[] | undefined
+  equip: string[] | undefined,
+  names: readonly string[]
 ): ReadItem | undefined {
   // Artifacts of 1 and 2 stars are of no use to a build
   if (stars < 3) return undefined
@@ -291,7 +298,7 @@ function readArtifact(
     if (sub.unactivated) unactivatedSubstats.push({ key, value })
     else if (substats.length < 4) substats.push({ key, value })
   }
-  const { location, sure, nickname } = matchLocation(equip)
+  const { location, sure, nickname } = matchLocation(equip, names)
   if (!sure) issues.add('location')
 
   const raw: IArtifact = {
@@ -336,7 +343,8 @@ function readWeapon(
   { lock, rarity }: CardLayout,
   title: string,
   of: (kind: LineKind) => string[],
-  equip: string[] | undefined
+  equip: string[] | undefined,
+  names: readonly string[]
 ): ReadItem | undefined {
   const issues = new Set<Issue>()
   const match = matchWeapon(title)
@@ -388,7 +396,7 @@ function readWeapon(
   // Weapons of 1 and 2 stars have no rank
   const refinement = rarity < 3 ? 1 : rank ? Number(rank[1]) : 0
   if (refinement < 1 || refinement > 5) issues.add('refinement')
-  const { location, sure, nickname } = matchLocation(equip, key)
+  const { location, sure, nickname } = matchLocation(equip, names, key)
   if (!sure) issues.add('location')
   return {
     kind: 'weapon',

@@ -132,6 +132,8 @@ export async function scanVideo(
   file: File,
   kind: Kind,
   place: Place | undefined,
+  /** What the player calls the Traveler and the Wanderer */
+  names: readonly string[],
   signal: AbortSignal,
   onProgress: (progress: ScanProgress) => void
 ): Promise<ScanResult> {
@@ -139,7 +141,7 @@ export async function scanVideo(
     1,
     Math.min(4, (navigator.hardwareConcurrency || 2) - 1)
   )
-  const readers = Reader.start(threads)
+  const readers = Reader.start(threads, names)
   try {
     const [video, reader] = await Promise.all([
       openVideo(file, signal),

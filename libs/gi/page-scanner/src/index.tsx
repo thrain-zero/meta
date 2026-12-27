@@ -6,8 +6,10 @@ import { Navigate, Link as RouterLink, useParams } from 'react-router-dom'
 import type { ErrorKey } from './Choose'
 import { HowTo, VideoDrop } from './Choose'
 import { LineUp } from './LineUp'
+import { NamesCard, useCustomNames } from './Names'
 import { Results } from './Results'
 import { Running } from './Running'
+import { allRenamed, nameOf, noNames } from './scan/custom'
 import { UnplayableError } from './scan/frames'
 import type { Kind, Place, ScanProgress, ScanResult } from './scan/scan'
 import { scanVideo } from './scan/scan'
@@ -48,6 +50,7 @@ function Scanner({
   const [state, setState] = useState<State>(
     recording ? { step: 'scan' } : { step: 'choose' }
   )
+  const [names, setNames] = useCustomNames()
   const current = useRef(recording)
   const running = useRef<AbortController | null>(null)
 
@@ -66,6 +69,7 @@ function Scanner({
         from.file,
         kind,
         from.place,
+        allRenamed.map((who) => nameOf(names ?? noNames, who)),
         signal,
         (progress) => show({ step: 'scan', progress })
       )
@@ -131,6 +135,9 @@ function Scanner({
         </ToggleButton>
       </ToggleButtonGroup>
       {state.step === 'choose' && (
+        <NamesCard names={names} onChange={setNames} />
+      )}
+      {state.step === 'choose' && (
         <Box
           sx={{
             display: 'grid',
@@ -168,6 +175,8 @@ function Scanner({
         <Results
           result={state.result}
           kind={kind}
+          names={names ?? noNames}
+          onNames={setNames}
           onAgain={() => reset()}
           onOther={() => onPassOn(current.current)}
         />
