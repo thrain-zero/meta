@@ -355,7 +355,7 @@ function makeTheme(mode: ThemeMode) {
       ),
       warning: color(
         'warning',
-        pick('#b86e00', '#f0b94c'),
+        pick('#9d5e00', '#f0b94c'),
         pick('#fff', '#0f172a')
       ),
       error: color(
@@ -419,7 +419,7 @@ function makeTheme(mode: ThemeMode) {
       ),
       rarity5: color(
         'rarity5',
-        pick('#c46a14', '#f5ab57'),
+        pick('#a65a11', '#f5ab57'),
         pick('#fff', '#0f172a')
       ),
     },

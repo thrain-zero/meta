@@ -193,13 +193,13 @@ declare module '@mui/material/SvgIcon' {
 
 /** [deep enough for text on a white card, the game's own text color] */
 const gameColors = {
-  geo: ['#b3762a', '#ffe699'],
-  dendro: ['#558f12', '#99ff88'],
-  pyro: ['#dd3f1b', '#ff9999'],
-  hydro: ['#3a80c0', '#80c0ff'],
-  cryo: ['#1f8fb0', '#99ffff'],
+  geo: ['#956223', '#ffe699'],
+  dendro: ['#48790f', '#99ff88'],
+  pyro: ['#c93919', '#ff9999'],
+  hydro: ['#3371aa', '#80c0ff'],
+  cryo: ['#1a7793', '#99ffff'],
   electro: ['#b92be8', '#ffacff'],
-  anemo: ['#2b8586', '#80ffd7'],
+  anemo: ['#27797a', '#80ffd7'],
   physical: ['#5f6373', '#c3cddb'],
   vaporize: ['#a3650c', '#ffcb65'],
   melt: ['#a3650c', '#ffcb65'],
