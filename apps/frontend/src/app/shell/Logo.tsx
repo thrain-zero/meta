@@ -77,18 +77,34 @@ export function Wordmark() {
   return (
     <>
       <Logo size={40} />
-      <Box
-        component="span"
-        title={brand.longName}
-        sx={{
-          fontFamily: displayFont,
-          fontWeight: 600,
-          fontSize: { xs: 24, lg: 28 },
-          letterSpacing: '0.09em',
-          lineHeight: 1,
-        }}
-      >
-        {brand.name}
+      <Box component="span" sx={{ minWidth: 0 }}>
+        <Box
+          component="span"
+          sx={{
+            display: 'block',
+            fontFamily: displayFont,
+            fontWeight: 600,
+            fontSize: { xs: 22, lg: 25 },
+            letterSpacing: '0.09em',
+            lineHeight: 1,
+          }}
+        >
+          {brand.name}
+        </Box>
+        <Box
+          component="span"
+          sx={{
+            display: 'block',
+            mt: 0.5,
+            fontSize: 12,
+            lineHeight: 1.2,
+            color: 'text.secondary',
+            // Two lines on computers, to leave room for the pages
+            width: { md: 150 },
+          }}
+        >
+          {brand.longName}
+        </Box>
       </Box>
     </>
   )

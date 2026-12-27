@@ -43,19 +43,16 @@
     "credits": "Help"
   },
   "welcome": {
-    "game": "Genshin Impact",
-    "title": "Optimizer",
-    "desc": "Find the best builds for your characters with the weapons and artifacts you already own.",
+    "desc": "Your Genshin Impact optimizer. Find the best builds with the weapons and artifacts you already own.",
     "sample": "Try sample inventory",
-    "sampleShort": "Try sample",
-    "artwork": "Featured artwork",
-    "show": "Show {{name}} artwork",
     "more": "More ways to start",
     "file": "Import from file",
     "fileDesc": "Upload your inventory in GOOD format (.json).",
     "scannerDesc": "Read gear from a video of your inventory.",
     "manual": "Add manually",
-    "manualDesc": "Add characters and equipment by hand."
+    "manualDesc": "Add characters and equipment by hand.",
+    "pause": "Pause the animation",
+    "play": "Play the animation"
   },
   "home": {
     "title": "Home",
@@ -344,7 +341,8 @@
     "formatLong": "GOOD (Genshin Open Object Description) is the shared file format that optimizers use to exchange inventories.",
     "about": "About",
     "aboutBody": "{{name}} is an unofficial fan project, not affiliated with or endorsed by HoYoverse. Game content, names and images belong to HoYoverse.",
-    "aboutLicense": "Based on the open source Genshin Optimizer, version {{version}}, under the <1>MIT License</1>. Please do not send its developers bug reports about this site."
+    "aboutLicense": "Based on the open source Genshin Optimizer, version {{version}}, under the <1>MIT License</1>. Please do not send its developers bug reports about this site.",
+    "aboutModel": "Homepage model render of META: skowt.cc."
   },
   "error": {
     "title": "Something went wrong",

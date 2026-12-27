@@ -42,9 +42,10 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { ScannerLink } from '../ScannerLink'
 import { useInventoryCounts } from '../shell/useNavState'
 import { uidRelayUrl } from '../uidRelay'
+import { Hero } from './Hero'
 import styles from './Home.module.css'
 import { findSetups } from './setups'
-import { InventoryTools, WelcomeBanner } from './Welcome'
+import { InventoryTools } from './Welcome'
 
 const recentTeams = 6
 const quickCharacters = 14
@@ -61,6 +62,7 @@ function useDatabaseIndex() {
 }
 
 function Welcome() {
+  const { t } = useTranslation('shell')
   const database = useDatabase()
   const index = useDatabaseIndex()
   const navigate = useNavigate()
@@ -69,14 +71,27 @@ function Welcome() {
   const optimize = () => navigate('/optimize')
 
   return (
-    <div className={styles.welcome}>
-      <WelcomeBanner
-        onImport={() => setDialog('uid')}
-        onSample={() => {
-          addSampleData(database)
-          optimize()
-        }}
-      />
+    <>
+      <Hero>
+        <Button
+          color="accent"
+          size="large"
+          startIcon={<UidIcon />}
+          onClick={() => setDialog('uid')}
+        >
+          {t('home.uid')}
+        </Button>
+        <Button
+          variant="outlined"
+          size="large"
+          onClick={() => {
+            addSampleData(database)
+            optimize()
+          }}
+        >
+          {t('welcome.sample')}
+        </Button>
+      </Hero>
       <div className={styles.content}>
         <InventoryTools onImport={() => setDialog('file')} />
         <DatabaseSection />
@@ -89,7 +104,7 @@ function Welcome() {
       >
         <UploadCard index={index} onClose={close} onReplace={optimize} />
       </ModalWrapper>
-    </div>
+    </>
   )
 }
 
@@ -116,10 +131,7 @@ function Dashboard() {
     })
 
   return (
-    <Box
-      className={styles.content}
-      sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: 3 }}
-    >
+    <>
       {confirmDialog}
       <ModalWrapper
         open={importing}
@@ -149,40 +161,50 @@ function Dashboard() {
         onClose={() => setMessage('')}
         message={message}
       />
-      <div className={styles.dashboardBanner}>
-        <Typography component="h1" variant="h4" noWrap>
-          {dbName || t('shell:home.title')}
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button startIcon={<UploadIcon />} onClick={() => setImporting(true)}>
-            {t('shell:home.update')}
-          </Button>
-          <Button
-            color="accent"
-            startIcon={<UidIcon />}
-            onClick={() => setImportingUid(true)}
-          >
-            {t('shell:home.uid')}
-          </Button>
-        </Box>
-      </div>
-      {dbName === sampleInventoryName && (
-        <Alert
-          severity="info"
-          action={
-            <Button size="small" variant="text" onClick={clearSample}>
-              {t('shell:home.sampleClear')}
-            </Button>
-          }
+      <Hero
+        note={
+          <p className={styles.inventoryName}>
+            <DatabaseIcon />
+            {dbName}
+          </p>
+        }
+      >
+        <Button
+          color="accent"
+          size="large"
+          startIcon={<UidIcon />}
+          onClick={() => setImportingUid(true)}
         >
-          {t('shell:home.sampleNote')}
-        </Alert>
-      )}
-      <QuickOptimize />
-      <RecentTeams />
-      <DatabaseSection />
-      <ScannerLink />
-    </Box>
+          {t('shell:home.uid')}
+        </Button>
+        <Button
+          variant="outlined"
+          size="large"
+          startIcon={<UploadIcon />}
+          onClick={() => setImporting(true)}
+        >
+          {t('shell:home.update')}
+        </Button>
+      </Hero>
+      <div className={styles.content}>
+        <QuickOptimize />
+        {dbName === sampleInventoryName && (
+          <Alert
+            severity="info"
+            action={
+              <Button size="small" variant="text" onClick={clearSample}>
+                {t('shell:home.sampleClear')}
+              </Button>
+            }
+          >
+            {t('shell:home.sampleNote')}
+          </Alert>
+        )}
+        <RecentTeams />
+        <DatabaseSection />
+        <ScannerLink />
+      </div>
+    </>
   )
 }
 
@@ -285,7 +307,7 @@ function QuickOptimize() {
   }, [charKeys, metas, database])
 
   return (
-    <CardThemed sx={{ p: { xs: 2, sm: 2.5 } }}>
+    <div className={styles.panel}>
       <Section
         title={t('shell:home.who')}
         action={
@@ -344,7 +366,7 @@ function QuickOptimize() {
           </Typography>
         )}
       </Section>
-    </CardThemed>
+    </div>
   )
 }
 
