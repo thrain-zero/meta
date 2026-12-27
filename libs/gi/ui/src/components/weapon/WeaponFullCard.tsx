@@ -1,5 +1,9 @@
 import type { CardBackgroundColor } from '@genshin-optimizer/common/ui'
-import { CardThemed, SqBadge } from '@genshin-optimizer/common/ui'
+import {
+  CardThemed,
+  SqBadge,
+  SqBadgeButton,
+} from '@genshin-optimizer/common/ui'
 import { weaponAsset } from '@genshin-optimizer/gi/assets'
 import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
@@ -10,8 +14,9 @@ import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
 import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
-import { Box, Typography } from '@mui/material'
+import { Box, CardActionArea, Typography } from '@mui/material'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GetCalcDisplay, resolveInfo } from '../../util'
 import { WeaponName } from './WeaponTrans'
 export function WeaponFullCard({ weaponId }: { weaponId: string }) {
@@ -19,13 +24,19 @@ export function WeaponFullCard({ weaponId }: { weaponId: string }) {
   if (!weapon) return null
   return <WeaponFullCardObj weapon={weapon} />
 }
+export type WeaponCardPart = 'weapon' | 'weaponLevel' | 'refinement'
+
 export function WeaponFullCardObj({
   weapon,
   bgt = 'normal',
+  onEdit,
 }: {
   weapon: IWeapon
   bgt?: CardBackgroundColor
+  /** Makes the card a button to swap the weapon, and its level and refinement buttons */
+  onEdit?: (part: WeaponCardPart, anchor: HTMLElement) => void
 }) {
+  const { t } = useTranslation('page_team')
   const weaponSheet = weapon?.key && getWeaponSheet(weapon.key)
   const UIData = useMemo(
     () =>
@@ -38,11 +49,44 @@ export function WeaponFullCardObj({
     [weaponSheet, weapon]
   )
   if (!weapon || !weaponSheet || !UIData) return null
+  const level = getWeaponLevelString(weapon.level, weapon.ascension)
+  const badge = (
+    part: WeaponCardPart,
+    color: 'primary' | 'info',
+    label: string,
+    text: string
+  ) =>
+    onEdit ? (
+      <SqBadgeButton
+        color={color}
+        aria-haspopup="dialog"
+        aria-label={t('cardEdit.change', {
+          what: t(`cardEdit.${part}`),
+          label,
+        })}
+        onClick={(e) => onEdit(part, e.currentTarget)}
+        sx={{ pointerEvents: 'auto' }}
+      >
+        {text}
+      </SqBadgeButton>
+    ) : (
+      <SqBadge color={color}>{text}</SqBadge>
+    )
   return (
-    <CardThemed bgt={bgt}>
+    <CardThemed bgt={bgt} sx={{ position: 'relative' }}>
+      {onEdit && (
+        <CardActionArea
+          aria-haspopup="dialog"
+          aria-label={t('cardEdit.weapon')}
+          onClick={(e) => onEdit('weapon', e.currentTarget)}
+          sx={{ position: 'absolute', inset: 0 }}
+        />
+      )}
+      {/* Clicks between the badges go to the button behind */}
       <Box
         sx={{
           display: 'flex',
+          ...(onEdit && { position: 'relative', pointerEvents: 'none' }),
         }}
       >
         <Box
@@ -81,12 +125,14 @@ export function WeaponFullCardObj({
             sx={{ display: 'flex', gap: 1 }}
             gutterBottom
           >
-            <SqBadge color="primary">
-              Lv. {getWeaponLevelString(weapon.level, weapon.ascension)}
-            </SqBadge>
-            {weaponHasRefinement(weapon.key) && (
-              <SqBadge color="info">R{weapon.refinement}</SqBadge>
-            )}
+            {badge('weaponLevel', 'primary', level, `Lv. ${level}`)}
+            {weaponHasRefinement(weapon.key) &&
+              badge(
+                'refinement',
+                'info',
+                `R${weapon.refinement}`,
+                `R${weapon.refinement}`
+              )}
           </Typography>
           <Typography variant="subtitle1" sx={{ display: 'flex', gap: 1 }}>
             <WeaponStat node={UIData.get(input.weapon.main)} />

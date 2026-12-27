@@ -1,6 +1,7 @@
 import {
   ConditionalWrapper,
   SqBadge,
+  SqBadgeButton,
   StarsDisplay,
   tokens,
 } from '@genshin-optimizer/common/ui'
@@ -13,9 +14,12 @@ import { getCharMaxLevel } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { input } from '@genshin-optimizer/gi/wr'
+import type { Theme } from '@mui/material'
 import { Box, CardActionArea, Typography } from '@mui/material'
+import type { SystemStyleObject } from '@mui/system'
 import type { ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../../context'
 import { iconAsset } from '../../../util'
 import { ElementSymbol, WeaponTypeSymbol } from '../../item/Symbols'
@@ -71,13 +75,24 @@ export function CharacterCardHeader({
   )
 }
 
+export type CharacterCardPart =
+  | 'level'
+  | 'constellation'
+  | 'auto'
+  | 'skill'
+  | 'burst'
+
 export function CharacterCardHeaderContent({
   characterKey,
   tcOverride = false,
+  onEdit,
 }: {
   characterKey: CharacterKey
   tcOverride?: boolean
+  /** Makes the level, constellation and talents buttons */
+  onEdit?: (part: CharacterCardPart, anchor: HTMLElement) => void
 }) {
+  const { t } = useTranslation('page_team')
   const { data } = useContext(DataContext)
   const characterEle = data.get(input.charEle).value as ElementKey
   const characterLevel = data.get(input.lvl).value
@@ -97,41 +112,81 @@ export function CharacterCardHeaderContent({
     { key: 'auto', value: tAuto, boosted: !!autoBoost },
     { key: 'skill', value: tSkill, boosted: !!skillBoost },
     { key: 'burst', value: tBurst, boosted: !!burstBoost },
-  ]
+  ] as const
+  const maxLevel = getCharMaxLevel(characterLevel, ascension)
+  const level = (
+    <>
+      Lv. <strong>{characterLevel}</strong>
+      <Box component="span" sx={{ opacity: 0.75 }}>
+        /{maxLevel}
+      </Box>
+    </>
+  )
+  const badge = (
+    part: CharacterCardPart,
+    label: string,
+    sx: SystemStyleObject<Theme>,
+    children: ReactNode
+  ) =>
+    onEdit ? (
+      <SqBadgeButton
+        key={part}
+        sx={sx}
+        aria-haspopup="dialog"
+        aria-label={t('cardEdit.change', {
+          what: t(`cardEdit.${part}`),
+          label,
+        })}
+        onClick={(e) => onEdit(part, e.currentTarget)}
+      >
+        {children}
+      </SqBadgeButton>
+    ) : (
+      <SqBadge key={part} sx={sx}>
+        {children}
+      </SqBadge>
+    )
   return (
     <>
       <CharacterNameLine characterKey={characterKey} element={characterEle} />
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-        <Typography component="span" noWrap sx={{ color: valueColor }}>
-          Lv. <strong>{characterLevel}</strong>
-          <Box component="span" sx={{ opacity: 0.75 }}>
-            /{getCharMaxLevel(characterLevel, ascension)}
-          </Box>
-        </Typography>
-        <SqBadge
-          sx={{
+        {onEdit ? (
+          badge(
+            'level',
+            `${characterLevel}/${maxLevel}`,
+            { color: valueColor ?? 'text.primary', fontWeight: 400 },
+            <span>{level}</span>
+          )
+        ) : (
+          <Typography component="span" noWrap sx={{ color: valueColor }}>
+            {level}
+          </Typography>
+        )}
+        {badge(
+          'constellation',
+          `C${constellation}`,
+          {
             bgcolor: constellation === 6 ? 'accent.main' : tokens.tintStrong,
             color:
               valueColor ??
               (constellation === 6 ? 'accent.contrastText' : 'text.primary'),
-          }}
-        >
-          C{constellation}
-        </SqBadge>
+          },
+          `C${constellation}`
+        )}
       </Box>
       <Box sx={{ display: 'flex', gap: 0.5 }}>
-        {talents.map(({ key, value, boosted }) => (
-          <SqBadge
-            key={key}
-            sx={{
+        {talents.map(({ key, value, boosted }) =>
+          badge(
+            key,
+            `${value}`,
+            {
               minWidth: '2.2em',
               bgcolor: boosted ? tokens.good : tokens.tintStrong,
               color: valueColor ?? 'text.primary',
-            }}
-          >
-            {value}
-          </SqBadge>
-        ))}
+            },
+            value
+          )
+        )}
       </Box>
       <Box sx={{ fontSize: '1rem', lineHeight: 1 }}>
         <StarsDisplay stars={charStat.rarity} colored inline />

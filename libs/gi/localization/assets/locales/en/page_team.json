@@ -85,5 +85,20 @@
     "edit": "Edit Loadout",
     "name": "Loadout Name",
     "desc": "Loadout Description"
+  },
+  "cardEdit": {
+    "change": "Change {{what}} (now {{label}})",
+    "open": "Open {{name}}",
+    "level": "Level",
+    "constellation": "Constellation",
+    "auto": "Normal Attack level",
+    "skill": "Elemental Skill level",
+    "burst": "Elemental Burst level",
+    "weapon": "Swap weapon",
+    "weaponLevel": "Weapon level",
+    "refinement": "Refinement",
+    "exact": "Exact level",
+    "boost": "Includes +{{boost}} from constellations and other effects.",
+    "limit": "This level allows talents up to {{max}}. Raise the character's level for more."
   }
 }

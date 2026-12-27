@@ -269,6 +269,25 @@ export function softColors(theme: Theme, colorKey: string) {
   }
 }
 
+/** Places a tooltip again when its content loads late and grows, so it stays on screen */
+const followSize = {
+  name: 'followSize',
+  enabled: true,
+  phase: 'main' as const,
+  fn: () => {},
+  effect: ({
+    state,
+    instance,
+  }: {
+    state: { elements: { popper: HTMLElement } }
+    instance: { update: () => unknown }
+  }) => {
+    const observer = new ResizeObserver(() => instance.update())
+    observer.observe(state.elements.popper)
+    return () => observer.disconnect()
+  },
+}
+
 /** Outlined controls and a solid gold primary action */
 function buttonStyles(theme: Theme, variant: string, c: string) {
   const neutral = c === 'primary' || c === 'info' || c === 'inherit'
@@ -568,7 +587,15 @@ function makeTheme(mode: ThemeMode) {
         },
       },
       MuiTooltip: {
-        defaultProps: { enterTouchDelay: 300 },
+        defaultProps: {
+          enterTouchDelay: 300,
+          // `fixed` keeps a box near the edge from widening the page on phones
+          slotProps: {
+            popper: {
+              popperOptions: { strategy: 'fixed', modifiers: [followSize] },
+            },
+          },
+        },
         styleOverrides: {
           tooltip: {
             backgroundColor: tokens.surface,

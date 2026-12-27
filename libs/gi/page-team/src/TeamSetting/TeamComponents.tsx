@@ -2,6 +2,7 @@ import { ExpandMoreIcon } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ImgIcon, SqBadge } from '@genshin-optimizer/common/ui'
 import { colorToRgbaString, hexToColor } from '@genshin-optimizer/common/util'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
+import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import type {
   CharacterContextObj,
@@ -13,6 +14,7 @@ import {
   useBuildTc,
   useCharacter,
   useDatabase,
+  useDBMeta,
   useTeam,
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
@@ -27,15 +29,11 @@ import type { dataContextObj } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactSetName,
   CharacterCardEquipmentRow,
-  CharacterCardHeader,
-  CharacterCardHeaderContent,
   DataContext,
   DocumentDisplay,
   FieldDisplayList,
   NodeFieldDisplay,
-  WeaponFullCardObj,
 } from '@genshin-optimizer/gi/ui'
-import { input } from '@genshin-optimizer/gi/wr'
 import {
   Accordion,
   AccordionDetails,
@@ -49,6 +47,7 @@ import {
 import { Suspense, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { MemberHeader, MemberWeapon } from './MemberEditors'
 
 export function TeamBuffDisplay() {
   const { t } = useTranslation('page_team')
@@ -104,7 +103,9 @@ export function TeammateDisplay({
   teamId: string
   dataContextValue: dataContextObj
 }) {
+  const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
+  const { gender } = useDBMeta()
   const { teamData } = dataContextValue
   const team = useTeam(teamId)!
   const teamChar = useTeamChar(teamCharId)!
@@ -147,10 +148,6 @@ export function TeammateDisplay({
   )
     return null
 
-  const isTCCharOverride =
-    loadoutDatum.buildType === 'tc' &&
-    !!database.buildTcs.get(loadoutDatum.buildTcId)?.character
-
   const elementKey = getCharEle(characterKey)
   return (
     <TeamCharacterContext.Provider value={teammateCharacterContext}>
@@ -170,6 +167,7 @@ export function TeammateDisplay({
                   (colorrgb && colorToRgbaString(colorrgb, alpha)) ??
                   `rgba(255,255,255,${alpha})`
                 return {
+                  position: 'relative',
                   border: `1px solid ${colorrbga(0.3)}`,
                   '&:hover': {
                     border: `1px solid ${colorrbga(0.8)}`,
@@ -181,19 +179,28 @@ export function TeammateDisplay({
                 component={Link}
                 nativeButton={false}
                 to={`${characterKey}`}
+                aria-label={t('page_team:cardEdit.open', {
+                  name: t(
+                    `charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`
+                  ),
+                })}
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                sx={{ position: 'absolute', inset: 0 }}
+              />
+              {/* Clicks between the buttons go to the link behind */}
+              <Box
+                sx={{
+                  position: 'relative',
+                  pointerEvents: 'none',
+                  '& button': { pointerEvents: 'auto' },
+                }}
               >
-                <CharacterCardHeader characterKey={characterKey}>
-                  <CharacterCardHeaderContent
-                    characterKey={characterKey}
-                    tcOverride={isTCCharOverride}
-                  />
-                </CharacterCardHeader>
-              </CardActionArea>
+                <MemberHeader loadoutDatum={loadoutDatum} />
+              </Box>
             </CardThemed>
 
             <EquipmentRow loadoutDatum={loadoutDatum} />
-            <CharacterCardWeaponFull loadoutDatum={loadoutDatum} />
+            <MemberWeapon loadoutDatum={loadoutDatum} />
             <TeamBuffDisplay />
             <CharArtifactCondDisplay />
             <CharWeaponCondDisplay />
@@ -248,23 +255,6 @@ function TcEquipmentRow({
       </Box>
     </CardThemed>
   )
-}
-function CharacterCardWeaponFull({
-  loadoutDatum,
-}: {
-  loadoutDatum: LoadoutDatum
-}) {
-  const { data } = useContext(DataContext)
-  const database = useDatabase()
-  const weapon = useMemo(() => {
-    const weaponId = data.get(input.weapon.id).value?.toString() ?? 'invalid'
-
-    if (!weaponId) return undefined // empty weapon slot
-    if (weaponId !== 'invalid') return database.weapons.get(weaponId)
-    else return database.teams.getLoadoutWeapon(loadoutDatum) // TC build
-  }, [database, data, loadoutDatum])
-  if (!weapon) return null
-  return <WeaponFullCardObj weapon={weapon} bgt="light" />
 }
 function CharArtifactCondDisplay() {
   const { data } = useContext(DataContext)
