@@ -214,9 +214,11 @@ function spin(step: string, spins: number, final: boolean): string {
     .filter((item) =>
       item === spinning ? spins : final || !/final/i.test(item)
     )
-    .map((item) =>
-      item === spinning ? item.replace(/\*\d+/, `*${spins}`) : item
-    )
+    // The step can have any counts, such as no last hit without an F
+    .map((item) => {
+      const count = item === spinning ? spins : /final/i.test(item) ? 1 : 0
+      return count ? item.replace(/^([\w.]+)(?:\*\d+)?/, `$1*${count}`) : item
+    })
   return [hits.join(', '), ...next].join(' > ')
 }
 

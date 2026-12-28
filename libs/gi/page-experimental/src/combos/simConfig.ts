@@ -304,10 +304,11 @@ function moveActions(
   if (character === 'Dehya' && key === 'Q') return ['burst', 'wait(300);']
   if (character === 'YumemizukiMizuki' && key === 'E')
     return ['skill', 'wait(270);']
-  // Spinning on the motorcycle. Without it these are left out by themselves.
+  // On the motorcycle every charge is one more spin. On foot F is ignored.
   if (character === 'Mavuika' && key === 'C')
     return [
-      `charge[hold=${Math.min(375, (spins ?? 6) * 45)}, final=${spins && !final ? 0 : 1}]`,
+      ...Array.from({ length: spins ?? 1 }, () => 'charge'),
+      ...(final ? ['charge[final=1]'] : []),
     ]
   if (own) return [own]
   if (key === 'N') {

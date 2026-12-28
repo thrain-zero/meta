@@ -352,7 +352,7 @@
       "skill.normal4Dmg",
       "skill.normal5Dmg"
     ],
-    "s.C": "skill.chargedCyclicDmg*6, skill.chargedFinalDmg",
+    "s.C": "skill.chargedCyclicDmg, skill.chargedFinalDmg*0",
     "s.D": "skill.sprintDmg",
     "s.P": "skill.plungeDmg",
     "N": ["normal.0", "normal.1*2", "normal.2*3", "normal.3"]

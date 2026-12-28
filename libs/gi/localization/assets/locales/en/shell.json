@@ -98,7 +98,7 @@
         "burst": "Burst",
         "normal": "That many Normal Attacks in a row",
         "charged": "Charged Attack or aimed shot",
-        "spins": "Charged Attack with that many spins or slashes, F for the last hit",
+        "spins": "Charged Attack with that many spins or slashes, F for the last hit. For Mavuika on her motorcycle each C is one spin, so 6C is the same as C6",
         "plunge": "Plunge, low or high",
         "dash": "Dash, jump, walk. They cancel an animation and do no damage",
         "repeat": "Do it three times",

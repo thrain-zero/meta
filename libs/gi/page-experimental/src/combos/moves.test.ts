@@ -148,6 +148,19 @@ describe('readTurns', () => {
       'skill.chargedCyclicDmg': 8,
       'skill.chargedFinalDmg': 1,
     })
+    // One C is one spin on her motorcycle
+    expect(read('Mavuika Q 6C').hits).toMatchObject({
+      'skill.chargedCyclicDmg': 6,
+      'skill.chargedFinalDmg': 0,
+    })
+    expect(read('Mavuika Q 6CA').hits).toEqual(read('Mavuika Q 6C').hits)
+    expect(read('Mavuika Q 7[C2D]').hits).toMatchObject({
+      'skill.chargedCyclicDmg': 14,
+    })
+    expect(read('Mavuika Q C6F').hits).toMatchObject({
+      'skill.chargedCyclicDmg': 6,
+      'skill.chargedFinalDmg': 1,
+    })
     const short = read('Itto C2 D').hits
     expect(short).toMatchObject({ 'charged.akSlash': 2 })
     expect(short).not.toHaveProperty(['charged.akFinal'])
