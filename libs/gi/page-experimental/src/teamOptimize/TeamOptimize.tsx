@@ -137,17 +137,9 @@ export function TeamOptimize({
   }
 
   return (
-    <Box component="section">
-      <Typography variant="h5" component="h2">
-        {t('experimental.team.title')}
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
-      >
-        {t('experimental.team.desc')}
-      </Typography>
-      <CardThemed
+    <CardThemed>
+      <Box
+        component="section"
         sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
       >
         <Box
@@ -155,47 +147,63 @@ export function TeamOptimize({
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            gap: 1.5,
+            columnGap: 3,
+            rowGap: 1.5,
           }}
         >
-          <TextField
-            select
-            label={t('experimental.team.goal')}
-            value={goal?.id ?? 'own'}
-            disabled={!!progress}
-            onChange={(e) => setChosen(e.target.value)}
-            sx={{ flex: '1 1 260px', maxWidth: 420 }}
+          <Box sx={{ flex: '1 1 340px', minWidth: 0 }}>
+            <Typography variant="h5" component="h2">
+              {t('experimental.team.title')}
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', maxWidth: '80ch' }}
+            >
+              {t('experimental.team.desc')}
+            </Typography>
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              flex: '1 1 440px',
+              maxWidth: { md: 560 },
+              gap: 1.5,
+            }}
           >
-            {options.map(({ id, name }) => (
-              <MenuItem key={id} value={id}>
-                {t('experimental.team.comboGoal', { name })}
-              </MenuItem>
-            ))}
-            <MenuItem value="own">{t('experimental.team.ownGoals')}</MenuItem>
-          </TextField>
-          <Button
-            size="large"
-            color={progress ? 'error' : 'accent'}
-            startIcon={progress ? <CloseIcon /> : <TrendingUpIcon />}
-            onClick={() => (progress ? running.current?.abort() : start())}
-          >
-            {t(
-              progress
-                ? 'experimental.team.stop'
-                : outcome
-                  ? 'experimental.team.again'
-                  : 'experimental.team.start'
-            )}
-          </Button>
+            <TextField
+              select
+              label={t('experimental.team.goal')}
+              value={goal?.id ?? 'own'}
+              disabled={!!progress}
+              onChange={(e) => setChosen(e.target.value)}
+              sx={{ flex: '1 1 220px', minWidth: 0 }}
+            >
+              {options.map(({ id, name }) => (
+                <MenuItem key={id} value={id}>
+                  {t('experimental.team.comboGoal', { name })}
+                </MenuItem>
+              ))}
+              <MenuItem value="own">{t('experimental.team.ownGoals')}</MenuItem>
+            </TextField>
+            <Button
+              size="large"
+              color={progress ? 'error' : 'accent'}
+              startIcon={progress ? <CloseIcon /> : <TrendingUpIcon />}
+              onClick={() => (progress ? running.current?.abort() : start())}
+              sx={{ flexGrow: { xs: 1, sm: 0 } }}
+            >
+              {t(
+                progress
+                  ? 'experimental.team.stop'
+                  : outcome
+                    ? 'experimental.team.again'
+                    : 'experimental.team.start'
+              )}
+            </Button>
+          </Box>
         </Box>
-        <Typography
-          variant="body2"
-          sx={{ color: 'text.secondary', maxWidth: '80ch' }}
-        >
-          {t(
-            goal ? 'experimental.team.comboHelp' : 'experimental.team.ownHelp'
-          )}
-        </Typography>
         {progress && <Progress progress={progress} />}
         {!progress && outcome && (
           <Result
@@ -206,8 +214,18 @@ export function TeamOptimize({
             outcome={outcome}
           />
         )}
-      </CardThemed>
-    </Box>
+        {(progress || outcome) && (
+          <Typography
+            variant="body2"
+            sx={{ color: 'text.secondary', maxWidth: '80ch' }}
+          >
+            {t(
+              goal ? 'experimental.team.comboHelp' : 'experimental.team.ownHelp'
+            )}
+          </Typography>
+        )}
+      </Box>
+    </CardThemed>
   )
 }
 

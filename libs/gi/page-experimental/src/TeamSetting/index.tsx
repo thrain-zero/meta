@@ -243,10 +243,10 @@ function TeamEditor({
           loadoutData={loadoutData}
         />
       </Suspense>
-      <TeamCombos teamId={teamId} teamData={teamData} />
       {!!characterKeys.length && (
         <TeamOptimize key={teamId} teamId={teamId} teamData={teamData} />
       )}
+      <TeamCombos teamId={teamId} teamData={teamData} />
       <Box component="section">
         <Box
           sx={{

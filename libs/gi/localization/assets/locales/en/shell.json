@@ -115,7 +115,7 @@
     },
     "team": {
       "title": "Optimize the whole team",
-      "desc": "META shares your artifacts between the members so that the team as a whole gets the most out of them. No artifact is used twice, and the artifact sets, main stats and limits you chose for each member count.",
+      "desc": "Shares your artifacts between the members so that the team as a whole gets the most out of them, with the sets, main stats and limits you chose for each.",
       "goal": "What to raise",
       "comboGoal": "Team damage of {{name}}",
       "ownGoals": "Everyone's own goal",
@@ -146,7 +146,7 @@
       "checked": "There are far too many ways to share artifacts to try them all, so META searches cleverly, then goes through every build of each member. Nobody here gets better by changing only their own artifacts, but a slightly better way to share may exist.",
       "unchecked": "There are far too many ways to share artifacts to try them all. META stopped before it had gone through every build of each member, so a better result may exist.",
       "problems": {
-        "noGoal": "Nobody in the team has a goal. Type a combo above, or choose goals on the Optimize tabs.",
+        "noGoal": "Nobody in the team has a goal. Type a combo below, or choose goals on the Optimize tabs.",
         "noArtifacts": "No artifact fits the sets and main stats chosen for this team.",
         "noMembers": "Add members to the team first."
       },
