@@ -19,6 +19,7 @@ Players type what the team does ("Odette EE > Yae EEE > Tsaritsa hE Q N3D") on t
 
 - `notation.ts` reads the text: names, nicknames, moves, repeats. It knows nothing about hits.
 - `moves.json` says which hits each move does, `moves.ts` explains the format and does the counting. The tests reject hits that META doesn't know. New characters work without an entry, but then their Skill and Burst are a guess, and the page says so.
+- Hits from passives and constellations follow the ticked conditions. A boosted hit replaces the normal one as soon as META has damage for it (`!` and `&` in `moves.json`, looked up by `useComboMembers`).
 - `typedCombos.ts` keeps the combos by team in the browser (`experimental_combos_<database>`), with the player's corrections, and turns them into goals for `trialDatabase`.
 
 ## Team optimize

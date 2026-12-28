@@ -67,7 +67,7 @@ export function TeamOptimize({
 }) {
   const { t } = useTranslation('shell')
   const database = useDatabase()
-  const team = useComboMembers(teamId)
+  const team = useComboMembers(teamId, teamData)
   const find = useCharacterFinder(team.map(({ key }) => key))
   const { combos } = useTypedCombos(teamId)
   const [workers] = useNumWorkers()

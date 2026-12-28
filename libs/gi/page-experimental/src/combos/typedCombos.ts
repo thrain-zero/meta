@@ -86,6 +86,8 @@ const none: TypedCombo[] = []
 export interface ComboMember {
   key: CharacterKey
   constellation: number
+  /** See `MoveContext` */
+  active?: string[]
 }
 export interface ReadHit {
   path: [string, string]
@@ -123,12 +125,13 @@ export function understandCombo(
     missing: named.filter((key) => !teamKeys.includes(key)),
     members: team
       .filter(({ key }) => named.includes(key))
-      .map(({ key, constellation }) => {
+      .map(({ key, constellation, active }) => {
         const own = turns.filter(({ character }) => character === key)
         const { hits: ownHits, ...reading } = readTurns(key, own, {
           team: teamKeys,
           constellation,
           seconds,
+          active,
         })
         const hits =
           key === projections.by ? [...ownHits, ...projections.hits] : ownHits

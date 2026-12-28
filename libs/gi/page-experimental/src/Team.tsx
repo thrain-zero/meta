@@ -184,9 +184,13 @@ function Page({ teamId }: { teamId: string }) {
 
   // The combos exist on this page only, see `trialDatabase`
   const databaseContext = useContext(DatabaseContext)
-  const members = useComboMembers(teamId)
-  const find = useCharacterFinder(members.map(({ key }) => key))
   const { combos: typedCombos } = useTypedCombos(teamId)
+  const membersData = useTeamDataNoContext(
+    characterKey && typedCombos.length ? teamId : '',
+    ''
+  )
+  const members = useComboMembers(teamId, membersData)
+  const find = useCharacterFinder(members.map(({ key }) => key))
   const typed = useMemo(
     () =>
       characterKey

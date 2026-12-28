@@ -148,7 +148,7 @@ function ComboEditor({
   const database = useDatabase()
   const navigate = useNavigate()
   const nameOf = useCharacterName()
-  const team = useComboMembers(teamId)
+  const team = useComboMembers(teamId, teamData)
   const find = useCharacterFinder(team.map(({ key }) => key))
   const [showHits, setShowHits] = useState(false)
   // Typing stays quick while the numbers follow
@@ -608,6 +608,9 @@ function HitRow({
   const { t } = useTranslation('shell')
   const { name, element, count, read, moves, reaction, reacted, value } = hit
   const options = hitReactions(element)
+  const [, kind, number] =
+    hit.path[0].match(/^(passive|lockedPassive|constellation)(\d?)$/) ?? []
+  const source = kind && t(`experimental.typed.sources.${kind}`, { number })
   const edited: HitEdit = {
     ...(count !== read && { count, read }),
     reaction,
@@ -637,7 +640,9 @@ function HitRow({
           {name}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {moves.join(', ')}
+          {source
+            ? t('experimental.typed.from', { moves: moves.join(', '), source })
+            : moves.join(', ')}
         </Typography>
       </Box>
       <Box

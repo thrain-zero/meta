@@ -83,7 +83,7 @@
         "spread": "Spread",
         "aggravate": "Aggravate"
       },
-      "estimates": "How often a Skill or Burst hits off the field is an estimate, and no reactions are counted until you pick them for a hit. The numbers use the gear and buffs set under Members. Swirl, Hyperbloom and similar reactions are left out.",
+      "estimates": "Hits and boosts from passives and constellations count when their condition is ticked under Members. How often a hit happens off the field or from a passive is an estimate, so change the count if your team does it more or less often. No reactions are counted until you pick them for a hit. Swirl, Hyperbloom and similar reactions are left out.",
       "help": "What you can type",
       "moves": {
         "skill": "Skill, once or twice in a row",
@@ -105,7 +105,13 @@
       "type": "Type a combo",
       "hits": "Hits",
       "showHits": "Check and change the hits",
-      "hideHits": "Hide the hits"
+      "hideHits": "Hide the hits",
+      "from": "{{moves}}, from {{source}}",
+      "sources": {
+        "passive": "Passive {{number}}",
+        "lockedPassive": "Locked Passive",
+        "constellation": "C{{number}}"
+      }
     },
     "team": {
       "title": "Optimize the whole team",

@@ -12,14 +12,26 @@ import type { TypedMove, TypedTurn } from './notation'
  *
  * - `skill.dmg*5`: META's hit and the count. Without a count, META's own.
  * - `skill.dmg*18/30s`: over 30 s, so fewer in a shorter rotation
- * - `skill.dmg@C<2`, `skill.dmg@C2`: only below or from that constellation
+ * - `skill.dmg@C<2`, `skill.dmg@C2`, `skill.dmg@C2-5`: only below, from or
+ *   between those constellations
+ * - `skill.dmg!passive1.dmg`: unless META has damage for the other hit, which
+ *   replaces this one when its condition is ticked
+ * - `skill.dmg&passive1.dmg`: only if META has damage for the other hit
+ * - `skill.dmg!name`, `skill.dmg&name`: the same with one of the character's
+ *   own conditions
+ * - `skill.dmg*-1`: one less, because another hit takes its place
  * - `skill.{ele}Dmg`: shared between the elements of the teammates
+ * - `skill.{ele}Dmg*3#`: 3 with three such elements, less with fewer
+ * - `skill.dmg?+geo`: only with a teammate of that element
+ * - `skill.dmg?reaction`, `skill.dmg?swirl`: only if the team can react with
+ *   the character's element, or can be swirled
  * - `skill.dmg?hydro`, `skill.dmg?lunarbloom`: only one element or Lunar
  *   reaction can happen, and it is this one for the team
  * - `skill.dmg*0`: not counted, but the player may add it
  * - `> state`: the moves after it are in that state, `> -` ends it
  *
- * A list is the 1st, 2nd, 3rd... Normal Attack or cast. Variants of a hit are
+ * A list is the 1st, 2nd, 3rd... Normal Attack or cast, and starts again at the
+ * end. With a last `=` the one before it repeats instead. Variants of a hit are
  * all listed, because only the one whose buff is on does any damage.
  *
  * Special keys: `5E` is five E in a row, `back` is what happens when the
@@ -49,6 +61,8 @@ export interface MoveContext {
   constellation: number
   /** Length of the rotation */
   seconds?: number
+  /** Which of `watchedBy` are ticked, or do damage */
+  active?: readonly string[]
 }
 
 type Sections = Record<string, Record<string, NumNode>>
@@ -94,16 +108,18 @@ export function readTurns(
       const { steps } = found
       const done =
         move.key === 'N'
-          ? Array.from(
-              { length: move.hits ?? 1 },
-              (_, i) => steps[i % steps.length]
-            )
-          : [steps[cast % steps.length]]
+          ? Array.from({ length: move.hits ?? 1 }, (_, i) => stepAt(steps, i))
+          : [stepAt(steps, cast)]
       for (const step of done) {
         const [list, next] = step.split('>').map((part) => part.trim())
         if (next) state = next === '-' ? '' : next
         for (const item of list.split(',').filter((item) => item.trim()))
-          for (const [path, count] of readItem(item, display, context)) {
+          for (const [path, count] of readItem(
+            item,
+            character,
+            display,
+            context
+          )) {
             const id = path.join('.')
             const hit = hits.get(id) ?? { path, count: 0, moves: [] }
             hit.count += count * move.weight
@@ -116,12 +132,17 @@ export function readTurns(
   return {
     hits: [...hits.values()].map((hit) => ({
       ...hit,
-      count: Math.round(hit.count * 100) / 100,
+      count: Math.max(0, Math.round(hit.count * 100) / 100),
     })),
     noHits: [...noHits],
     guessed: [...guessed],
   }
 }
+
+const stepAt = (steps: string[], i: number) =>
+  steps.at(-1) === '='
+    ? steps[Math.min(i, steps.length - 2)]
+    : steps[i % steps.length]
 
 /** The state a character ends up in, for a move that takes it early */
 function lastState(
@@ -225,33 +246,79 @@ function defaultSteps(
 const notDamage = /heal|shield|absorption|regen|_$|disp$|dmgInc|eleMas|hp|def/i
 
 const itemPattern =
-  /^(\w+)\.([\w{}]+)(?:\*([\d.]+))?(?:\/(\d+)s)?(?:\?(\w+))?(?:@C(<?)(\d))?$/
+  /^(\w+)\.([\w{}]+)(?:\*(-?[\d.]+)(#)?)?(?:\/(\d+)s)?(?:\?(\+?\w+))?(?:@C(<?)(\d)(?:-(\d))?)?((?:[!&][\w.]+)*)$/
 const swirlElements = ['pyro', 'hydro', 'electro', 'cryo']
+
+const readRules = (rules: string) =>
+  [...rules.matchAll(/([!&])([\w.]+)/g)].map(([, sign, name]) => ({
+    name,
+    wanted: sign === '&',
+  }))
 
 function readItem(
   item: string,
+  character: CharacterKey,
   display: Sections,
-  { team, constellation, seconds }: MoveContext
+  { team, constellation, seconds, active = [] }: MoveContext
 ): [ComboHit['path'], number][] {
   const match = item.trim().match(itemPattern)
   if (!match) throw new Error(`Unreadable hit: ${item}`)
-  const [, section, name, count, duration, only, compare, needed] = match
-  if (needed && constellation < Number(needed) !== (compare === '<')) return []
+  const [, section, name, count, perElement, duration, only, below] = match
+  const [from, to, rules] = match.slice(8)
+  if (from && constellation < Number(from) !== (below === '<')) return []
+  if (to && constellation > Number(to)) return []
+  const isActive = readRules(rules).every(
+    ({ name, wanted }) => active.includes(name) === wanted
+  )
+  if (!isActive) return []
 
   const elements = swirlElements.filter((element) => inTeam(team, element))
   const names = name.includes('{ele}')
     ? elements.map((element) => name.replace('{ele}', element))
     : [name]
+  const happens = !only || canHappen(only, character, team)
   return names.map((name) => {
     const node = display[section]?.[name]
     const total = count === undefined ? (node?.info?.multi ?? 1) : Number(count)
+    const times = perElement ? Math.min(3, elements.length) / 3 : 1
     const share =
       duration && seconds ? Math.min(1, seconds / Number(duration)) : 1
     // The others stay at 0, for a player who knows better
-    const happens =
-      !only || only === firstElement(team) || only === lunarReaction(team)
-    return [[section, name], happens ? (total * share) / names.length : 0]
+    return [
+      [section, name],
+      happens ? (total * times * share) / names.length : 0,
+    ]
   })
+}
+
+function canHappen(
+  only: string,
+  character: CharacterKey,
+  team: CharacterKey[]
+): boolean {
+  const others = team.filter((key) => key !== character)
+  if (only.startsWith('+')) return inTeam(others, only.slice(1))
+  switch (only) {
+    case 'swirl':
+      return swirlElements.some((element) => inTeam(others, element))
+    case 'reaction':
+      return [...swirlElements, 'dendro'].some(
+        (element) =>
+          element !== getCharEle(character) && inTeam(others, element)
+      )
+  }
+  return only === firstElement(team) || only === lunarReaction(team)
+}
+
+/** The hits and conditions that decide what the moves of a character do */
+export function watchedBy(character: CharacterKey): string[] {
+  const steps = Object.entries(table[character] ?? {}).flatMap(
+    ([key, steps]) => (key === 'later' ? [] : steps)
+  )
+  const rules = steps
+    .flatMap((step) => step.split('>')[0].split(','))
+    .flatMap((item) => readRules(item.trim().match(itemPattern)?.at(-1) ?? ''))
+  return [...new Set(rules.map(({ name }) => name))]
 }
 
 const inTeam = (team: CharacterKey[], element: string) =>
@@ -275,18 +342,21 @@ export function allTableHits() {
     Object.entries(moves ?? {}).flatMap(([key, steps]) =>
       key === 'later'
         ? []
-        : [steps].flat().flatMap((step) =>
-            step
-              .split('>')[0]
-              .split(',')
-              .filter((item) => item.trim())
-              .map((item) => ({
-                character: character as CharacterKey,
-                key,
-                item: item.trim(),
-                match: item.trim().match(itemPattern),
-              }))
-          )
+        : [steps]
+            .flat()
+            .filter((step) => step !== '=')
+            .flatMap((step) =>
+              step
+                .split('>')[0]
+                .split(',')
+                .filter((item) => item.trim())
+                .map((item) => ({
+                  character: character as CharacterKey,
+                  key,
+                  item: item.trim(),
+                  match: item.trim().match(itemPattern),
+                }))
+            )
     )
   )
 }

@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
-import { allTableHits, characterDisplay, readTurns } from './moves'
+import { allTableHits, characterDisplay, readTurns, watchedBy } from './moves'
 import { characterFinder, readCombo } from './notation'
 
 const find = characterFinder(
@@ -12,7 +12,8 @@ const read = (
   {
     constellation = 0,
     seconds,
-  }: { constellation?: number; seconds?: number } = {}
+    active,
+  }: { constellation?: number; seconds?: number; active?: string[] } = {}
 ) => {
   const turns = readCombo(text, find)
   const team = turns.flatMap(({ character }) => character ?? [])
@@ -20,7 +21,7 @@ const read = (
   const { hits, noHits, guessed } = readTurns(
     character,
     turns.filter((turn) => turn.character === character),
-    { team, constellation, seconds }
+    { team, constellation, seconds, active }
   )
   return {
     hits: Object.fromEntries(
@@ -46,6 +47,15 @@ describe('the table of moves', () => {
     expect(
       wrong.map(({ character, key, item }) => `${character} ${key}: ${item}`)
     ).toEqual([])
+  })
+  it('only looks at hits that META knows', () => {
+    const wrong = allCharacterKeys.flatMap((character) =>
+      watchedBy(character).filter((name) => {
+        const [section, key] = name.split('.')
+        return key && !characterDisplay(character)[section]?.[key]
+      })
+    )
+    expect(wrong).toEqual([])
   })
   it('reads the basic moves of every character', () => {
     const problems = allCharacterKeys.flatMap((key) => {
@@ -113,5 +123,44 @@ describe('readTurns', () => {
       'skill.protectDmg': 1,
     })
     expect(read('Hu Tao N5').hits['normal.5']).toBe(1)
+  })
+  it('counts the boosted hits instead when their condition is ticked', () => {
+    const team = 'Yae EEE > Shenhe E'
+    expect(read(team).hits).toMatchObject({ 'skill.dmg3': 15 })
+    expect(read(team, { active: ['lockedPassive.dmg3'] }).hits).toMatchObject({
+      'skill.dmg3': 15,
+      'lockedPassive.dmg3': 9,
+      'lockedPassive.dmg': 9,
+      'passive1.stellarDmg': 3,
+    })
+    // Without Cryo there is no Superconduct, so only the longer duration
+    expect(
+      read('Yae E > Bennett E', { active: ['lockedPassive.dmg3'] }).hits
+    ).toMatchObject({ 'skill.dmg3': 8, 'lockedPassive.dmg3': 0 })
+
+    expect(read('Cyno Q E').hits).toMatchObject({ 'passive1.boltDmg': 3 })
+    expect(
+      read('Cyno Q E', { active: ['passive1.boltStellarDmg'] }).hits
+    ).toEqual({ 'skill.riteDmg': 1, 'passive1.boltStellarDmg': 3 })
+  })
+  it('counts hits that need teammates', () => {
+    expect(read('Ineffa E > Furina E').hits['passive1.dmg']).toBe(10)
+    expect(read('Ineffa E > Bennett E').hits['passive1.dmg']).toBe(0)
+    expect(read('Fischl E > Nahida E').hits['passive2.dmg']).toBe(10)
+    expect(read('Fischl E > Yae E').hits['passive2.dmg']).toBe(0)
+    expect(read('Chasca E A > Furina E > Bennett E').hits).toMatchObject({
+      'skill.shellDmg': 2.33,
+      'skill.shiningShellDmg_hydro': 1.83,
+    })
+  })
+  it('replaces only the first hit', () => {
+    expect(read('Mualani E 3[N1]', { constellation: 1 }).hits).toMatchObject({
+      'constellation1.surgingDmg': 1,
+      'skill.surgingDmg': 2,
+    })
+    expect(read('Mualani E 3[N1]', { constellation: 6 }).hits).toEqual({
+      'constellation1.surgingDmg': 3,
+      'skill.basicDmg': 0,
+    })
   })
 })
