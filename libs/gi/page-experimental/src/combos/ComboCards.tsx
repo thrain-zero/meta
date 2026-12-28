@@ -65,6 +65,14 @@ export function ReadyCombos() {
           ? t('experimental.combosDesc', { name })
           : t('experimental.combosNone', { name })}
       </Typography>
+      {!!combos.length && (
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
+        >
+          {t('experimental.combosKey')}
+        </Typography>
+      )}
       {!!combos.length && statsOnly && (
         <Alert severity="info" sx={{ mb: 1.5 }}>
           {t('experimental.combosStatsOnly')}
@@ -184,6 +192,10 @@ function ComboCard({
           {selected ? t('experimental.comboUsed') : t('experimental.comboUse')}
         </Button>
       </Box>
+      <Notes
+        title={t('experimental.comboConditions')}
+        notes={combo.conditions}
+      />
       {constellation < minConstellation && (
         <Typography variant="body2" sx={{ color: 'warning.main' }}>
           {t('experimental.comboNeeds', { count: minConstellation })}
@@ -232,8 +244,12 @@ function ComboCard({
                           : undefined,
                     }}
                   >
-                    {hit.weight} × {hit.info?.name}
-                    {hit.info?.textSuffix && <> {hit.info.textSuffix}</>}
+                    {hit.weight} ×{' '}
+                    {hit.description || (
+                      <>
+                        {hit.info?.name} {hit.info?.textSuffix}
+                      </>
+                    )}
                   </Box>{' '}
                   <ReactionText reaction={hit.reaction} />
                   {!!Object.keys(hit.bonusStats).length && (
@@ -244,14 +260,6 @@ function ComboCard({
                             `${KeyMap.getStr(key) ?? key} +${value}${getUnitStr(key)}`
                         )
                         .join(', ')}
-                    </Typography>
-                  )}
-                  {hit.description && (
-                    <Typography
-                      variant="body2"
-                      sx={{ color: 'text.secondary' }}
-                    >
-                      {hit.description}
                     </Typography>
                   )}
                 </Box>
@@ -270,10 +278,6 @@ function ComboCard({
               </Box>
             ))}
           </Box>
-          <Notes
-            title={t('experimental.comboConditions')}
-            notes={combo.conditions}
-          />
           <Notes
             title={t('experimental.comboAssumptions')}
             notes={combo.assumptions}

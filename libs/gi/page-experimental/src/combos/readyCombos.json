@@ -1,1 +1,1013 @@
-[]
+[
+  {
+    "id": "HuTaoVape1",
+    "character": "HuTao",
+    "minConstellation": 1,
+    "team": ["HuTao", "Xingqiu", "Yelan", "Zhongli"],
+    "rotation": "Xingqiu Q E N2 > Zhongli hE D N1 > Yelan Q E N3 > Hu Tao E 8[N2CD] (Q)",
+    "seconds": 20,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation"
+    ],
+    "conditions": [
+      "Hu Tao: Skill active (Paramita Papilio)",
+      "Hu Tao: HP at 50% or lower",
+      "Staff of Homa: HP below 50%, if you use it"
+    ],
+    "target": {
+      "name": "Hu Tao Vape, double Hydro",
+      "targets": [
+        {
+          "weight": 8.0,
+          "path": ["charged", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 5.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        },
+        {
+          "weight": 5.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 2.5,
+          "path": ["skill", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Blood Blossom",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 0.5,
+          "path": ["burst", "lowHpDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst below 50% HP",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 0.5,
+          "path": ["skill", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Blood Blossom"
+        }
+      ]
+    }
+  },
+  {
+    "id": "HuTaoVapeFurina1",
+    "character": "HuTao",
+    "minConstellation": 1,
+    "team": ["HuTao", "Furina", "Yelan", "Xilonen"],
+    "rotation": "Xilonen (Q) > Furina E D Q > Xilonen E N2 > Yelan (Q) N1 E N1 > Hu Tao E 8[N2CD] (Q) > Yelan (E) N2 > Xilonen (E) N2",
+    "seconds": 23,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "About 2 of 8 charged hits do not Vaporize in this team",
+      "Xilonen's healing keeps Hu Tao above 50% HP"
+    ],
+    "conditions": [
+      "Hu Tao: Skill active (Paramita Papilio)",
+      "Hu Tao: leave the below 50% HP bonus OFF, because Furina and Xilonen heal her above it in this team (the same for Staff of Homa)",
+      "Furina: Burst buff, about 300 Fanfare or your own number",
+      "Xilonen: RES shred for Pyro"
+    ],
+    "target": {
+      "name": "Hu Tao Vape, with Furina",
+      "targets": [
+        {
+          "weight": 6.0,
+          "path": ["charged", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 5.2,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit"
+        },
+        {
+          "weight": 5.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        },
+        {
+          "weight": 3.3,
+          "path": ["skill", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Blood Blossom",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 2.8,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 2.0,
+          "path": ["charged", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack"
+        },
+        {
+          "weight": 0.7,
+          "path": ["burst", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst",
+          "reaction": "vaporize"
+        }
+      ]
+    }
+  },
+  {
+    "id": "YoimiyaVape1",
+    "character": "Yoimiya",
+    "team": ["Yoimiya", "Furina", "Yelan", "Xilonen"],
+    "rotation": "Xilonen (Q) > Furina E D Q > Xilonen E N2 > Yelan (Q) N1 E N1 > Yoimiya E 3[N5] > Yelan (E) N2",
+    "seconds": 21,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "Three full strings of five Normal Attacks inside one Skill",
+      "Her Burst is not used"
+    ],
+    "conditions": [
+      "Yoimiya: Skill active",
+      "Yoimiya: first passive stacks at their maximum",
+      "Furina: Burst buff",
+      "Xilonen: RES shred for Pyro"
+    ],
+    "target": {
+      "name": "Yoimiya Vape",
+      "targets": [
+        {
+          "weight": 6.0,
+          "path": ["normal", "3"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N4 hit"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "2"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N3 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "4"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N5 hit",
+          "reaction": "vaporize"
+        }
+      ]
+    }
+  },
+  {
+    "id": "MualaniVape1",
+    "character": "Mualani",
+    "team": ["Mualani", "Mavuika", "Xilonen", "Sucrose"],
+    "rotation": "Mualani N1 > Xilonen E N2 > Sucrose E > Mavuika E (Q) > Mualani E, 3 Surging Bites (Q)",
+    "seconds": 19,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "All three Surging Bites have full stacks and Vaporize"
+    ],
+    "conditions": [
+      "Mualani: second passive at 3 stacks",
+      "Mavuika: off-field ring and Burst buff",
+      "Xilonen: RES shred"
+    ],
+    "target": {
+      "name": "Mualani Vape",
+      "targets": [
+        {
+          "weight": 3.0,
+          "path": ["skill", "surgingDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Surging Bite",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 0.5,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 0.5,
+          "path": ["burst", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 0.5,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        }
+      ]
+    }
+  },
+  {
+    "id": "AlhaithamSpread1",
+    "character": "Alhaitham",
+    "team": ["Alhaitham", "Nahida", "YaeMiko", "Zhongli"],
+    "rotation": "Yae 3[E] > Zhongli hE D > Nahida E Q > Alhaitham hEP N2CD N3C > Yae 3[E] > Zhongli hE D > Alhaitham Q > Nahida E > Alhaitham N3D N3CD 2[N3D] N3",
+    "seconds": 28,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "About half of the mirror hits trigger Spread"
+    ],
+    "conditions": [
+      "Alhaitham: mirrors active",
+      "Nahida: EM buff inside her Burst",
+      "Weapon stacks after hitting"
+    ],
+    "target": {
+      "name": "Alhaitham Spread",
+      "targets": [
+        {
+          "weight": 11.0,
+          "path": ["skill", "mirrorDmg1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Mirror hit",
+          "reaction": "spread"
+        },
+        {
+          "weight": 11.0,
+          "path": ["skill", "mirrorDmg1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Mirror hit"
+        },
+        {
+          "weight": 7.0,
+          "path": ["normal", "2"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N3 hit"
+        },
+        {
+          "weight": 6.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        },
+        {
+          "weight": 5.0,
+          "path": ["normal", "2"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N3 hit",
+          "reaction": "spread"
+        },
+        {
+          "weight": 4.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit"
+        },
+        {
+          "weight": 3.0,
+          "path": ["charged", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack",
+          "reaction": "spread"
+        },
+        {
+          "weight": 3.0,
+          "path": ["charged", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit",
+          "reaction": "spread"
+        },
+        {
+          "weight": 2.0,
+          "path": ["burst", "instanceDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst hit",
+          "reaction": "spread"
+        },
+        {
+          "weight": 2.0,
+          "path": ["burst", "instanceDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst hit"
+        },
+        {
+          "weight": 1.0,
+          "path": ["skill", "rushDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Rush",
+          "reaction": "spread"
+        },
+        {
+          "weight": 1.0,
+          "path": ["plunging", "low"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Low plunge",
+          "reaction": "spread"
+        },
+        {
+          "weight": 1.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit",
+          "reaction": "spread"
+        }
+      ]
+    }
+  },
+  {
+    "id": "SkirkFreeze1",
+    "character": "Skirk",
+    "team": ["Skirk", "Furina", "Escoffier", "Shenhe"],
+    "rotation": "Furina E D Q > Escoffier E Q > Shenhe hE Q > Skirk E N5 D N2 Q N5 D N5 C N5",
+    "seconds": 29,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "Her Burst here is the short one that only gives a buff, so it has no hit of its own",
+      "Extra damage from Shenhe's quills is not in the numbers"
+    ],
+    "conditions": [
+      "Skirk: Death's Crossing at 3 stacks",
+      "Skirk: Burst buff after absorbing rifts",
+      "Furina: Burst buff",
+      "Escoffier: RES shred",
+      "Shenhe: RES shred and Cryo buffs"
+    ],
+    "target": {
+      "name": "Skirk Freeze",
+      "targets": [
+        {
+          "weight": 8.0,
+          "path": ["skill", "2"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N3 hit (Skill stance)"
+        },
+        {
+          "weight": 8.0,
+          "path": ["skill", "3"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N4 hit (Skill stance)"
+        },
+        {
+          "weight": 5.0,
+          "path": ["skill", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit (Skill stance)"
+        },
+        {
+          "weight": 5.0,
+          "path": ["skill", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit (Skill stance)"
+        },
+        {
+          "weight": 4.0,
+          "path": ["skill", "4"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N5 hit (Skill stance)"
+        },
+        {
+          "weight": 3.0,
+          "path": ["skill", "chargedDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack (Skill stance)"
+        }
+      ]
+    }
+  },
+  {
+    "id": "AyakaFreeze1",
+    "character": "KamisatoAyaka",
+    "team": ["KamisatoAyaka", "Furina", "Escoffier", "Shenhe"],
+    "rotation": "Furina E D Q > Escoffier E Q > Shenhe Q E > Ayaka E D N1 Q N1CD 2[N2C] > Shenhe N2 E > Ayaka E D N1C",
+    "seconds": 20,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "All 19 cutting hits of the Burst land, so the enemy has to stay in it",
+      "Extra damage from Shenhe's quills is not in the numbers"
+    ],
+    "conditions": [
+      "Ayaka: Cryo infusion after her dash, and its Cryo DMG bonus",
+      "Furina: Burst buff",
+      "Escoffier: RES shred",
+      "Shenhe: RES shred and Cryo buffs"
+    ],
+    "target": {
+      "name": "Ayaka Freeze",
+      "targets": [
+        {
+          "weight": 19.0,
+          "path": ["burst", "cutting"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst cut"
+        },
+        {
+          "weight": 12.0,
+          "path": ["charged", "dmg1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack"
+        },
+        {
+          "weight": 5.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        },
+        {
+          "weight": 2.0,
+          "path": ["skill", "press"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Skill"
+        },
+        {
+          "weight": 2.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit"
+        },
+        {
+          "weight": 1.0,
+          "path": ["burst", "bloom"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst final hit"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ArlecchinoVape1",
+    "character": "Arlecchino",
+    "team": ["Arlecchino", "Bennett", "Xilonen", "Yelan"],
+    "rotation": "Arlecchino E > Bennett E > Xilonen E N2 > Yelan E (Q) > Bennett (Q) N1 > Arlecchino N3 C 5[N3D] N1",
+    "seconds": 16,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "Bond of Life drops while she attacks, 105% is the average that matched the simulation"
+    ],
+    "conditions": [
+      "Arlecchino: Bond of Life at 105% of max HP",
+      "Bennett: Burst ATK buff",
+      "Xilonen: RES shred for Pyro"
+    ],
+    "target": {
+      "name": "Arlecchino Vape",
+      "targets": [
+        {
+          "weight": 6.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit"
+        },
+        {
+          "weight": 5.5,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "2"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N3 hit"
+        },
+        {
+          "weight": 3.0,
+          "path": ["normal", "2"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N3 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 1.5,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 1.0,
+          "path": ["skill", "sigilDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Sigil hit"
+        },
+        {
+          "weight": 1.0,
+          "path": ["charged", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 0.5,
+          "path": ["skill", "spikeDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Skill spike"
+        },
+        {
+          "weight": 0.5,
+          "path": ["skill", "finalDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Skill final hit"
+        },
+        {
+          "weight": 0.5,
+          "path": ["skill", "spikeDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Skill spike",
+          "reaction": "vaporize"
+        },
+        {
+          "weight": 0.5,
+          "path": ["skill", "finalDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Skill final hit",
+          "reaction": "vaporize"
+        }
+      ]
+    }
+  },
+  {
+    "id": "NeuvilletteFurina1",
+    "character": "Neuvillette",
+    "team": ["Neuvillette", "Furina", "KaedeharaKazuha", "Xilonen"],
+    "rotation": "Neuvillette E > Furina E D N1 > Xilonen E Q N2 > Kazuha tEP Q > Furina Q > Neuvillette C E C Q > Xilonen E N2 > Kazuha tEP > Neuvillette 2[C]",
+    "seconds": 31,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "Four charged attacks with 8 hits each"
+    ],
+    "conditions": [
+      "Neuvillette: first passive at 2 stacks (the simulated average is a little under that)",
+      "Neuvillette: second passive at the HP you play with",
+      "Furina: Burst buff",
+      "Xilonen and Kazuha: RES shred and Hydro DMG buff"
+    ],
+    "target": {
+      "name": "Neuvillette Hypercarry with Furina",
+      "targets": [
+        {
+          "weight": 32.0,
+          "path": ["charged", "judgmentDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Equitable Judgment hit"
+        },
+        {
+          "weight": 2.0,
+          "path": ["burst", "waterfallDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst waterfall"
+        },
+        {
+          "weight": 1.0,
+          "path": ["skill", "skillDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Skill"
+        },
+        {
+          "weight": 1.0,
+          "path": ["skill", "thornDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Spiritbreath Thorn"
+        },
+        {
+          "weight": 1.0,
+          "path": ["burst", "skillDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst"
+        }
+      ]
+    }
+  },
+  {
+    "id": "KinichBurning1",
+    "character": "Kinich",
+    "team": ["Kinich", "Emilie", "Mavuika", "Bennett"],
+    "rotation": "Emilie E or Q > Mavuika E or Q > Bennett (Q) E > Kinich shE 5[N2 shE], Q once in between",
+    "seconds": 25,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "Burning damage is not included",
+      "He fires 4 or 5 cannons per rotation"
+    ],
+    "conditions": [
+      "Kinich: Hunter's Experience at 1 stack",
+      "Mavuika: Burst buff",
+      "Bennett: Burst ATK buff",
+      "Deepwood Memories on Emilie: Dendro RES shred"
+    ],
+    "target": {
+      "name": "Kinich Burning",
+      "targets": [
+        {
+          "weight": 21.3,
+          "path": ["skill", "shotDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Loop Shot"
+        },
+        {
+          "weight": 4.7,
+          "path": ["skill", "cannonDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Scalespiker Cannon"
+        },
+        {
+          "weight": 3.7,
+          "path": ["burst", "laserDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst dragon breath"
+        },
+        {
+          "weight": 0.7,
+          "path": ["burst", "skillDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ClorindeAggravate1",
+    "character": "Clorinde",
+    "team": ["Clorinde", "Nahida", "Fischl", "KaedeharaKazuha"],
+    "rotation": "Nahida E > Fischl E or (Q) > Kazuha tEP (Q) > Nahida (Q) > Clorinde E 6[N3E] (Q)",
+    "seconds": 22,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "One rotation starts with Fischl's Skill, the next with her Burst"
+    ],
+    "conditions": [
+      "Clorinde: first passive at 3 stacks",
+      "Clorinde: second passive at 2 stacks",
+      "Nahida: EM buff inside her Burst",
+      "Kazuha: Electro DMG buff and RES shred"
+    ],
+    "target": {
+      "name": "Clorinde Aggravate",
+      "targets": [
+        {
+          "weight": 12.0,
+          "path": ["skill", "thrust3Dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Lunge at 100% Bond or more"
+        },
+        {
+          "weight": 8.7,
+          "path": ["skill", "piercingDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Piercing shot"
+        },
+        {
+          "weight": 7.3,
+          "path": ["skill", "piercingDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Piercing shot",
+          "reaction": "aggravate"
+        },
+        {
+          "weight": 6.0,
+          "path": ["skill", "thrust3Dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Lunge at 100% Bond or more",
+          "reaction": "aggravate"
+        },
+        {
+          "weight": 2.3,
+          "path": ["burst", "skillDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst"
+        },
+        {
+          "weight": 1.5,
+          "path": ["burst", "skillDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst",
+          "reaction": "aggravate"
+        },
+        {
+          "weight": 1.4,
+          "path": ["skill", "normalDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Normal shot"
+        },
+        {
+          "weight": 1.0,
+          "path": ["skill", "bladeDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Surging Blade"
+        },
+        {
+          "weight": 0.7,
+          "path": ["skill", "normalDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Normal shot",
+          "reaction": "aggravate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "NaviaFurina1",
+    "character": "Navia",
+    "team": ["Navia", "Furina", "Xilonen", "Bennett"],
+    "rotation": "Xilonen E N2 (Q) > Furina E D Q > Bennett (Q) E > Navia (Q) E N3D N2 > Bennett E > Navia E N3D N2 > Xilonen (E) N2",
+    "seconds": 22,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "Both Skills hit with all 11 shards",
+      "4 Crystal Shrapnel per Skill is the simulated average"
+    ],
+    "conditions": [
+      "Navia: 4 Crystal Shrapnel and all 11 shards hit",
+      "Navia: Geo infusion after her Skill",
+      "Furina: Burst buff",
+      "Bennett: Burst ATK buff",
+      "Xilonen: RES shred for Geo"
+    ],
+    "target": {
+      "name": "Navia With Furina",
+      "targets": [
+        {
+          "weight": 11.3,
+          "path": ["burst", "supportDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst support shot"
+        },
+        {
+          "weight": 6.0,
+          "path": ["normal", "2"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N3 hit"
+        },
+        {
+          "weight": 4.0,
+          "path": ["normal", "0"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N1 hit"
+        },
+        {
+          "weight": 4.0,
+          "path": ["normal", "1"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "N2 hit"
+        },
+        {
+          "weight": 2.0,
+          "path": ["skill", "totalShardDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Skill, all shards"
+        },
+        {
+          "weight": 1.0,
+          "path": ["skill", "bladeDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Surging Blade"
+        },
+        {
+          "weight": 0.7,
+          "path": ["burst", "skillDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Burst"
+        }
+      ]
+    }
+  },
+  {
+    "id": "VaresaOverload1",
+    "character": "Varesa",
+    "team": ["Varesa", "Mavuika", "Chevreuse", "Iansan"],
+    "rotation": "Varesa ECP > Chevreuse (Q) hE > Iansan E (Q) > Mavuika E or Q > Varesa 4[ECP (sQ)]",
+    "seconds": 17,
+    "assumptions": [
+      "One enemy that stands still, level 90, talents 9, averaged over about 20 to 50 simulated rotations",
+      "Weights are average hits per rotation, so half numbers mean a hit that happens every other rotation",
+      "High plunges",
+      "Overloaded damage is not included"
+    ],
+    "conditions": [
+      "Varesa: first passive active after her Skill",
+      "Varesa: second passive at 1 stack",
+      "Chevreuse: RES shred and ATK buff",
+      "Iansan: Burst ATK buff",
+      "Mavuika: Burst buff"
+    ],
+    "target": {
+      "name": "Varesa Overloaded",
+      "targets": [
+        {
+          "weight": 3.0,
+          "path": ["plunging", "high"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "High plunge"
+        },
+        {
+          "weight": 3.0,
+          "path": ["charged", "dmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack"
+        },
+        {
+          "weight": 2.0,
+          "path": ["skill", "fpRushDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Rush (Fiery Passion)"
+        },
+        {
+          "weight": 2.0,
+          "path": ["plunging", "fphigh"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "High plunge (Fiery Passion)"
+        },
+        {
+          "weight": 1.8,
+          "path": ["skill", "rushDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Rush"
+        },
+        {
+          "weight": 1.2,
+          "path": ["burst", "volcanoDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Volcano Kablam"
+        },
+        {
+          "weight": 0.2,
+          "path": ["burst", "fpKickDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Flying Kick"
+        },
+        {
+          "weight": 2.0,
+          "path": ["charged", "fpDmg"],
+          "hitMode": "avgHit",
+          "bonusStats": {},
+          "description": "Charged Attack (Fiery Passion)"
+        }
+      ]
+    }
+  }
+]
