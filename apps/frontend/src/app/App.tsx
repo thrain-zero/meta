@@ -27,6 +27,9 @@ const PageCharacters = page(
   () => import('@genshin-optimizer/gi/page-characters')
 )
 const PageTeams = page(() => import('@genshin-optimizer/gi/page-teams'))
+const PageExperimental = page(
+  () => import('@genshin-optimizer/gi/page-experimental')
+)
 const PageTeam = page(() => import('@genshin-optimizer/gi/page-team'))
 
 export default function App() {
@@ -74,6 +77,10 @@ export default function App() {
                     </Route>
                     <Route path="/archive/*" element={<PageArchive />} />
                     <Route path="/help" element={<PageHelp />} />
+                    <Route
+                      path="/experimental/*"
+                      element={<PageExperimental />}
+                    />
                     <Route path="/doc/*" element={<PageDocumentation />} />
                     <Route path="/scanner" element={<PageScanner />} />
                     {/* There used to be one for artifacts and one for weapons */}

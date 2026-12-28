@@ -42,11 +42,23 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom'
+import BuildDropdown from './BuildDropdown'
 import type { BuildTcContexObj, SetBuildTcAction } from './BuildTcContext'
 import { BuildTcContext } from './BuildTcContext'
 import Content from './CharacterDisplay/Content'
+import { LoadoutDropdown } from './LoadoutDropdown'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamSetting from './TeamSetting'
+
+// For the Experimental page, which has its own copy of the Team tab
+export {
+  BuildDropdown,
+  type BuildTcContexObj,
+  BuildTcContext,
+  Content as CharacterContent,
+  LoadoutDropdown,
+  type SetBuildTcAction,
+}
 
 export default function PageTeam() {
   const database = useDatabase()

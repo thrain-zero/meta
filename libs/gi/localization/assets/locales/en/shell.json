@@ -5,6 +5,7 @@
     "inventory": "Inventory",
     "reference": "Reference",
     "help": "Help",
+    "experimental": "Experimental",
     "more": "More"
   },
   "common": {
@@ -24,6 +25,9 @@
     "cryo": "Cryo",
     "dendro": "Dendro",
     "physical": "Physical"
+  },
+  "experimental": {
+    "desc": "A copy of the Teams page for trying out new things. It uses the same teams, so changes to a team show on both pages."
   },
   "theme": {
     "label": "Appearance",

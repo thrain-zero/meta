@@ -52,16 +52,16 @@
       "@genshin-optimizer/gi/art-scanner": [
         "./libs/gi/art-scanner/src/index.ts"
       ],
-      "@genshin-optimizer/gi/assets-data": ["./libs/gi/assets-data/src/index.ts"],
+      "@genshin-optimizer/gi/assets-data": [
+        "./libs/gi/assets-data/src/index.ts"
+      ],
       "@genshin-optimizer/gi/assets": ["./libs/gi/assets/src/index.ts"],
       "@genshin-optimizer/gi/char-cards": ["./libs/gi/char-cards/src/index.ts"],
       "@genshin-optimizer/gi/consts": ["./libs/gi/consts/src/index.ts"],
       "@genshin-optimizer/gi/db": ["./libs/gi/db/src/index.ts"],
       "@genshin-optimizer/gi/db-ui": ["./libs/gi/db-ui/src/index.ts"],
       "@genshin-optimizer/gi/dm": ["./libs/gi/dm/src/index.ts"],
-      "@genshin-optimizer/gi/dm/mapping": [
-        "./libs/gi/dm/src/mapping/index.ts"
-      ],
+      "@genshin-optimizer/gi/dm/mapping": ["./libs/gi/dm/src/mapping/index.ts"],
       "@genshin-optimizer/gi/good": ["./libs/gi/good/src/index.ts"],
       "@genshin-optimizer/gi/i18n": ["./libs/gi/i18n/src/index.ts"],
       "@genshin-optimizer/gi/keymap": ["./libs/gi/keymap/src/index.ts"],
@@ -78,6 +78,9 @@
         "./libs/gi/page-characters/src/index.tsx"
       ],
       "@genshin-optimizer/gi/page-doc": ["./libs/gi/page-doc/src/index.tsx"],
+      "@genshin-optimizer/gi/page-experimental": [
+        "./libs/gi/page-experimental/src/index.tsx"
+      ],
       "@genshin-optimizer/gi/page-team": ["./libs/gi/page-team/src/index.tsx"],
       "@genshin-optimizer/gi/page-teams": [
         "./libs/gi/page-teams/src/index.tsx"

@@ -17,12 +17,19 @@ import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { brand } from '../brand'
 import { Wordmark } from './Logo'
-import { archive, help, mobileTabs, optimize, weapons } from './nav'
+import {
+  archive,
+  experimental,
+  help,
+  mobileTabs,
+  optimize,
+  weapons,
+} from './nav'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useCurrentPage, useInventoryCounts } from './useNavState'
 
 export const mobileNavHeight = 64
-const moreItems = [weapons, optimize, archive, help]
+const moreItems = [weapons, optimize, archive, help, experimental]
 
 export function MobileTopBar({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation('shell')

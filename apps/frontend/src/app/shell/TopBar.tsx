@@ -32,10 +32,10 @@ export function TopBar({ onSearch }: { onSearch: () => void }) {
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          columnGap: 1.5,
+          columnGap: { md: 0.75, lg: 1.5 },
           maxWidth: 1480,
           mx: 'auto',
-          px: { md: 2.5, lg: 4, xl: 6 },
+          px: { md: 1.5, lg: 4, xl: 6 },
         }}
       >
         <Box
@@ -59,7 +59,7 @@ export function TopBar({ onSearch }: { onSearch: () => void }) {
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'center',
-            gap: { md: 0, lg: 0.75, xl: 1.25 },
+            gap: { md: 0, lg: 0.25, xl: 1 },
             flex: 1,
           }}
         >
@@ -95,7 +95,8 @@ export function TopBar({ onSearch }: { onSearch: () => void }) {
             <Box
               component="kbd"
               sx={{
-                display: { md: 'none', lg: 'block' },
+                display: 'none',
+                '@media (min-width: 1400px)': { display: 'block' },
                 font: 'inherit',
                 fontSize: 11,
                 ml: 1,
@@ -126,8 +127,8 @@ function NavLink({ item }: { item: NavItem }) {
       sx={{
         position: 'relative',
         minHeight: { md: 60, lg: 70 },
-        px: { md: 1, lg: 1.5 },
-        fontSize: { md: '0.875rem', lg: '0.96875rem' },
+        px: { md: 0.65, lg: 1.25, xl: 1.5 },
+        fontSize: { md: '0.84375rem', lg: '0.96875rem' },
         fontWeight: 600,
         color: active ? tokens.accentText : tokens.textSoft,
         '&:hover': { color: tokens.accentText, bgcolor: tokens.tint },
