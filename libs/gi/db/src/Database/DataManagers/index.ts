@@ -87,6 +87,7 @@ import {
   initialWeapon,
 } from './WeaponDataManager'
 
+export * from './artSetChoice'
 export type {
   ArtifactData,
   ArtSetExclusion,

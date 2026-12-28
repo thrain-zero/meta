@@ -51,6 +51,7 @@ import {
 import { isValidElement, Suspense, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { ArtifactSetPicker } from '../ArtifactSetPicker'
 import { MemberHeader, MemberWeapon } from './MemberEditors'
 
 export function TeamBuffDisplay() {
@@ -204,6 +205,7 @@ export function TeammateDisplay({
             </CardThemed>
 
             <EquipmentRow loadoutDatum={loadoutDatum} />
+            {loadoutDatum.buildType !== 'tc' && <ArtifactSetPicker />}
             <MemberWeapon loadoutDatum={loadoutDatum} />
             <CharWeaponEffects />
             <CharArtifactEffects />

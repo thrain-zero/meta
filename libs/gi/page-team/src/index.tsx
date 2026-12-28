@@ -42,6 +42,7 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom'
+import { ArtifactSetPicker } from './ArtifactSetPicker'
 import BuildDropdown from './BuildDropdown'
 import type { BuildTcContexObj, SetBuildTcAction } from './BuildTcContext'
 import { BuildTcContext } from './BuildTcContext'
@@ -52,6 +53,7 @@ import TeamSetting from './TeamSetting'
 
 // For the Experimental page, which has its own copy of the Team tab
 export {
+  ArtifactSetPicker,
   BuildDropdown,
   type BuildTcContexObj,
   BuildTcContext,

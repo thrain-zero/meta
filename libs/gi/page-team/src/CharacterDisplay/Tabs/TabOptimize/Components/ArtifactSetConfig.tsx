@@ -73,17 +73,40 @@ import type { ReactNode } from 'react'
 import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
+/** The character's data as if every set was worn, to show its conditions */
+export function useAllSetsContext(): dataContextObj {
+  const dataContext = useContext(DataContext)
+  const {
+    teamChar: { key: charKey },
+  } = useContext(TeamCharacterContext)
+  return useMemo(
+    () => ({
+      ...dataContext,
+      data: new UIData(
+        {
+          ...dataContext.data.data[0],
+          artSet: objKeyMap(allArtifactSetKeys, (_) => constant(4)),
+          nonStacking: objKeyMap(allNonstackBuffs, () => constant(charKey)),
+        },
+        undefined
+      ),
+    }),
+    [charKey, dataContext]
+  )
+}
+
 export default function ArtifactSetConfig({
+  title,
   disabled,
 }: {
+  title?: string
   disabled?: boolean
 }) {
   const { t } = useTranslation(['page_character_optimize', 'sheet'])
   const { t: ts } = useTranslation('shell')
-  const dataContext = useContext(DataContext)
   const database = useDatabase()
   const {
-    teamChar: { key: charKey, conditional, optConfigId },
+    teamChar: { conditional, optConfigId },
     teamCharId,
   } = useContext(TeamCharacterContext)
   const { artSetExclusion } = useOptConfig(optConfigId)!
@@ -143,20 +166,7 @@ export default function ArtifactSetConfig({
       ).length,
     [conditional]
   )
-  const fakeDataContextObj = useMemo(
-    () => ({
-      ...dataContext,
-      data: new UIData(
-        {
-          ...dataContext.data.data[0],
-          artSet: objKeyMap(allArtifactSetKeys, (_) => constant(4)),
-          nonStacking: objKeyMap(allNonstackBuffs, () => constant(charKey)),
-        },
-        undefined
-      ),
-    }),
-    [charKey, dataContext]
-  )
+  const fakeDataContextObj = useAllSetsContext()
   const resetArtConds = useCallback(() => {
     const tconditional = Object.fromEntries(
       Object.entries(conditional).filter(
@@ -187,7 +197,7 @@ export default function ArtifactSetConfig({
   return (
     <>
       <OptionRow
-        title={ts('opt.sets')}
+        title={title ?? ts('opt.sets')}
         value={
           <>
             {allowTotals['2'] === allowTotals['4'] &&

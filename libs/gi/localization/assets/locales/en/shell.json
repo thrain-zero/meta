@@ -562,5 +562,23 @@
     "weapons_one": "{{count}} weapon",
     "weapons_other": "{{count}} weapons",
     "done": "Added {{characters}} (C0) and {{weapons}} (R1) at high levels. Click them on a team to set your own values."
+  },
+  "setPicker": {
+    "title": "Artifact sets for {{name}}",
+    "row": "Artifact sets",
+    "help": "Optimize only uses the sets you choose here. With none chosen, it tries every set. It is the same choice as on the Optimize page.",
+    "search": "Find a set",
+    "any": "Any set",
+    "some_one": "{{count}} set allowed",
+    "some_other": "{{count}} sets allowed",
+    "none": "No set allowed",
+    "clear": "Allow any set",
+    "two": "2-piece",
+    "four": "4-piece",
+    "owned": "You have {{slots}} of 5 slots",
+    "few": "Not enough of this set for {{num}} pieces yet",
+    "more": "Exclude sets, rainbow builds and more",
+    "noMatch": "No set has that name.",
+    "effects": "Switch on the effect that Optimize should count:"
   }
 }

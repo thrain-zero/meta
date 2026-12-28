@@ -18,6 +18,7 @@ import {
   useTeam,
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
+import { ArtifactSetPicker } from '@genshin-optimizer/gi/page-team'
 import type {
   CharacterSheet,
   DocumentSection,
@@ -204,6 +205,7 @@ export function TeammateDisplay({
             </CardThemed>
 
             <EquipmentRow loadoutDatum={loadoutDatum} />
+            {loadoutDatum.buildType !== 'tc' && <ArtifactSetPicker />}
             <MemberWeapon loadoutDatum={loadoutDatum} />
             <CharWeaponEffects />
             <CharArtifactEffects />
