@@ -18,7 +18,10 @@ import {
   useTeam,
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
-import type { CharacterSheet } from '@genshin-optimizer/gi/sheets'
+import type {
+  CharacterSheet,
+  DocumentSection,
+} from '@genshin-optimizer/gi/sheets'
 import {
   dataSetEffects,
   getArtSheet,
@@ -201,9 +204,9 @@ export function TeammateDisplay({
 
             <EquipmentRow loadoutDatum={loadoutDatum} />
             <MemberWeapon loadoutDatum={loadoutDatum} />
+            <CharWeaponEffects />
+            <CharArtifactEffects />
             <TeamBuffDisplay />
-            <CharArtifactCondDisplay />
-            <CharWeaponCondDisplay />
             <CharTalentCondDisplay />
           </Suspense>
         </CharacterContext.Provider>
@@ -256,30 +259,44 @@ function TcEquipmentRow({
     </CardThemed>
   )
 }
-function CharArtifactCondDisplay() {
-  const { data } = useContext(DataContext)
-  const sections = useMemo(
-    () =>
-      Object.entries(dataSetEffects(data)).flatMap(([setKey, setNums]) =>
-        setNums.flatMap((sn) => getArtSheet(setKey).setEffectDocument(sn) ?? [])
-      ),
-    [data]
-  )
-  if (!sections) return null
-  return <DocumentDisplay bgt="light" sections={sections} teamBuffOnly={true} />
-}
-function CharWeaponCondDisplay() {
+/**
+ * Everything the weapon does, with the conditions to turn on and off. These
+ * cards are narrow and stand below each other, so the name is only on the first.
+ */
+function CharWeaponEffects() {
   const {
     character: { key: charKey },
   } = useContext(CharacterContext)
   const { teamData } = useContext(DataContext)
-  const weaponSheet = teamData[charKey]!.weaponSheet
-  if (!weaponSheet.document) return null
+  return <Effects sections={teamData[charKey]!.weaponSheet.document} />
+}
+/** The same for each artifact set bonus that is active */
+function CharArtifactEffects() {
+  const { data } = useContext(DataContext)
+  const setEffects = useMemo(() => dataSetEffects(data), [data])
+  return Object.entries(setEffects).flatMap(([setKey, setNums]) =>
+    setNums.map((setNum) => (
+      <Effects
+        key={setKey + setNum}
+        sections={getArtSheet(setKey).setEffectDocument(setNum) ?? []}
+      />
+    ))
+  )
+}
+function Effects({ sections }: { sections: DocumentSection[] }) {
+  const { data } = useContext(DataContext)
+  // Some sets only have a title here, because their bonus isn't calculated
+  const shown = sections.filter(
+    (s) =>
+      ('fields' in s || 'states' in s || 'text' in s) &&
+      (!s.canShow || data.get(s.canShow).value)
+  )
+  const [first] = shown
   return (
     <DocumentDisplay
       bgt="light"
-      sections={weaponSheet.document}
-      teamBuffOnly={true}
+      sections={shown}
+      hideHeader={(section) => section !== first}
     />
   )
 }
