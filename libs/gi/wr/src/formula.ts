@@ -49,6 +49,7 @@ import {
   stringRead,
   subscript,
   sum,
+  threshold,
   unequal,
   unequalStr,
 } from './utils'
@@ -168,6 +169,12 @@ const inputBase = {
       ...allNonModStatNodes,
       /** Total Crit Rate capped to [0%, 100%] */
       cappedCritRate: read(undefined, info('critRate_')),
+      /**
+       * For an on-hit CRIT Rate bonus that is only there half of the time:
+       * half of the bonus. `critRate_` holds the average, so the hits are at
+       * `critRate_` plus this, or minus this. See `capCritRate`.
+       */
+      critRateSwing: read('add', info('critRate_')),
     }
   ),
 
@@ -251,6 +258,25 @@ markAccu('add', {
 base.atk.info = { ...info('atk'), prefix: 'base', pivot }
 delete total.critRate_.info!.pivot
 total.critRate_.info!.prefix = 'uncapped'
+
+/**
+ * CRIT Rate capped to [0%, 100%]. With a bonus that comes and goes, hits with
+ * and without it are capped separately and then averaged: what goes over 100%
+ * while the bonus is there doesn't make up for the time without it.
+ */
+export function capCritRate(critRate_: NumNode): NumNode {
+  const cap = (x: NumNode) => max(min(x, one), naught)
+  const swing = total.critRateSwing
+  return threshold(
+    swing,
+    0.0001,
+    sum(
+      prod(0.5, cap(sum(critRate_, swing))),
+      prod(0.5, cap(sum(critRate_, prod(-1, swing))))
+    ),
+    cap(critRate_)
+  )
+}
 
 // Nodes that are not used anywhere else but `common` below
 
@@ -355,7 +381,7 @@ const common: Data = {
       customBonus.stamina
     ),
 
-    cappedCritRate: max(min(total.critRate_, one), naught),
+    cappedCritRate: capCritRate(total.critRate_),
   },
 
   hit: {

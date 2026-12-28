@@ -152,9 +152,23 @@ const [siNodeDisp, siNode] = activeCharBuff(
   greaterEq(
     teamSize,
     4,
-    greaterEq(tally.cryo, 2, equal(condSI, 'on', percent(0.15)))
+    greaterEq(
+      tally.cryo,
+      2,
+      sum(
+        equal(condSI, 'on', percent(0.15)),
+        // The average of 15% half of the time
+        equal(condSI, 'half', percent(0.075))
+      )
+    )
   ),
   { path: 'critRate_' }
+)
+// Every character works this out for themselves, so it isn't a team buff
+const siSwing = greaterEq(
+  teamSize,
+  4,
+  greaterEq(tally.cryo, 2, equal(condSI, 'half', percent(0.075)))
 )
 const shatteringIce: IResonance = {
   name: tr('ShatteringIce.name'),
@@ -188,11 +202,12 @@ const shatteringIce: IResonance = {
       },
       states: {
         on: {
-          fields: [
-            {
-              node: siNodeDisp,
-            },
-          ],
+          name: trm('ShatteringIce.uptime100'),
+          fields: [{ node: siNodeDisp }],
+        },
+        half: {
+          name: trm('ShatteringIce.uptime50'),
+          fields: [{ node: siNodeDisp }],
         },
       },
     },
@@ -693,6 +708,9 @@ export const resonanceSheets: IResonance[] = [
 ]
 
 export const resonanceData = inferInfoMut({
+  total: {
+    critRateSwing: siSwing,
+  },
   teamBuff: {
     premod: {
       ...objMap(pcNodes, ([_nodeDisp, node]) => node),

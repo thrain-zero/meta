@@ -6,22 +6,10 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import { transformativeReactions } from '@genshin-optimizer/gi/keymap'
-import { input } from '../formula'
+import { capCritRate, input } from '../formula'
 import { info } from '../info'
 import type { Data, NumNode } from '../type'
-import {
-  data,
-  frac,
-  infoMut,
-  lookup,
-  max,
-  min,
-  naught,
-  one,
-  percent,
-  prod,
-  sum,
-} from '../utils'
+import { data, frac, infoMut, lookup, one, percent, prod, sum } from '../utils'
 
 export function specialReactionDmgNode(
   multiplier: NumNode,
@@ -41,20 +29,16 @@ export function specialReactionDmgNode(
     input.total[`${variant}_dmg_`]
   )
   const cappedCritRate_ = infoMut(
-    max(
-      min(
-        sum(
-          input.total.critRate_,
-          input.total[`${variant}_critRate_`],
-          input.total[`${resist}_critRate_`],
-          ...((variant === 'stellarconduct' || variant === 'stellarswirl') &&
-          resist === 'cryo'
-            ? [input.total[`${variant}_cryo_critRate_`]]
-            : [])
-        ),
-        one
-      ),
-      naught
+    capCritRate(
+      sum(
+        input.total.critRate_,
+        input.total[`${variant}_critRate_`],
+        input.total[`${resist}_critRate_`],
+        ...((variant === 'stellarconduct' || variant === 'stellarswirl') &&
+        resist === 'cryo'
+          ? [input.total[`${variant}_cryo_critRate_`]]
+          : [])
+      )
     ),
     {
       ...info('critRate_'),

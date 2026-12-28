@@ -1,4 +1,8 @@
 {
+  "ShatteringIce": {
+    "uptime100": "100% Cryo uptime",
+    "uptime50": "50% Cryo uptime"
+  },
   "SprawlingGreenery": {
     "cond2ele": "After triggering <pyro>Burning</pyro>, <spread>Quicken</spread>, <bloom>Bloom</bloom>, or <lunarbloom>Lunar-Bloom</lunarbloom> reactions",
     "cond3ele": "After triggering <aggravate>Aggravate</aggravate>, <spread>Spread</spread>, <hyperbloom>Hyperbloom</hyperbloom>, or <burgeon>Burgeon</burgeon> reactions"
