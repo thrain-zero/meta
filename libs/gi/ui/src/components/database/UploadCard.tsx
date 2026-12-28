@@ -62,7 +62,8 @@ export function UploadCard({
   const [filename, setFilename] = useState('')
   const [pasting, setPasting] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const [keepItems, setKeepItems] = useState(!!given)
+  // Most files only hold part of an inventory, so nothing is removed unless asked
+  const [keepItems, setKeepItems] = useState(true)
   const [keepChars, setKeepChars] = useState(true)
   const [ignoreDups, setIgnoreDups] = useState(false)
   const [saveError, setSaveError] = useState(false)
