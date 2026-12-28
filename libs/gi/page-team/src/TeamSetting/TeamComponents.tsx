@@ -37,6 +37,7 @@ import {
   FieldDisplayList,
   NodeFieldDisplay,
 } from '@genshin-optimizer/gi/ui'
+import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import {
   Accordion,
   AccordionDetails,
@@ -47,7 +48,7 @@ import {
   Skeleton,
   Typography,
 } from '@mui/material'
-import { Suspense, useContext, useMemo } from 'react'
+import { isValidElement, Suspense, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { MemberHeader, MemberWeapon } from './MemberEditors'
@@ -207,7 +208,7 @@ export function TeammateDisplay({
             <CharWeaponEffects />
             <CharArtifactEffects />
             <TeamBuffDisplay />
-            <CharTalentCondDisplay />
+            <CharTalentEffects />
           </Suspense>
         </CharacterContext.Provider>
       </DataContext.Provider>
@@ -259,10 +260,7 @@ function TcEquipmentRow({
     </CardThemed>
   )
 }
-/**
- * Everything the weapon does, with the conditions to turn on and off. These
- * cards are narrow and stand below each other, so the name is only on the first.
- */
+/** Everything the weapon does, with the conditions to turn on and off */
 function CharWeaponEffects() {
   const {
     character: { key: charKey },
@@ -283,6 +281,12 @@ function CharArtifactEffects() {
     ))
   )
 }
+function titleKey({ header }: DocumentSection): string | undefined {
+  const title = header?.title
+  return isValidElement<{ key18?: string }>(title)
+    ? title.props.key18
+    : undefined
+}
 function Effects({ sections }: { sections: DocumentSection[] }) {
   const { data } = useContext(DataContext)
   // Some sets only have a title here, because their bonus isn't calculated
@@ -291,28 +295,54 @@ function Effects({ sections }: { sections: DocumentSection[] }) {
       ('fields' in s || 'states' in s || 'text' in s) &&
       (!s.canShow || data.get(s.canShow).value)
   )
-  const [first] = shown
+  // The same title again, right below, takes space and says nothing new
+  const repeated = new Set(
+    shown.filter((s, i) => i && titleKey(s) === titleKey(shown[i - 1]))
+  )
   return (
     <DocumentDisplay
       bgt="light"
       sections={shown}
-      hideHeader={(section) => section !== first}
+      hideHeader={(section) => repeated.has(section)}
     />
   )
 }
-function CharTalentCondDisplay() {
+/**
+ * The talents' team buffs, and every condition to turn on or off. The numbers
+ * of the talents themselves are on the character's own page.
+ */
+function CharTalentEffects() {
   const {
     character: { key: charKey },
   } = useContext(CharacterContext)
-  const { teamData } = useContext(DataContext)
+  const { data, teamData } = useContext(DataContext)
   const characterSheet = teamData[charKey]!.characterSheet as CharacterSheet
   const charRegion = getCharStat(charKey).region
-  const sections = [
-    ...(charRegion === 'nodKrai'
-      ? []
-      : [MoonsignConditionalSection(charKey, characterSheet)]),
-    ...Object.values(characterSheet.talent).flatMap((sts) => sts.sections),
-  ]
-  if (!sections) return null
-  return <DocumentDisplay bgt="light" sections={sections} teamBuffOnly={true} />
+  const asc = data.get(input.asc).value
+  const constellation = data.get(input.constellation).value
+
+  const unlocked = (talentKey: string) => {
+    if (talentKey === 'passive1') return asc >= 1
+    if (talentKey === 'passive2') return asc >= 4
+    if (talentKey.startsWith('constellation'))
+      return constellation >= Number(talentKey.slice(-1))
+    return true
+  }
+  const sections = Object.entries(characterSheet.talent).flatMap(
+    ([talentKey, { sections }]) =>
+      sections.filter(
+        (section) =>
+          section.teamBuff || ('states' in section && unlocked(talentKey))
+      )
+  )
+  return (
+    <Effects
+      sections={[
+        ...(charRegion === 'nodKrai'
+          ? []
+          : [MoonsignConditionalSection(charKey, characterSheet)]),
+        ...sections,
+      ]}
+    />
+  )
 }

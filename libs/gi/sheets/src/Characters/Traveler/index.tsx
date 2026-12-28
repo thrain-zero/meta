@@ -1,3 +1,4 @@
+import { SqBadge } from '@genshin-optimizer/common/ui'
 import { objKeyMap } from '@genshin-optimizer/common/util'
 import type {
   CharacterKey,
@@ -214,23 +215,17 @@ export function travelerSheet(
     },
   ])
 
-  const fakeHeader = {
-    action: {
-      props: {
-        children: {
-          props: {
-            key18: 'passive',
-          },
-        },
-      },
-    },
-  } as IDocumentHeader
+  const passiveHeader: IDocumentHeader = {
+    title: ch('questBonusTitle'),
+    icon: null,
+    action: <SqBadge color="success">{st('talents.passive')}</SqBadge>,
+  }
   talent.passive = {
     name: ch('questBonusTitle'),
     img: '',
     sections: [
       {
-        header: fakeHeader,
+        header: passiveHeader,
         value: condBonusCanned,
         path: condBonusCannedPath,
         name: ch('bonusCanned'),
@@ -245,7 +240,7 @@ export function travelerSheet(
         },
       },
       {
-        header: fakeHeader,
+        header: passiveHeader,
         value: condBonusSkirk1,
         path: condBonusSkirk1Path,
         name: ch('bonusSkirk1'),
@@ -260,7 +255,7 @@ export function travelerSheet(
         },
       },
       {
-        header: fakeHeader,
+        header: passiveHeader,
         value: condBonusSkirk2,
         path: condBonusSkirk2Path,
         name: ch('bonusSkirk2'),
@@ -275,7 +270,7 @@ export function travelerSheet(
         },
       },
       {
-        header: fakeHeader,
+        header: passiveHeader,
         value: condBonusSkirk3,
         path: condBonusSkirk3Path,
         name: ch('bonusSkirk3'),
