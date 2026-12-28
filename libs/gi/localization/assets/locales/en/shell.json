@@ -91,6 +91,7 @@
         "burst": "Burst",
         "normal": "That many Normal Attacks in a row",
         "charged": "Charged Attack or aimed shot",
+        "spins": "Charged Attack with that many spins or slashes, F for the last hit",
         "plunge": "Plunge, low or high",
         "dash": "Dash, jump, walk. They cancel an animation and do no damage",
         "repeat": "Do it three times",
@@ -112,6 +113,14 @@
         "lockedPassive": "Locked Passive",
         "constellation": "C{{number}}"
       }
+    },
+    "popular": {
+      "title": "Popular combos for this team",
+      "desc": "Click one to put it in the combo box, then change it as you like. A combo you typed yourself moves down one box.",
+      "use": "Use",
+      "used": "In use",
+      "source": "Source: {{source}}.",
+      "own": "Put together by META, not a full rotation from a guide. Based on: {{source}}."
     },
     "team": {
       "title": "Optimize the whole team",

@@ -6,6 +6,9 @@ export interface TypedMove {
   key: string
   /** Normal Attacks only: how many hits of the string */
   hits?: number
+  /** Charged Attacks with spins or slashes, such as C8F, C2 and CF */
+  spins?: number
+  final?: boolean
   /** Below 1 for moves that are not done in every rotation */
   weight: number
 }
@@ -21,6 +24,10 @@ export interface TypedTurn {
   /** Parts that are not a move */
   unknown: string[]
 }
+
+/** The move as it is typed, such as N3 or C8F */
+export const moveLabel = ({ key, hits, spins, final }: TypedMove) =>
+  `${key}${hits ?? (spins || '')}${final ? 'F' : ''}`
 
 /** `typo`: also accept a name with a small mistake */
 export type FindCharacter = (
@@ -159,6 +166,16 @@ function readMove(text: string) {
     const hits = normal[1] ? Number(normal[1]) : 1
     return {
       moves: hits ? [{ key: 'N', hits, weight: 1 }] : [],
+      length: raw.length,
+    }
+  }
+  const spinning = text.match(/^(?:CA|C)(?:([1-9]\d?)(F?)|F)/i)
+  if (spinning) {
+    const [raw, count, final] = spinning
+    // CF is the last hit alone
+    const spins = Number(count ?? 0)
+    return {
+      moves: [{ key: 'C', spins, final: !count || !!final, weight: 1 }],
       length: raw.length,
     }
   }

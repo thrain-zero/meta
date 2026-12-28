@@ -41,6 +41,9 @@ import {
   useTypedCombos,
 } from './hooks'
 import type { TypedTurn } from './notation'
+import { moveLabel } from './notation'
+import { PopularCombos } from './PopularCombos'
+import { placePopular } from './teamCombos'
 import { trialDatabase } from './trialDatabase'
 import type {
   HitEdit,
@@ -72,6 +75,7 @@ export function TeamCombos({
 }) {
   const { t } = useTranslation('shell')
   const { store, combos } = useTypedCombos(teamId)
+  const team = useComboMembers(teamId, teamData)
   // There is always a box to type in
   const shown = combos.length
     ? combos
@@ -92,6 +96,13 @@ export function TeamCombos({
       >
         {t('experimental.typed.desc')}
       </Typography>
+      <PopularCombos
+        team={team.map(({ key }) => key)}
+        combos={shown}
+        onUse={(combo, popular) =>
+          store.set(teamId, placePopular(shown, combo, popular))
+        }
+      />
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {shown.map((combo, index) => (
           <ComboEditor
@@ -385,9 +396,8 @@ function Turn({ turn }: { turn: TypedTurn }) {
   const { character, name, moves, unknown } = turn
   // N3 N3 N3 is easier to check as 3× N3
   const groups: { label: string; count: number }[] = []
-  for (const { key, hits, weight } of moves) {
-    const move = `${key}${hits ?? ''}`
-    const label = weight === 1 ? move : `(${move})`
+  for (const move of moves) {
+    const label = move.weight === 1 ? moveLabel(move) : `(${moveLabel(move)})`
     const last = groups.at(-1)
     if (last?.label === label) last.count++
     else groups.push({ label, count: 1 })
@@ -721,6 +731,7 @@ const notation = [
   ['Q', 'burst'],
   ['N1, N2, N3', 'normal'],
   ['C, A', 'charged'],
+  ['C8F, C2', 'spins'],
   ['P, LP, HP', 'plunge'],
   ['D, J, W', 'dash'],
   ['3[N3D], 3E, N3 x3', 'repeat'],

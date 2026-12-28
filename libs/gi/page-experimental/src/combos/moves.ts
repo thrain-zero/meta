@@ -4,6 +4,7 @@ import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import movesJson from './moves.json'
 import type { TypedMove, TypedTurn } from './notation'
+import { moveLabel } from './notation'
 
 /**
  * What a move does, by character. A key is the move as it is typed, or
@@ -87,7 +88,7 @@ export function readTurns(
     let state = ''
     const casts: Record<string, number> = {}
     moves.forEach((move, i) => {
-      const label = `${move.key}${move.hits ?? ''}`
+      const label = moveLabel(move)
       const found = findMove(
         character,
         display,
@@ -177,8 +178,15 @@ function findMove(
   character: CharacterKey,
   display: Sections,
   state: string,
-  { key }: TypedMove
+  move: TypedMove
 ): { key: string; steps: string[]; guess?: boolean } | undefined {
+  const { key, spins, final } = move
+  // C8F: the usual Charged Attack, with other counts
+  if (spins !== undefined) {
+    const usual = findMove(character, display, state, { key, weight: 1 })
+    const steps = usual?.steps.map((step) => spin(step, spins, !!final))
+    return usual && steps?.every(Boolean) ? { ...usual, steps } : undefined
+  }
   const moves = table[character] ?? {}
   // hE is an E when nothing else is known about it
   const plain = /[EQ]$/.test(key) ? key.slice(-1) : key
@@ -194,6 +202,22 @@ function findMove(
   const steps = defaultSteps(character, display, key)
   if (!steps?.length) return undefined
   return { key, steps, guess: plain === 'E' || plain === 'Q' }
+}
+
+/** Only for attacks that have spins and a last hit */
+function spin(step: string, spins: number, final: boolean): string {
+  const [list, ...next] = step.split('>')
+  const items = list.split(',').map((item) => item.trim())
+  const spinning = items.find((item) => /(?:cyclic|spin|slash)/i.test(item))
+  if (!spinning || !items.some((item) => /final/i.test(item))) return ''
+  const hits = items
+    .filter((item) =>
+      item === spinning ? spins : final || !/final/i.test(item)
+    )
+    .map((item) =>
+      item === spinning ? item.replace(/\*\d+/, `*${spins}`) : item
+    )
+  return [hits.join(', '), ...next].join(' > ')
 }
 
 /** What META's own list of hits says about a move */

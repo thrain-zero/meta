@@ -470,7 +470,7 @@
     "A": "charged.shadow, charged.fullyAimed*0",
     "C": "charged.shadow, charged.fullyAimed*0",
     "Q": "> q",
-    "q.N": ["burst.dusk_0", "burst.dusk_1", "burst.dusk_2", "burst.dusk_3"]
+    "q.N": ["burst.dusk_0", "burst.dusk_1, burst.dusk_2", "burst.dusk_3"]
   },
   "Shenhe": {
     "E": "skill.press",

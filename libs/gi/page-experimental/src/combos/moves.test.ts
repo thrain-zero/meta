@@ -143,6 +143,24 @@ describe('readTurns', () => {
       read('Cyno Q E', { active: ['passive1.boltStellarDmg'] }).hits
     ).toEqual({ 'skill.riteDmg': 1, 'passive1.boltStellarDmg': 3 })
   })
+  it('reads how many spins a Charged Attack has', () => {
+    expect(read('Mavuika hE C8F').hits).toMatchObject({
+      'skill.chargedCyclicDmg': 8,
+      'skill.chargedFinalDmg': 1,
+    })
+    const short = read('Itto C2 D').hits
+    expect(short).toMatchObject({ 'charged.akSlash': 2 })
+    expect(short).not.toHaveProperty(['charged.akFinal'])
+    expect(read('Diluc C5F').hits).toEqual({
+      'charged.spinningDmg': 5,
+      'charged.finalDmg': 1,
+    })
+    expect(read('Itto CF').hits).toEqual({
+      'charged.akFinal': 1,
+      'charged.sSlash': 0,
+    })
+    expect(read('Hu Tao C2')).toMatchObject({ hits: {}, noHits: ['C2'] })
+  })
   it('counts hits that need teammates', () => {
     expect(read('Ineffa E > Furina E').hits['passive1.dmg']).toBe(10)
     expect(read('Ineffa E > Bennett E').hits['passive1.dmg']).toBe(0)
