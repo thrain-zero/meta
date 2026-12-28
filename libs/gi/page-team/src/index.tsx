@@ -47,6 +47,7 @@ import BuildDropdown from './BuildDropdown'
 import type { BuildTcContexObj, SetBuildTcAction } from './BuildTcContext'
 import { BuildTcContext } from './BuildTcContext'
 import Content from './CharacterDisplay/Content'
+import { TargetSelectorModal } from './CharacterDisplay/Tabs/TabOptimize/Components/TargetSelectorModal'
 import { LoadoutDropdown } from './LoadoutDropdown'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamSetting from './TeamSetting'
@@ -60,6 +61,7 @@ export {
   Content as CharacterContent,
   LoadoutDropdown,
   type SetBuildTcAction,
+  TargetSelectorModal,
 }
 
 export default function PageTeam() {

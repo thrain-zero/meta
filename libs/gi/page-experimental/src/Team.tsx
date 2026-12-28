@@ -61,7 +61,7 @@ import {
 } from './combos/hooks'
 import type { ReadyCombo } from './combos/readyCombos'
 import { getReadyCombos } from './combos/readyCombos'
-import { trialDatabase } from './combos/trialDatabase'
+import { hasTrial, trialDatabase } from './combos/trialDatabase'
 import { typedGoals } from './combos/typedCombos'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamSetting from './TeamSetting'
@@ -206,10 +206,12 @@ function Page({ teamId }: { teamId: string }) {
     const combos = characterKey
       ? [...typed, ...getReadyCombos(characterKey)]
       : []
-    if (!teamCharId || !combos.length) return databaseContext
+    const { database } = databaseContext
+    if (!teamCharId || !(combos.length || hasTrial(database, teamCharId)))
+      return databaseContext
     return {
       ...databaseContext,
-      database: trialDatabase(databaseContext.database, teamCharId, combos),
+      database: trialDatabase(database, teamCharId, combos),
     }
   }, [databaseContext, teamCharId, characterKey, typed])
 

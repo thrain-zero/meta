@@ -40,6 +40,13 @@ part of a combo as hits with the path `['reaction', name]`.
 - Left out: effects of weapons and artifacts that react, and Burgeon that
   Burning sets off for a Dendro character, which META has no damage for.
 
+### Constraints
+
+`MemberConstraints.tsx` lets the player set the least a stat should be, or
+choose "Max" for one stat. Limits are the `statFilters` of the trial database.
+"Max" (`max` in its state) takes the place of the member's goal on this page,
+also in "Optimize the team", until the player chooses another goal.
+
 ## Team optimize
 
 `src/teamOptimize` finds the best artifacts for all members together. Every

@@ -41,11 +41,12 @@ import {
   useCountReactions,
   useTypedCombos,
 } from './hooks'
+import { MemberConstraints, useConstraints } from './MemberConstraints'
 import type { TypedTurn } from './notation'
 import { moveLabel } from './notation'
 import { PopularCombos } from './PopularCombos'
 import { placePopular } from './teamCombos'
-import { trialDatabase } from './trialDatabase'
+import { getConstraints, trialDatabase } from './trialDatabase'
 import type {
   HitEdit,
   HitReaction,
@@ -188,20 +189,26 @@ function ComboEditor({
 
   const setEdit = (id: string, edit: HitEdit) =>
     onChange({ edits: { ...combo.edits, [id]: edit } })
-  const optimize = (character: CharacterKey) => {
-    const teamCharId = database.teams
+  const teamCharIdOf = (character: CharacterKey) =>
+    database.teams
       .get(teamId)
       ?.loadoutData.find(
         (loadoutDatum) =>
           database.teamChars.get(loadoutDatum?.teamCharId)?.key === character
       )?.teamCharId
+  const optimize = (character: CharacterKey) => {
+    const teamCharId = teamCharIdOf(character)
     const teamChar = database.teamChars.get(teamCharId)
     if (!teamCharId || !teamChar) return
     const goals = memberGoals(combos, character, team, find, (index) =>
       t('experimental.typed.name', { number: index + 1 })
     )
     const place = goals.findIndex(({ id }) => id === typedGoalId(combo))
-    if (place >= 0 && !database.charMeta.get(character).statsOnly)
+    if (
+      place >= 0 &&
+      !database.charMeta.get(character).statsOnly &&
+      !getConstraints(database, teamCharId).max
+    )
       trialDatabase(database, teamCharId, goals).optConfigs.set(
         teamChar.optConfigId,
         {
@@ -352,6 +359,8 @@ function ComboEditor({
                 hits={hits}
                 total={total}
                 open={showHits}
+                teamCharId={teamCharIdOf(member.key) ?? ''}
+                teamData={teamData}
                 onEdit={setEdit}
                 onOptimize={() => optimize(member.key)}
               />
@@ -524,6 +533,8 @@ function MemberCombo({
   hits,
   total,
   open,
+  teamCharId,
+  teamData,
   onEdit,
   onOptimize,
 }: {
@@ -532,6 +543,8 @@ function MemberCombo({
   total: number
   /** Show the hits, to check and correct them */
   open: boolean
+  teamCharId: string
+  teamData?: TeamData
   onEdit: (id: string, edit: HitEdit) => void
   onOptimize: () => void
 }) {
@@ -539,6 +552,7 @@ function MemberCombo({
   const { key, noHits, guessed } = member
   const name = useCharacterName()(key)
   const [showAll, setShowAll] = useState(false)
+  const { max } = useConstraints(teamCharId)
   const damage = hits.reduce((sum, { value }) => sum + value, 0)
   const isActive = ({ works, count, read }: HitDamage) =>
     works && (count > 0 || read > 0)
@@ -591,7 +605,7 @@ function MemberCombo({
         <Button
           color="accent"
           size="small"
-          disabled={!hits.some(({ count }) => count > 0)}
+          disabled={!max && !hits.some(({ count }) => count > 0)}
           onClick={onOptimize}
           aria-label={t('search.optimize', { name })}
           sx={{ flexShrink: 0 }}
@@ -614,6 +628,12 @@ function MemberCombo({
           {t('experimental.typed.guessed', { moves: guessed.join(', ') })}
         </Typography>
       )}
+      <MemberConstraints
+        characterKey={key}
+        name={name}
+        teamCharId={teamCharId}
+        teamData={teamData}
+      />
       {(open ? [...active, ...(showAll ? rest : [])] : []).map((hit) => (
         <HitRow
           key={hit.path.join()}

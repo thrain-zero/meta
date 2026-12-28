@@ -52,6 +52,8 @@ export interface TeamOptimizeOptions {
   combo?: Partial<Record<CharacterKey, CustomTarget[]>>
   /** The database as the member's Optimize tab sees it */
   databaseOf: (character: CharacterKey, teamCharId: string) => ArtCharDatabase
+  /** The stat to raise as far as possible instead of the member's damage */
+  maxOf: (teamCharId: string) => string[] | undefined
   workers: number
   onProgress: (progress: TeamProgress) => void
   signal: AbortSignal
@@ -64,6 +66,12 @@ export interface TeamProgress {
   checking?: CharacterKey
   /** Compared to the gear now: 0.1 is 10% better */
   gain: number
+}
+export interface MissedLimit {
+  key: CharacterKey
+  path: string[]
+  minimum: number
+  reached: number
 }
 export interface MemberResult {
   key: CharacterKey
@@ -79,11 +87,12 @@ export interface MemberResult {
 }
 export interface TeamResult {
   members: MemberResult[]
+  /** In damage, or in everyone's goals if none of them is damage */
   gain: number
   /** Not enough artifacts for the chosen sets */
   wrongSets: CharacterKey[]
-  /** A limit of these members can't be reached */
-  missedLimits: CharacterKey[]
+  /** Limits that no artifacts here can reach */
+  missedLimits: MissedLimit[]
   /** Nobody gets better by changing only their own artifacts */
   checked: boolean
 }
@@ -100,7 +109,7 @@ interface Member {
   goal?: Goal
   goalPath?: string[]
   node?: NumNode
-  limits: { value: NumNode; minimum: number }[]
+  limits: { path: string[]; value: NumNode; minimum: number }[]
   data: Data
   arts: ArtifactsBySlot
   exclusion: ArtSetExclusion
@@ -128,6 +137,7 @@ function getMembers({
   teamId,
   combo,
   databaseOf,
+  maxOf,
 }: TeamOptimizeOptions): Member[] {
   const team = database.teams.get(teamId)
   const active = database.teams.getActiveTeamChar(teamId)
@@ -167,7 +177,9 @@ function getMembers({
     const config = goalConfig(own.optConfigs.get(optConfigId)!, statsOnly)
     const display = data.display ?? {}
 
-    const goalPath = combo && !statsOnly ? undefined : config.optimizationTarget
+    const goalPath =
+      maxOf(teamCharId) ??
+      (combo && !statsOnly ? undefined : config.optimizationTarget)
     const targets = combo?.[key]
     const node = goalPath
       ? (objPathValue(display, goalPath) as NumNode | undefined)
@@ -243,7 +255,7 @@ export async function optimizeTeam(
 
   // Everything as one set of formulas, with the artifacts of all as input
   const limits = members.flatMap(({ key, limits, data }) =>
-    limits.map(({ value, minimum }) => ({ key, value, minimum, data }))
+    limits.map((limit) => ({ ...limit, key, data }))
   )
   const nodes = optimize(
     [
@@ -330,8 +342,20 @@ export async function optimizeTeam(
   for (const [name, value] of nowPieces.flat())
     nowStats[name] = (nowStats[name] ?? 0) + value
   const before = calculate(nowStats)
-  const gainOf = (values: number[]) =>
-    Math.exp(teamScore(values, goals, []) - teamScore(before, goals, [])) - 1
+  // Stats can't be added to damage, and going from 0 has no percentage
+  const inGain = goals.map((goal, i) =>
+    goals.includes('damage') ? goal === 'damage' : before[i] > 1e-6
+  )
+  const gainOf = (values: number[]) => {
+    const [after_, before_] = [values, before].map((values) =>
+      teamScore(
+        values.filter((_, i) => inGain[i]),
+        goals.filter((_, i) => inGain[i]),
+        []
+      )
+    )
+    return Math.exp(after_ - before_) - 1
+  }
 
   // 1. Search for a good way to share all artifacts
   const replies = await searchTogether(
@@ -373,20 +397,28 @@ export async function optimizeTeam(
     const progress = (done: number) =>
       onProgress({ step: 'check', done, checking: members[m].key, gain })
     progress(settled / open.length)
-    const build = await bestBuild(
-      members[m],
-      m,
-      nodes,
-      goals,
-      minimums,
-      statsOf(
-        assignment,
-        members.filter((_, i) => i !== m)
-      ),
-      new Set(assignment.flatMap((ids, i) => (i === m ? [] : ids))),
-      options.workers,
-      signal
+    const buildWith = (minimums: number[]) =>
+      bestBuild(
+        members[m],
+        m,
+        nodes,
+        goals,
+        minimums,
+        statsOf(
+          assignment,
+          members.filter((_, i) => i !== m)
+        ),
+        new Set(assignment.flatMap((ids, i) => (i === m ? [] : ids))),
+        options.workers,
+        signal
+      )
+    let build = await buildWith(minimums)
+    // A limit that is out of reach must not keep the rest from getting better
+    const reached = minimums.map((minimum, i) =>
+      Math.min(minimum, values[goals.length + i])
     )
+    if (!build && reached.some((value, i) => value < minimums[i]))
+      build = await buildWith(reached)
     if (build === 'stopped') {
       checked = false
       if (signal.aborted) break
@@ -411,13 +443,10 @@ export async function optimizeTeam(
   return {
     gain: gainOf(after),
     wrongSets,
-    missedLimits: [
-      ...new Set(
-        limits.flatMap(({ key, minimum }, i) =>
-          after[goals.length + i] < minimum - 1e-9 ? [key] : []
-        )
-      ),
-    ],
+    missedLimits: limits.flatMap(({ key, path, minimum }, i) => {
+      const reached = after[goals.length + i]
+      return reached < minimum - 1e-9 ? [{ key, path, minimum, reached }] : []
+    }),
     checked,
     members: members.map((member, m) => {
       const place = withGoal.indexOf(member)

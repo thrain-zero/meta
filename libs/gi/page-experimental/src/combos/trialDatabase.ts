@@ -3,6 +3,7 @@ import type {
   ArtCharDatabase,
   GeneratedBuildList,
   OptConfig,
+  StatFilters,
   TeamCharacter,
 } from '@genshin-optimizer/gi/db'
 import type { ReadyCombo } from './readyCombos'
@@ -23,17 +24,9 @@ export function trialDatabase(
   if (!base) return database
   const { optConfigId, key: characterKey } = base
 
-  const storageKey = `experimental_${database.storage.getDBIndex()}`
-  const readAll = (): Record<string, TrialState> => {
-    try {
-      return JSON.parse(storage.getItem(storageKey) ?? '{}') ?? {}
-    } catch {
-      return {}
-    }
+  let state: TrialState = readTrial(database, teamCharId, storage) ?? {
+    characterKey,
   }
-  const stored = readAll()[teamCharId]
-  let state: TrialState =
-    stored?.characterKey === characterKey ? stored : { characterKey }
   let builds =
     state.builds && database.generatedBuildList.validate(state.builds)
 
@@ -41,10 +34,7 @@ export function trialDatabase(
   const setState = (change: Partial<TrialState>) => {
     state = { ...state, ...change }
     if ('builds' in change) builds = change.builds
-    storage.setItem(
-      storageKey,
-      JSON.stringify({ ...readAll(), [teamCharId]: state })
-    )
+    writeTrial(database, teamCharId, state, storage)
     for (const listener of [...listeners]) listener()
   }
   /** Hear about changes in the player's own data and in what is kept apart */
@@ -84,7 +74,7 @@ export function trialDatabase(
     ],
   }))
   const getOptConfig = memoLast(
-    (config: OptConfig, { settings }: TrialState, _count: number) => {
+    (config: OptConfig, { settings, max }: TrialState, _count: number) => {
       const own = Object.fromEntries(
         Object.entries(settings ?? {}).map(([key, value]) => [
           key,
@@ -93,7 +83,12 @@ export function trialDatabase(
             : (value ?? undefined),
         ])
       )
-      return { ...config, ...own, generatedBuildListId: buildListId }
+      return {
+        ...config,
+        ...own,
+        ...(max && { optimizationTarget: max, statTarget: max }),
+        generatedBuildListId: buildListId,
+      }
     }
   )
 
@@ -146,7 +141,13 @@ export function trialDatabase(
               (pathKeys.has(key) ? toStored(value as string[]) : value) ?? null
         }
         if (Object.keys(own).length)
-          setState({ settings: { ...state.settings, ...own } })
+          setState({
+            settings: { ...state.settings, ...own },
+            // Another goal takes the place of the stat to raise
+            ...(('optimizationTarget' in own || 'statTarget' in own) && {
+              max: undefined,
+            }),
+          })
         return Object.keys(shared).length
           ? optConfigs.set(id, shared, notify)
           : true
@@ -166,6 +167,88 @@ export function trialDatabase(
   })
 }
 
+type Constraints = {
+  statFilters: StatFilters
+  /** The stat to raise as far as possible, instead of the character's goal */
+  max?: string[]
+}
+/** What the player asks of a member's stats on this page */
+export function getConstraints(
+  database: ArtCharDatabase,
+  teamCharId: string,
+  storage: TrialStorage = localStorage
+): Constraints {
+  const optConfigId = database.teamChars.get(teamCharId)?.optConfigId
+  const trial = trialDatabase(database, teamCharId, [], storage)
+  return {
+    statFilters: trial.optConfigs.get(optConfigId)?.statFilters ?? {},
+    max: readTrial(database, teamCharId, storage)?.max,
+  }
+}
+export function setConstraints(
+  database: ArtCharDatabase,
+  teamCharId: string,
+  { statFilters, max }: Constraints,
+  storage: TrialStorage = localStorage
+) {
+  const teamChar = database.teamChars.get(teamCharId)
+  if (!teamChar) return
+  const { key: characterKey, optConfigId } = teamChar
+  trialDatabase(database, teamCharId, [], storage).optConfigs.set(optConfigId, {
+    statFilters,
+  })
+  const state = readTrial(database, teamCharId, storage) ?? { characterKey }
+  writeTrial(database, teamCharId, { ...state, max }, storage)
+}
+/** Whether something was set for this member on this page only */
+export const hasTrial = (database: ArtCharDatabase, teamCharId: string) =>
+  !!readTrial(database, teamCharId)
+
+const changeListeners = new Set<() => void>()
+export function followTrials(listener: () => void) {
+  changeListeners.add(listener)
+  return () => void changeListeners.delete(listener)
+}
+/** Changes whenever anything here does */
+export const trialSnapshot = (database: ArtCharDatabase) =>
+  localStorage.getItem(storageKeyOf(database))
+
+const storageKeyOf = (database: ArtCharDatabase) =>
+  `experimental_${database.storage.getDBIndex()}`
+function readAllTrials(
+  database: ArtCharDatabase,
+  storage: TrialStorage
+): Record<string, TrialState> {
+  try {
+    return JSON.parse(storage.getItem(storageKeyOf(database)) ?? '{}') ?? {}
+  } catch {
+    return {}
+  }
+}
+function readTrial(
+  database: ArtCharDatabase,
+  teamCharId: string,
+  storage: TrialStorage = localStorage
+): TrialState | undefined {
+  const state = readAllTrials(database, storage)[teamCharId]
+  // The id may have belonged to someone else before
+  return state?.characterKey === database.teamChars.get(teamCharId)?.key
+    ? state
+    : undefined
+}
+function writeTrial(
+  database: ArtCharDatabase,
+  teamCharId: string,
+  state: TrialState,
+  storage: TrialStorage
+) {
+  storage.setItem(
+    storageKeyOf(database),
+    JSON.stringify({ ...readAllTrials(database, storage), [teamCharId]: state })
+  )
+  for (const listener of [...changeListeners]) listener()
+}
+
 const readySection = 'ready'
 const buildListId = 'experimentalBuilds'
 const pathKeys = new Set(['optimizationTarget', 'statTarget', 'plotBase'])
@@ -177,6 +260,7 @@ type TrialState = {
   characterKey: string
   /** null: turned off here, while the player's own settings may have it */
   settings?: Record<string, unknown>
+  max?: string[]
   builds?: GeneratedBuildList
 }
 

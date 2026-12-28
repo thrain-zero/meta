@@ -6,7 +6,7 @@ import {
   initCustomMultiTarget,
 } from '@genshin-optimizer/gi/db'
 import type { ReadyCombo } from './readyCombos'
-import { trialDatabase } from './trialDatabase'
+import { getConstraints, setConstraints, trialDatabase } from './trialDatabase'
 
 const combo = (id: string): ReadyCombo => ({
   id,
@@ -38,7 +38,7 @@ function setup() {
     const { dbMeta: _, ...rest } = Object.fromEntries(database.storage.entries)
     return rest
   }
-  return { database, id, optConfigId, open, saved }
+  return { database, id, optConfigId, open, saved, storage }
 }
 
 describe('trialDatabase', () => {
@@ -86,6 +86,34 @@ describe('trialDatabase', () => {
     const next = open()
     expect(next.optConfigs.get(optConfigId)).toEqual(config())
     expect(next.generatedBuildList.get('experimentalBuilds')).toEqual(found())
+  })
+  it('raises one stat instead of the goal, until another goal is chosen', () => {
+    const { database, id, optConfigId, open, saved, storage } = setup()
+    const before = saved()
+    open().optConfigs.set(optConfigId, { optimizationTarget: ['custom', '0'] })
+    const max = ['basic', 'eleMas']
+    const statFilters = {
+      '["basic","enerRech_"]': [{ value: 160, disabled: false }],
+    }
+    setConstraints(database, id, { statFilters, max }, storage)
+    expect(getConstraints(database, id, storage)).toEqual({ statFilters, max })
+    const config = () => open().optConfigs.get(optConfigId)!
+    expect(config().optimizationTarget).toEqual(max)
+    expect(config().statTarget).toEqual(max)
+    expect(config().statFilters).toEqual(statFilters)
+    expect(saved()).toEqual(before)
+
+    // Without it, the goal from before is back
+    setConstraints(database, id, { statFilters }, storage)
+    expect(config().optimizationTarget).toEqual(['custom', '0'])
+
+    setConstraints(database, id, { statFilters, max }, storage)
+    open().optConfigs.set(optConfigId, { optimizationTarget: ['custom', '1'] })
+    expect(config().optimizationTarget).toEqual(['custom', '1'])
+    expect(getConstraints(database, id, storage).max).toBeUndefined()
+    expect(getConstraints(database, id, storage).statFilters).toEqual(
+      statFilters
+    )
   })
   it('can turn off something the player has set', () => {
     const { database, optConfigId, open } = setup()

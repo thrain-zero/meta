@@ -40,10 +40,11 @@ import {
   useTypedCombos,
 } from '../combos/hooks'
 import { useCharacterName } from '../combos/TeamCombos'
-import { trialDatabase } from '../combos/trialDatabase'
+import { getConstraints, trialDatabase } from '../combos/trialDatabase'
 import { hitTargets, memberGoals, understandCombo } from '../combos/typedCombos'
 import type {
   MemberResult,
+  MissedLimit,
   TeamProblem,
   TeamProgress,
   TeamResult,
@@ -119,6 +120,7 @@ export function TeamOptimize({
             )
             return databases[key]
           },
+          maxOf: (teamCharId) => getConstraints(database, teamCharId).max,
           workers,
           onProgress: (progress) =>
             running.current === controller && setProgress(progress),
@@ -317,12 +319,14 @@ function Result({
           >
             {!changes
               ? t('experimental.team.already')
-              : t(
-                  gain >= 0
-                    ? 'experimental.team.better'
-                    : 'experimental.team.worse',
-                  { percent: percent(gain) }
-                )}
+              : Math.abs(gain) < 0.0005
+                ? t('experimental.team.found')
+                : t(
+                    gain >= 0
+                      ? 'experimental.team.better'
+                      : 'experimental.team.worse',
+                    { percent: percent(gain) }
+                  )}
           </Typography>
           {combo && changes && (
             <Typography sx={{ color: 'text.secondary' }}>
@@ -357,7 +361,13 @@ function Result({
       </Box>
       {!!missedLimits.length && (
         <Alert severity="warning">
-          {t('experimental.team.missed', { names: names(missedLimits) })}
+          {t('experimental.team.missed')}
+          <Box component="ul" sx={{ my: 0.5, pl: 2.5 }}>
+            {missedLimits.map((limit, i) => (
+              <Missed key={i} limit={limit} teamData={teamData} />
+            ))}
+          </Box>
+          {t('experimental.team.missedHelp')}
         </Alert>
       )}
       {changes && (
@@ -391,6 +401,42 @@ function Result({
   )
 }
 
+function Missed({
+  limit: { key, path, minimum, reached },
+  teamData,
+}: {
+  limit: MissedLimit
+  teamData?: TeamData
+}) {
+  const { t } = useTranslation('shell')
+  const name = useCharacterName()(key)
+  const { info, show } = goalInfo(key, path, teamData)
+  return (
+    <li>
+      {name}, {info?.name}{' '}
+      {t('experimental.team.missedLimit', {
+        reached: show(reached),
+        minimum: show(minimum),
+      })}
+    </li>
+  )
+}
+
+/** The name and the format of a stat or hit */
+function goalInfo(
+  key: CharacterKey,
+  path: string[] | undefined,
+  teamData?: TeamData
+) {
+  const data = teamData?.[key]?.target
+  const node =
+    path && (objPathValue(data?.data[0]?.display, path) as NumNode | undefined)
+  const info = node && data && resolveInfo(data.get(node).info)
+  const show = (value: number) =>
+    info?.unit === '%' ? `${(value * 100).toFixed(1)}%` : round(value)
+  return { info, show }
+}
+
 function Member({
   member: { key, goal, goalPath, before, after, artifactIds, beforeIds },
   teamData,
@@ -402,13 +448,7 @@ function Member({
 }) {
   const { t } = useTranslation('shell')
   const name = useCharacterName()(key)
-  const data = teamData?.[key]?.target
-  const node =
-    goalPath &&
-    (objPathValue(data?.data[0]?.display, goalPath) as NumNode | undefined)
-  const info = node && data && resolveInfo(data.get(node).info)
-  const show = (value: number) =>
-    info?.unit === '%' ? `${(value * 100).toFixed(1)}%` : round(value)
+  const { info, show } = goalInfo(key, goalPath, teamData)
   const same = show(before) === show(after)
   return (
     <Box

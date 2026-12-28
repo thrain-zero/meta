@@ -6,20 +6,21 @@ import { resolveInfo } from '../util'
 export function statFilterToNumNode(
   workerData: Data,
   statFilters: OptConfig['statFilters']
-): Array<{ value: NumNode; minimum: number }> {
+): Array<{ path: string[]; value: NumNode; minimum: number }> {
   return Object.entries(statFilters)
     .flatMap(([pathStr, settings]) =>
       settings
         .filter((setting) => !setting.disabled)
         .map((setting) => {
+          const path: string[] = JSON.parse(pathStr)
           const filterNode: NumNode = objPathValue(
             workerData.display ?? {},
-            JSON.parse(pathStr)
+            path
           )
           const infoResolved = filterNode?.info && resolveInfo(filterNode.info)
           const minimum =
             infoResolved?.unit === '%' ? setting.value / 100 : setting.value // TODO: Conversion
-          return { value: filterNode, minimum: minimum }
+          return { path, value: filterNode, minimum }
         })
     )
     .filter((x) => x.value && x.minimum > Number.NEGATIVE_INFINITY)
