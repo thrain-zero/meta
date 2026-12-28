@@ -1,5 +1,6 @@
 import { TeamCharacterContext } from '@genshin-optimizer/gi/db-ui'
 import { Box, Skeleton, Tab, Tabs } from '@mui/material'
+import type { ReactNode } from 'react'
 import { Suspense, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Link as RouterLink, Routes } from 'react-router-dom'
@@ -11,7 +12,14 @@ import TabTalent from './Tabs/TabTalent'
 import TabTheorycraft from './Tabs/TabTheorycraft'
 import TabUpopt from './Tabs/TabUpgradeOpt'
 
-export default function Content({ tab }: { tab?: string }) {
+export default function Content({
+  tab,
+  aboveOptimize,
+}: {
+  tab?: string
+  /** For the Experimental page */
+  aboveOptimize?: ReactNode
+}) {
   const {
     loadoutDatum: { buildTcId, buildType },
   } = useContext(TeamCharacterContext)
@@ -41,7 +49,17 @@ export default function Content({ tab }: { tab?: string }) {
             element={isTCBuild ? <TabTheorycraft /> : <TabOverview />}
           />
           <Route path="talent" element={<TabTalent />} />
-          {!isTCBuild && <Route path="optimize" element={<TabBuild />} />}
+          {!isTCBuild && (
+            <Route
+              path="optimize"
+              element={
+                <>
+                  {aboveOptimize}
+                  <TabBuild />
+                </>
+              }
+            />
+          )}
           {!isTCBuild && <Route path="upopt" element={<TabUpopt />} />}
           <Route path="*" element={<Navigate to="" replace />} />
         </Routes>

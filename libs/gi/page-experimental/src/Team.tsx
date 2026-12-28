@@ -5,6 +5,7 @@ import type { GeneratedBuild } from '@genshin-optimizer/gi/db'
 import type { CharacterContextObj } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterContext,
+  DatabaseContext,
   TeamCharacterContext,
   type TeamCharacterContextObj,
   useBuildTc,
@@ -50,6 +51,9 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom'
+import { ReadyCombos } from './combos/ComboCards'
+import { getReadyCombos } from './combos/readyCombos'
+import { trialDatabase } from './combos/trialDatabase'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamSetting from './TeamSetting'
 
@@ -168,9 +172,48 @@ function Page({ teamId }: { teamId: string }) {
       }
     }, [teamId, team, teamCharId, teamChar, loadoutDatum])
 
+  // The ready-made combos exist on this page only, see `trialDatabase`
+  const databaseContext = useContext(DatabaseContext)
+  const trialContext = useMemo(() => {
+    const combos = characterKey ? getReadyCombos(characterKey) : []
+    if (!teamCharId || !combos.length) return databaseContext
+    return {
+      ...databaseContext,
+      database: trialDatabase(databaseContext.database, teamCharId, combos),
+    }
+  }, [databaseContext, teamCharId, characterKey])
+
+  return (
+    <Box sx={{ display: 'flex', gap: 2, flexDirection: 'column' }}>
+      <TeamCharacterSelector
+        teamId={teamId}
+        characterKey={characterKey}
+        tab={tab}
+      />
+      <Box>
+        <DatabaseContext.Provider value={trialContext}>
+          <TeamDataContent
+            teamId={teamId}
+            teamCharacterContextValue={teamCharacterContextValue}
+            tab={tab}
+          />
+        </DatabaseContext.Provider>
+      </Box>
+    </Box>
+  )
+}
+function TeamDataContent({
+  teamId,
+  teamCharacterContextValue,
+  tab,
+}: {
+  teamId: string
+  teamCharacterContextValue: TeamCharacterContextObj | undefined
+  tab?: string
+}) {
+  const { teamCharId, teamChar } = teamCharacterContextValue ?? {}
   const teamData = useTeamDataNoContext(teamId, teamCharId ?? '')
-  const { target: charUIData } =
-    (characterKey && teamData?.[characterKey]) ?? {}
+  const { target: charUIData } = (teamChar && teamData?.[teamChar.key]) ?? {}
 
   const dataContextValue: dataContextObj | undefined = useMemo(() => {
     if (!teamData || !charUIData) return undefined
@@ -181,27 +224,15 @@ function Page({ teamId }: { teamId: string }) {
     }
   }, [charUIData, teamData])
 
+  if (!teamCharacterContextValue)
+    return <TeamSetting teamId={teamId} teamData={teamData} />
+  if (!dataContextValue) return fallback
   return (
-    <Box sx={{ display: 'flex', gap: 2, flexDirection: 'column' }}>
-      <TeamCharacterSelector
-        teamId={teamId}
-        characterKey={characterKey}
-        tab={tab}
-      />
-      <Box>
-        {!teamCharacterContextValue ? (
-          <TeamSetting teamId={teamId} teamData={teamData} />
-        ) : dataContextValue ? (
-          <TeamCharacterContext.Provider value={teamCharacterContextValue}>
-            <DataContext.Provider value={dataContextValue}>
-              <InnerContent tab={tab} />
-            </DataContext.Provider>
-          </TeamCharacterContext.Provider>
-        ) : (
-          fallback
-        )}
-      </Box>
-    </Box>
+    <TeamCharacterContext.Provider value={teamCharacterContextValue}>
+      <DataContext.Provider value={dataContextValue}>
+        <InnerContent tab={tab} />
+      </DataContext.Provider>
+    </TeamCharacterContext.Provider>
   )
 }
 function InnerContent({ tab }: { tab?: string }) {
@@ -284,6 +315,7 @@ function InnerContent({ tab }: { tab?: string }) {
                       <CharacterContent
                         key={`${characterKey}${loadoutDatum.teamCharId}${loadoutDatum.buildType === 'tc' ? loadoutDatum.buildTcId : loadoutDatum.buildId}`}
                         tab={tab}
+                        aboveOptimize={<ReadyCombos />}
                       />
                     }
                   />

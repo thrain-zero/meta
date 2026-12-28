@@ -13,6 +13,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type {
+  CustomTarget,
   ICachedArtifact,
   ICachedCharacter,
   ICachedWeapon,
@@ -123,6 +124,36 @@ export interface CharInfo extends ICharacter {
   hitMode: TeamCharacter['hitMode']
   reaction: TeamCharacter['reaction']
 }
+/** One hit of a multi-target, times its weight. 0 when the hit doesn't exist. */
+export function customTargetNode(
+  display: NonNullable<Data['display']>,
+  target: CustomTarget,
+  globalHitMode: TeamCharacter['hitMode']
+): NumNode {
+  const { weight, path, reaction, infusionAura, bonusStats } = target
+  const hitMode = target.hitMode === 'global' ? globalHitMode : target.hitMode
+  const targetNode = objPathValue(display, path) as NumNode | undefined
+  if (!targetNode) return constant(0)
+
+  return prod(
+    constant(weight),
+    infoMut(
+      data(targetNode, {
+        premod: objMap(bonusStats, (v, k) =>
+          k.endsWith('_') ? percent(v / 100) : constant(v)
+        ),
+        hit: {
+          hitMode: constant(hitMode),
+          reaction: reaction ? constant(reaction) : none,
+        },
+        infusion: {
+          team: infusionAura ? constant(infusionAura) : none,
+        },
+      }),
+      { pivot: true }
+    )
+  )
+}
 /**
  * when sheetData is supplied, then it is assumed that the data is in "Custom Multi-target" mode
  */
@@ -193,33 +224,8 @@ export function dataObjForCharacterNew(
   if (sheetData?.display) {
     sheetData.display['custom'] = {}
     customMultiTargets.forEach(({ name, targets }, i) => {
-      const targetNodes = targets.map(
-        ({ weight, path, hitMode, reaction, infusionAura, bonusStats }) => {
-          const targetNode = objPathValue(sheetData.display, path) as
-            | NumNode
-            | undefined
-          if (!targetNode) return constant(0)
-          if (hitMode === 'global') hitMode = globalHitMode
-
-          return prod(
-            constant(weight),
-            infoMut(
-              data(targetNode, {
-                premod: objMap(bonusStats, (v, k) =>
-                  k.endsWith('_') ? percent(v / 100) : constant(v)
-                ),
-                hit: {
-                  hitMode: constant(hitMode),
-                  reaction: reaction ? constant(reaction) : none,
-                },
-                infusion: {
-                  team: infusionAura ? constant(infusionAura) : none,
-                },
-              }),
-              { pivot: true }
-            )
-          )
-        }
+      const targetNodes = targets.map((target) =>
+        customTargetNode(sheetData.display!, target, globalHitMode)
       )
 
       // Make the variant "invalid" because its not easy to determine variants in multitarget

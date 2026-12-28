@@ -27,7 +27,21 @@
     "physical": "Physical"
   },
   "experimental": {
-    "desc": "A copy of the Teams page for trying out new things. It uses the same teams, so changes to a team show on both pages."
+    "desc": "A copy of the Teams page for trying out new things. It uses the same teams, so changes to a team show on both pages.",
+    "combos": "Ready-made combos",
+    "combosDesc": "Whole rotations of {{name}} as one goal. The numbers use your gear, team and buffs. Your choice here, and the builds you find with it, stay on this page.",
+    "combosNone": "There is no ready-made combo for {{name}} yet.",
+    "combosStatsOnly": "Damage is turned off for this character. Turn off \"Stats only, no damage\" under Goal to use a combo.",
+    "comboTotal": "damage per rotation",
+    "comboDps": "{{dps}} per second over {{seconds}} s",
+    "comboUse": "Use as goal",
+    "comboUsed": "Your goal now",
+    "comboTeam": "Made for this team",
+    "comboTeamOther": "Your team is different, so buffs may be missing.",
+    "comboNeeds": "Needs C{{count}}. Hits you don't have yet count as 0.",
+    "comboDetails": "Hits and assumptions",
+    "comboConditions": "Turn these on under Talents",
+    "comboAssumptions": "Assumes"
   },
   "theme": {
     "label": "Appearance",

@@ -5,3 +5,10 @@ A copy of the Teams pages (`page-teams` and the Team tab of `page-team`), at `/e
 - Its own code: the list of teams, the member tabs and everything on the Team tab (`src/TeamSetting`).
 - Shared with `page-team`: what is behind a member's tab (Overview, Talents, Optimize and so on) and the loadout and build menus. Copy those here before changing them for this page only.
 - Shared data: it shows and edits the player's own teams, the same ones as the Teams page.
+
+## Ready-made combos
+
+`src/combos` offers researched multi-targets on a member's Optimize tab, on this page only.
+
+- `readyCombos.json` is the list. `target` is the same format as "Import Multi-Opt". The tests reject hits, reactions and stats that META doesn't know, because those would silently count as 0 or be dropped.
+- `trialDatabase.ts` lays the combos over the player's database without saving them. The goal, limits, graph and builds found on this page are kept in their own browser storage (`experimental_<database>`), so the Teams and Optimize pages never see them. Everything else (gear, buffs, artifact filters) is shared.
