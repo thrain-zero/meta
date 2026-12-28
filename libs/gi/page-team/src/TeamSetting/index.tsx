@@ -333,13 +333,6 @@ function TeamEditor({
         </Box>
       </Box>
 
-      <Box component="section">
-        <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
-          {ts('team.enemy')}
-        </Typography>
-        <EnemyExpandCard teamId={teamId} />
-      </Box>
-
       {dataContextValue && (
         <Box component="section">
           <Typography variant="h5" component="h2">
@@ -357,6 +350,13 @@ function TeamEditor({
           </Grid>
         </Box>
       )}
+
+      <Box component="section">
+        <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
+          {ts('team.enemy')}
+        </Typography>
+        <EnemyExpandCard teamId={teamId} />
+      </Box>
     </>
   )
 }
