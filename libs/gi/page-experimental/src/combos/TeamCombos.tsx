@@ -38,6 +38,7 @@ import {
   addToTeam,
   useCharacterFinder,
   useComboMembers,
+  useCountReactions,
   useTypedCombos,
 } from './hooks'
 import type { TypedTurn } from './notation'
@@ -49,6 +50,7 @@ import type {
   HitEdit,
   HitReaction,
   MemberReading,
+  ReactionState,
   ReadHit,
   TypedCombo,
 } from './typedCombos'
@@ -76,6 +78,8 @@ export function TeamCombos({
   const { t } = useTranslation('shell')
   const { store, combos } = useTypedCombos(teamId)
   const team = useComboMembers(teamId, teamData)
+  const find = useCharacterFinder(team.map(({ key }) => key))
+  useCountReactions(teamId, combos, team, find)
   // There is always a box to type in
   const shown = combos.length
     ? combos
@@ -164,7 +168,7 @@ function ComboEditor({
   const [showHits, setShowHits] = useState(false)
   // Typing stays quick while the numbers follow
   const deferred = useDeferredValue(combo)
-  const { turns, members, missing } = useMemo(
+  const { turns, members, missing, reactions } = useMemo(
     () => understandCombo(deferred, team, find),
     [deferred, team, find]
   )
@@ -330,6 +334,7 @@ function ComboEditor({
                 seconds: combo.seconds,
               })}
             </Typography>
+            <Reactions reactions={reactions} />
           </Box>
           <Box
             sx={{
@@ -379,6 +384,31 @@ function ComboEditor({
       )}
       <Notation />
     </CardThemed>
+  )
+}
+
+/** Says when the damage of reactions is not part of the total */
+function Reactions({ reactions }: { reactions: ReactionState }) {
+  const { t } = useTranslation('shell')
+  const nameOf = useCharacterName()
+  if (reactions.state === 'none' || reactions.state === 'counted') return null
+  return (
+    <Typography
+      variant="body2"
+      role="status"
+      sx={{
+        color:
+          reactions.state === 'counting' ? 'text.secondary' : 'warning.main',
+        maxWidth: '80ch',
+      }}
+    >
+      {t(`experimental.typed.reacting.${reactions.state}`, {
+        names:
+          'characters' in reactions
+            ? reactions.characters.map(nameOf).join(', ')
+            : '',
+      })}
+    </Typography>
   )
 }
 
@@ -650,9 +680,14 @@ function HitRow({
           {name}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {source
-            ? t('experimental.typed.from', { moves: moves.join(', '), source })
-            : moves.join(', ')}
+          {hit.path[0] === 'reaction'
+            ? t('experimental.typed.fromReaction')
+            : source
+              ? t('experimental.typed.from', {
+                  moves: moves.join(', '),
+                  source,
+                })
+              : moves.join(', ')}
         </Typography>
       </Box>
       <Box

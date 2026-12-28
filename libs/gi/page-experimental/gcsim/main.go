@@ -1,0 +1,34 @@
+//go:build js && wasm
+
+// Counts the elemental reactions of a team's rotation, for the META website.
+// Everything it simulates is gcsim's work.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"syscall/js"
+)
+
+func main() {
+	js.Global().Set("countReactions", js.FuncOf(
+		// countReactions(config: string, rotations: number, runs: number): string
+		func(_ js.Value, args []js.Value) (out any) {
+			defer func() {
+				if r := recover(); r != nil {
+					out = marshal(result{Error: fmt.Sprint(r)})
+				}
+			}()
+			return marshal(count(args[0].String(), args[1].Int(), args[2].Int()))
+		},
+	))
+	<-make(chan struct{})
+}
+
+func marshal(res result) string {
+	b, err := json.Marshal(res)
+	if err != nil {
+		return `{"error":"no result"}`
+	}
+	return string(b)
+}

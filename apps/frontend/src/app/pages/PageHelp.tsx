@@ -84,7 +84,7 @@ export default function PageHelp() {
             </Link>
             .
           </Trans>{' '}
-          {t('help.aboutModel')}
+          {t('help.aboutModel')} {t('help.aboutSim')}
         </Typography>
       </Box>
     </Box>

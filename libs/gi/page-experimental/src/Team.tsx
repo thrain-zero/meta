@@ -55,6 +55,7 @@ import { ReadyCombos } from './combos/ComboCards'
 import {
   useCharacterFinder,
   useComboMembers,
+  useCountReactions,
   useForgetOldCombos,
   useTypedCombos,
 } from './combos/hooks'
@@ -191,6 +192,7 @@ function Page({ teamId }: { teamId: string }) {
   )
   const members = useComboMembers(teamId, membersData)
   const find = useCharacterFinder(members.map(({ key }) => key))
+  useCountReactions(teamId, characterKey ? typedCombos : [], members, find)
   const typed = useMemo(
     () =>
       characterKey

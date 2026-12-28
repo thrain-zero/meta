@@ -23,6 +23,23 @@ Players type what the team does ("Odette EE > Yae EEE > Tsaritsa hE Q N3D") on t
 - `typedCombos.ts` keeps the combos by team in the browser (`experimental_combos_<database>`), with the player's corrections, and turns them into goals for `trialDatabase`.
 - `teamCombos.json` has popular combos by team (at most 3), from the rotations in KQM's quick guides. `own` marks the ones we put together from several guides, and the page says so. The tests reject a combo that META doesn't read in full.
 
+### Reactions
+
+The damage of reactions themselves (Swirl, Hyperbloom, Lunar-Charged...) is
+part of a combo as hits with the path `['reaction', name]`.
+
+- `reactions.ts` lets a worker play the combo in gcsim (`gcsim/README.md`), and
+  only takes the counts and owners from it. The damage is META's.
+- The counts are kept with the combo, with an id of what was simulated. After a
+  change of the combo, team, constellations or time they no longer count, and
+  `useCountReactions` asks again.
+- Everyone in the team must be known to the simulator, or no reaction is
+  counted, because one missing element changes all of them. The page says who.
+- Lunar and Stellar reactions are shared: 60% of the strongest member's own
+  damage, 30% of the second's, 5% of the others'.
+- Left out: effects of weapons and artifacts that react, and Burgeon that
+  Burning sets off for a Dendro character, which META has no damage for.
+
 ## Team optimize
 
 `src/teamOptimize` finds the best artifacts for all members together. Every

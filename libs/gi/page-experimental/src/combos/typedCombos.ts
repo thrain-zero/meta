@@ -4,6 +4,13 @@ import type { ComboHit, TurnReading } from './moves'
 import { readTurns } from './moves'
 import type { FindCharacter, TypedTurn } from './notation'
 import { readCombo } from './notation'
+import type { ReactionCounts, ReactionPower } from './reactions'
+import {
+  notSimulated,
+  ownReactions,
+  possibleReactions,
+  reactionRequest,
+} from './reactions'
 import type { ReadyCombo } from './readyCombos'
 import { getReadyCombos } from './readyCombos'
 
@@ -29,6 +36,8 @@ export interface TypedCombo {
   /** Length of the rotation */
   seconds: number
   edits?: Record<string, HitEdit | undefined>
+  /** The simulated reactions. They only count for the combo they are for. */
+  reactions?: ReactionCounts
 }
 
 export const exampleCombo =
@@ -61,6 +70,17 @@ export class TypedCombos {
     const id = `${Math.max(0, ...combos.map(({ id }) => Number(id))) + 1}`
     this.set(teamId, [...combos, { id, text, seconds: defaultSeconds }])
   }
+  /** Keeps what was simulated, unless the player deleted the combo */
+  setReactions(teamId: string, id: string, reactions: ReactionCounts) {
+    const combos = this.get(teamId)
+    if (combos.some((combo) => combo.id === id))
+      this.set(
+        teamId,
+        combos.map((combo) =>
+          combo.id === id ? { ...combo, reactions } : combo
+        )
+      )
+  }
   /** Ids are used again, so a new team must not get an old team's combos */
   keepOnly(teamIds: readonly string[]) {
     const gone = Object.keys(this.combos).filter((id) => !teamIds.includes(id))
@@ -88,6 +108,7 @@ export interface ComboMember {
   constellation: number
   /** See `MoveContext` */
   active?: string[]
+  power?: ReactionPower
 }
 export interface ReadHit {
   path: [string, string]
@@ -108,20 +129,70 @@ export interface ComboReading {
   members: MemberReading[]
   /** Named in the combo, but not in the team */
   missing: CharacterKey[]
+  reactions: ReactionState
+}
+export type ReactionState =
+  | { state: 'none' | 'counted' | 'counting' | 'broken' | 'impossible' }
+  | { state: 'unknown'; characters: CharacterKey[] }
+
+/** Whether the reactions of this combo are known */
+function reactionState(
+  turns: TypedTurn[],
+  { seconds, reactions }: TypedCombo,
+  team: ComboMember[]
+): ReactionState {
+  const plays = turns.some(
+    ({ character, moves }) =>
+      moves.length && team.some(({ key }) => key === character)
+  )
+  if (!plays) return { state: 'none' }
+  const characters = notSimulated(team)
+  if (characters.length) return { state: 'unknown', characters }
+  const request = reactionRequest(turns, team, seconds)
+  if (!request) return { state: 'none' }
+  if (request.id !== reactions?.id) return { state: 'counting' }
+  switch (reactions.failed) {
+    case 'combo':
+      return { state: 'impossible' }
+    case 'load':
+      return { state: 'broken' }
+  }
+  return { state: 'counted' }
 }
 
 /** What META understands of a combo in this team */
 export function understandCombo(
-  { text, seconds, edits }: TypedCombo,
+  combo: TypedCombo,
   team: ComboMember[],
   find: FindCharacter
 ): ComboReading {
+  const { text, seconds, edits } = combo
   const turns = readCombo(text, find)
   const named = [...new Set(turns.flatMap(({ character }) => character ?? []))]
   const teamKeys = team.map(({ key }) => key)
   const projections = nicoleHits(turns, team)
+  const reactions = reactionState(turns, combo, team)
+  const counted =
+    reactions.state === 'counted' ? (combo.reactions?.counted ?? []) : []
+  const reactionHits = (key: CharacterKey): ComboHit[] => {
+    const own = ownReactions(
+      counted,
+      key,
+      (key) => team.find((member) => member.key === key)?.power
+    )
+    // The others stay at 0, for a player who knows better
+    const names = [
+      ...new Set([...Object.keys(own), ...possibleReactions(key, teamKeys)]),
+    ]
+    return names.map((name) => ({
+      path: ['reaction', name],
+      count: Math.round((own[name] ?? 0) * 100) / 100,
+      moves: [],
+    }))
+  }
   return {
     turns,
+    reactions,
     missing: named.filter((key) => !teamKeys.includes(key)),
     members: team
       .filter(({ key }) => named.includes(key))
@@ -133,8 +204,11 @@ export function understandCombo(
           seconds,
           active,
         })
-        const hits =
-          key === projections.by ? [...ownHits, ...projections.hits] : ownHits
+        const hits = [
+          ...ownHits,
+          ...(key === projections.by ? projections.hits : []),
+          ...reactionHits(key),
+        ]
         return {
           ...reading,
           key,

@@ -9,13 +9,15 @@ import type { ArtCharDatabase, LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
+import { customTargetNode } from '@genshin-optimizer/gi/wr'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { watchedBy } from './moves'
 import type { FindCharacter } from './notation'
-import { characterFinder } from './notation'
-import type { ComboMember } from './typedCombos'
-import { TypedCombos } from './typedCombos'
+import { characterFinder, readCombo } from './notation'
+import { countReactions, reactionRequest, sharedReactions } from './reactions'
+import type { ComboMember, TypedCombo } from './typedCombos'
+import { hitTargets, TypedCombos } from './typedCombos'
 
 const stores: Record<string, TypedCombos | undefined> = {}
 export function typedCombosOf(database: ArtCharDatabase): TypedCombos {
@@ -30,6 +32,33 @@ export function useTypedCombos(teamId: string) {
   const store = typedCombosOf(database)
   const combos = useSyncExternalStore(store.follow, () => store.get(teamId))
   return { store, combos }
+}
+
+/** Simulates combos whose reactions are not known yet, in the background */
+export function useCountReactions(
+  teamId: string,
+  combos: TypedCombo[],
+  team: ComboMember[],
+  find: FindCharacter
+) {
+  const store = typedCombosOf(useDatabase())
+  useEffect(() => {
+    // Not after every letter
+    const timer = setTimeout(async () => {
+      for (const { id, text, seconds, reactions } of combos) {
+        const request = reactionRequest(readCombo(text, find), team, seconds)
+        if (!request) continue
+        const known =
+          reactions?.id === request.id && reactions.failed !== 'load'
+        if (known) continue
+        const counts = await countReactions(request)
+        const failedAgain =
+          reactions?.id === request.id && counts.failed === 'load'
+        if (!failedAgain) store.setReactions(teamId, id, counts)
+      }
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [store, teamId, combos, team, find])
 }
 
 /** Forgets the combos of deleted teams */
@@ -87,6 +116,23 @@ export function useComboMembers(
           key,
           constellation: database.chars.get(key)?.constellation ?? 0,
           active: watchedBy(key).filter(isActive),
+          power: Object.fromEntries(
+            sharedReactions.flatMap((name) => {
+              const display = data?.data[0]?.display
+              if (!data || !display?.['reaction']?.[name]) return []
+              const [target] = hitTargets([
+                {
+                  path: ['reaction', name],
+                  read: 1,
+                  count: 1,
+                  reacted: 0,
+                  moves: [],
+                },
+              ])
+              const node = customTargetNode(display, target, 'avgHit')
+              return [[name, Math.round(data.get(node).value)]]
+            })
+          ),
         },
       ]
     })

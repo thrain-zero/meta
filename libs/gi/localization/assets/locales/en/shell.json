@@ -83,7 +83,14 @@
         "spread": "Spread",
         "aggravate": "Aggravate"
       },
-      "estimates": "Hits and boosts from passives and constellations count when their condition is ticked under Members. How often a hit happens off the field or from a passive is an estimate, so change the count if your team does it more or less often. No reactions are counted until you pick them for a hit. Swirl, Hyperbloom and similar reactions are left out.",
+      "estimates": "Hits and boosts from passives and constellations count when their condition is ticked under Members. How often a hit happens off the field or from a passive is an estimate, so change the count if your team does it more or less often. Vaporize, Melt, Spread and Aggravate only count once you pick them for a hit. The damage of Swirl, Hyperbloom, Overloaded, Lunar-Charged and the like is counted by simulating your combo against one enemy. The simulation knows nothing about your weapons and artifacts, so effects that cause extra reactions are left out.",
+      "reacting": {
+        "counting": "Counting the reactions of this combo. Their damage is added in a moment.",
+        "unknown": "Without the damage of Swirl, Hyperbloom and similar reactions, because META can't simulate {{names}} yet. You can enter how often they happen under the hits.",
+        "impossible": "Without the damage of Swirl, Hyperbloom and similar reactions, because META can't simulate one of these moves. You can enter how often they happen under the hits.",
+        "broken": "Without the damage of Swirl, Hyperbloom and similar reactions, because the simulation didn't load. Reload the page to try again."
+      },
+      "fromReaction": "Reaction",
       "help": "What you can type",
       "moves": {
         "skill": "Skill, once or twice in a row",
@@ -506,7 +513,8 @@
     "about": "About",
     "aboutBody": "{{name}} is an unofficial fan project, not affiliated with or endorsed by HoYoverse. Game content, names and images belong to HoYoverse.",
     "aboutLicense": "Based on the open source Genshin Optimizer, version {{version}}, under the <1>MIT License</1>. Please do not send its developers bug reports about this site.",
-    "aboutModel": "Homepage model render of META: skowt.cc."
+    "aboutModel": "Homepage model render of META: skowt.cc.",
+    "aboutSim": "Reactions of typed combos are counted with gcsim 2.47.2, Copyright (c) 2021 genshinsim, under the MIT License, running on Go."
   },
   "error": {
     "title": "Something went wrong",
