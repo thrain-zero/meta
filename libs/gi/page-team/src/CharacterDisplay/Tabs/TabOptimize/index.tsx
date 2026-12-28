@@ -36,7 +36,11 @@ import {
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { GeneratedBuild, OptConfig } from '@genshin-optimizer/gi/db'
-import { isStatPath, maxBuildsToShowList } from '@genshin-optimizer/gi/db'
+import {
+  artifactPool,
+  isStatPath,
+  maxBuildsToShowList,
+} from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
   useArtifacts,
@@ -222,40 +226,14 @@ export default function TabBuild() {
    * latest settings, even while the rendered `filteredArts` is still deferred.
    */
   const getFilteredArts = useCallback(
-    (optConfig: OptConfig) => {
-      const {
-        mainStatKeys,
-        excludedLocations,
-        artExclusion,
-        levelLow,
-        levelHigh,
-        useExcludedArts,
-        useTeammateBuild,
-      } = optConfig
-
-      return allArts.filter((art) => {
-        if (!useExcludedArts && artExclusion.includes(art.id)) return false
-        if (!useTeammateBuild && teammateArtifactIds.includes(art.id))
-          return false
-        if (lockedBy[art.id]) return false
-        if (art.level < levelLow) return false
-        if (art.level > levelHigh) return false
-        const mainStats = mainStatKeys[art.slotKey]
-        if (mainStats?.length && !mainStats.includes(art.mainStatKey))
-          return false
-
-        const locKey = charKeyToLocCharKey(characterKey)
-
-        if (
-          art.location &&
-          art.location !== locKey &&
-          excludedLocations.includes(art.location)
-        )
-          return false
-
-        return true
-      })
-    },
+    (optConfig: OptConfig) =>
+      artifactPool(
+        allArts,
+        optConfig,
+        characterKey,
+        lockedBy,
+        teammateArtifactIds
+      ),
     [allArts, teammateArtifactIds, lockedBy, characterKey]
   )
   const filteredArts = useMemo(

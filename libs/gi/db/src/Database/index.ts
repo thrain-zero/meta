@@ -1,3 +1,4 @@
+export * from './artifactPool'
 export * from './DataEntries'
 export * from './DataManagers'
 export * from './teamLocks'

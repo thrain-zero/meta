@@ -1,0 +1,560 @@
+import { CloseIcon, TrendingUpIcon } from '@genshin-optimizer/common/svgicons'
+import { CardThemed, tokens } from '@genshin-optimizer/common/ui'
+import { objPathValue } from '@genshin-optimizer/common/util'
+import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  charKeyToLocCharKey,
+} from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase, CustomTarget } from '@genshin-optimizer/gi/db'
+import { useArtifact, useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { StatIcon } from '@genshin-optimizer/gi/svgicons'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
+import {
+  ArtifactTooltip,
+  CharacterAvatar,
+  resolveInfo,
+  useNumWorkers,
+} from '@genshin-optimizer/gi/ui'
+import { getMainStatDisplayStr } from '@genshin-optimizer/gi/util'
+import type { NumNode } from '@genshin-optimizer/gi/wr'
+import {
+  Alert,
+  Box,
+  Button,
+  LinearProgress,
+  MenuItem,
+  TextField,
+  Typography,
+} from '@mui/material'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  useCharacterFinder,
+  useComboMembers,
+  useTypedCombos,
+} from '../combos/hooks'
+import { useCharacterName } from '../combos/TeamCombos'
+import { trialDatabase } from '../combos/trialDatabase'
+import { hitTargets, memberGoals, understandCombo } from '../combos/typedCombos'
+import type {
+  MemberResult,
+  TeamProblem,
+  TeamProgress,
+  TeamResult,
+} from './optimizeTeam'
+import { optimizeTeam } from './optimizeTeam'
+
+const round = (value: number) => Math.round(value).toLocaleString('en-US')
+const percent = (gain: number) => Math.abs(gain * 100).toFixed(1)
+
+type Outcome = { result: TeamResult | TeamProblem | 'failed'; combo: boolean }
+/** Results stay while the player looks at other pages */
+const outcomes: Record<string, Outcome | undefined> = {}
+
+/** One button that finds the best artifacts for all members together */
+export function TeamOptimize({
+  teamId,
+  teamData,
+}: {
+  teamId: string
+  teamData?: TeamData
+}) {
+  const { t } = useTranslation('shell')
+  const database = useDatabase()
+  const team = useComboMembers(teamId)
+  const find = useCharacterFinder(team.map(({ key }) => key))
+  const { combos } = useTypedCombos(teamId)
+  const [workers] = useNumWorkers()
+  const comboName = (index: number) =>
+    t('experimental.typed.name', { number: index + 1 })
+
+  const options = combos.flatMap((combo, index) => {
+    const { members } = understandCombo(combo, team, find)
+    const hits = Object.fromEntries(
+      members.map(({ key, hits }) => [key, hitTargets(hits)])
+    ) as Partial<Record<CharacterKey, CustomTarget[]>>
+    return members.length
+      ? [{ id: combo.id, name: comboName(index), hits }]
+      : []
+  })
+  const [chosen, setChosen] = useState<string>()
+  const goal =
+    chosen === 'own'
+      ? undefined
+      : (options.find(({ id }) => id === chosen) ?? options[0])
+
+  const outcomeId = `${database.storage.getDBIndex()}.${teamId}`
+  const [outcome, setOutcome] = useState(outcomes[outcomeId])
+  const [progress, setProgress] = useState<TeamProgress>()
+  const running = useRef<AbortController | undefined>(undefined)
+  useEffect(() => () => running.current?.abort(), [])
+
+  const start = async () => {
+    const controller = new AbortController()
+    running.current = controller
+    setProgress({ step: 'search', done: 0, gain: 0 })
+    const databases: Partial<Record<CharacterKey, ArtCharDatabase>> = {}
+    const save = (result: Outcome['result']) => {
+      const outcome = { result, combo: !!goal }
+      outcomes[outcomeId] = outcome
+      setOutcome(outcome)
+    }
+    try {
+      save(
+        await optimizeTeam({
+          database,
+          teamId,
+          combo: goal?.hits,
+          databaseOf: (key, teamCharId) => {
+            databases[key] ??= trialDatabase(
+              database,
+              teamCharId,
+              memberGoals(combos, key, team, find, comboName)
+            )
+            return databases[key]
+          },
+          workers,
+          onProgress: (progress) =>
+            running.current === controller && setProgress(progress),
+          signal: controller.signal,
+        })
+      )
+    } catch (e) {
+      console.error(e)
+      save('failed')
+    } finally {
+      if (running.current === controller) {
+        running.current = undefined
+        setProgress(undefined)
+      }
+    }
+  }
+
+  return (
+    <Box component="section">
+      <Typography variant="h5" component="h2">
+        {t('experimental.team.title')}
+      </Typography>
+      <Typography
+        variant="body2"
+        sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
+      >
+        {t('experimental.team.desc')}
+      </Typography>
+      <CardThemed
+        sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 1.5,
+          }}
+        >
+          <TextField
+            select
+            label={t('experimental.team.goal')}
+            value={goal?.id ?? 'own'}
+            disabled={!!progress}
+            onChange={(e) => setChosen(e.target.value)}
+            sx={{ flex: '1 1 260px', maxWidth: 420 }}
+          >
+            {options.map(({ id, name }) => (
+              <MenuItem key={id} value={id}>
+                {t('experimental.team.comboGoal', { name })}
+              </MenuItem>
+            ))}
+            <MenuItem value="own">{t('experimental.team.ownGoals')}</MenuItem>
+          </TextField>
+          <Button
+            size="large"
+            color={progress ? 'error' : 'accent'}
+            startIcon={progress ? <CloseIcon /> : <TrendingUpIcon />}
+            onClick={() => (progress ? running.current?.abort() : start())}
+          >
+            {t(
+              progress
+                ? 'experimental.team.stop'
+                : outcome
+                  ? 'experimental.team.again'
+                  : 'experimental.team.start'
+            )}
+          </Button>
+        </Box>
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.secondary', maxWidth: '80ch' }}
+        >
+          {t(
+            goal ? 'experimental.team.comboHelp' : 'experimental.team.ownHelp'
+          )}
+        </Typography>
+        {progress && <Progress progress={progress} />}
+        {!progress && outcome && (
+          <Result
+            // A new result has its own "Equipped"
+            key={JSON.stringify(outcome.result)}
+            teamId={teamId}
+            teamData={teamData}
+            outcome={outcome}
+          />
+        )}
+      </CardThemed>
+    </Box>
+  )
+}
+
+function Progress({ progress }: { progress: TeamProgress }) {
+  const { t } = useTranslation('shell')
+  const nameOf = useCharacterName()
+  const { step, done, checking, gain } = progress
+  const soFar =
+    Math.abs(gain) < 0.0005
+      ? t('experimental.team.same')
+      : t(gain > 0 ? 'experimental.team.gain' : 'experimental.team.loss', {
+          percent: percent(gain),
+        })
+  return (
+    <Box>
+      <LinearProgress
+        variant="determinate"
+        value={step === 'search' ? done * 70 : 70 + done * 30}
+        sx={{ height: 8, borderRadius: 1, mb: 1 }}
+      />
+      <Typography variant="body2" aria-live="polite">
+        {checking
+          ? t('experimental.team.checking', {
+              name: nameOf(checking),
+              gain: soFar,
+            })
+          : t('experimental.team.searching', { gain: soFar })}
+      </Typography>
+    </Box>
+  )
+}
+
+function Result({
+  teamId,
+  teamData,
+  outcome: { result, combo },
+}: {
+  teamId: string
+  teamData?: TeamData
+  outcome: Outcome
+}) {
+  const { t } = useTranslation('shell')
+  const database = useDatabase()
+  const nameOf = useCharacterName()
+  const [equipped, setEquipped] = useState(false)
+  if (typeof result === 'string')
+    return (
+      <Alert severity={result === 'failed' ? 'error' : 'info'}>
+        {t(
+          result === 'failed'
+            ? 'experimental.team.failed'
+            : `experimental.team.problems.${result}`
+        )}
+      </Alert>
+    )
+
+  const { members, gain, wrongSets, missedLimits, checked } = result
+  const names = (keys: CharacterKey[]) => keys.map(nameOf).join(', ')
+  if (wrongSets.length)
+    return (
+      <Alert severity="warning">
+        {t('experimental.team.wrongSets', { names: names(wrongSets) })}
+      </Alert>
+    )
+  const sumOf = (part: 'before' | 'after') =>
+    round(
+      members.reduce(
+        (sum, member) => (member.goal === 'damage' ? sum + member[part] : sum),
+        0
+      )
+    )
+  const changes = members.some(({ artifactIds, beforeIds }) =>
+    artifactIds.some((id, i) => id !== beforeIds[i])
+  )
+  return (
+    <>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1.5,
+        }}
+      >
+        <Box>
+          <Typography
+            sx={{ fontSize: '1.6rem', fontWeight: 700, lineHeight: 1.2 }}
+          >
+            {!changes
+              ? t('experimental.team.already')
+              : t(
+                  gain >= 0
+                    ? 'experimental.team.better'
+                    : 'experimental.team.worse',
+                  { percent: percent(gain) }
+                )}
+          </Typography>
+          {combo && changes && (
+            <Typography sx={{ color: 'text.secondary' }}>
+              {t('experimental.team.damage', {
+                before: sumOf('before'),
+                after: sumOf('after'),
+              })}
+            </Typography>
+          )}
+        </Box>
+        {changes && (
+          <Box sx={{ textAlign: { sm: 'right' } }}>
+            <Button
+              color="accent"
+              disabled={equipped}
+              onClick={() => {
+                equipTeam(database, teamId, members)
+                setEquipped(true)
+              }}
+            >
+              {t(
+                equipped
+                  ? 'experimental.team.equipped'
+                  : 'experimental.team.equip'
+              )}
+            </Button>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {t('experimental.team.equipHelp')}
+            </Typography>
+          </Box>
+        )}
+      </Box>
+      {!!missedLimits.length && (
+        <Alert severity="warning">
+          {t('experimental.team.missed', { names: names(missedLimits) })}
+        </Alert>
+      )}
+      {changes && (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns:
+              'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
+            gap: 1.5,
+          }}
+        >
+          {members.map((member) => (
+            <Member
+              key={member.key}
+              member={member}
+              teamData={teamData}
+              combo={combo}
+            />
+          ))}
+        </Box>
+      )}
+      <Typography
+        variant="body2"
+        sx={{ color: 'text.secondary', maxWidth: '80ch' }}
+      >
+        {t(
+          checked ? 'experimental.team.checked' : 'experimental.team.unchecked'
+        )}
+      </Typography>
+    </>
+  )
+}
+
+function Member({
+  member: { key, goal, goalPath, before, after, artifactIds, beforeIds },
+  teamData,
+  combo,
+}: {
+  member: MemberResult
+  teamData?: TeamData
+  combo: boolean
+}) {
+  const { t } = useTranslation('shell')
+  const name = useCharacterName()(key)
+  const data = teamData?.[key]?.target
+  const node =
+    goalPath &&
+    (objPathValue(data?.data[0]?.display, goalPath) as NumNode | undefined)
+  const info = node && data && resolveInfo(data.get(node).info)
+  const show = (value: number) =>
+    info?.unit === '%' ? `${(value * 100).toFixed(1)}%` : round(value)
+  const same = show(before) === show(after)
+  return (
+    <Box
+      component="section"
+      aria-label={name}
+      sx={{ p: 1.5, borderRadius: 1, bgcolor: tokens.tint, minWidth: 0 }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1 }}>
+        <CharacterAvatar characterKey={key} size={44} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="h3"
+            sx={{
+              fontWeight: 600,
+              lineHeight: 1.25,
+              color: `${getCharEle(key)}.main`,
+            }}
+          >
+            {name}
+          </Typography>
+          <Typography variant="body2" component="div">
+            {goal ? (
+              <>
+                {goalPath && (
+                  <>
+                    {info?.name ?? t('experimental.typed.combo')}
+                    {': '}
+                  </>
+                )}
+                {t(
+                  same
+                    ? 'experimental.team.unchanged'
+                    : 'experimental.team.member',
+                  { before: show(before), after: show(after) }
+                )}
+              </>
+            ) : (
+              t(
+                combo
+                  ? 'experimental.team.support'
+                  : 'experimental.team.supportOwn'
+              )
+            )}
+          </Typography>
+        </Box>
+      </Box>
+      {!!artifactIds.length && (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+            gap: 0.75,
+          }}
+        >
+          {allArtifactSlotKeys.map((slotKey, i) => (
+            <FoundArtifact
+              key={slotKey}
+              id={artifactIds[i]}
+              slotKey={slotKey}
+              isNew={artifactIds[i] !== beforeIds[i]}
+            />
+          ))}
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+function FoundArtifact({
+  id,
+  slotKey,
+  isNew,
+}: {
+  id: string | undefined
+  slotKey: ArtifactSlotKey
+  isNew: boolean
+}) {
+  const { t } = useTranslation('shell')
+  const art = useArtifact(id)
+  if (!art)
+    return (
+      <Box sx={{ aspectRatio: '1', display: 'grid', placeItems: 'center' }}>
+        <Box
+          component="img"
+          src={imgAssets.slot[slotKey]}
+          alt=""
+          className="ink-symbol"
+          sx={{ width: '50%', opacity: 0.6 }}
+        />
+      </Box>
+    )
+  return (
+    <Box sx={{ textAlign: 'center', minWidth: 0 }}>
+      <ArtifactTooltip art={art}>
+        <Box
+          component="img"
+          src={artifactAsset(art.setKey, slotKey)}
+          alt=""
+          className={`grad-${art.rarity}star`}
+          sx={{
+            display: 'block',
+            width: '100%',
+            maxWidth: 72,
+            aspectRatio: '1',
+            mx: 'auto',
+            borderRadius: 1,
+            outline: isNew ? '2px solid' : undefined,
+            outlineColor: (theme) => theme.palette.accent.main,
+          }}
+        />
+      </ArtifactTooltip>
+      <Typography
+        variant="body2"
+        component="div"
+        sx={{
+          mt: 0.5,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 0.25,
+          whiteSpace: 'nowrap',
+          fontSize: { xs: '0.8rem', sm: '0.875rem' },
+        }}
+      >
+        <StatIcon
+          statKey={art.mainStatKey}
+          iconProps={{ fontSize: 'inherit' }}
+        />
+        {getMainStatDisplayStr(art.mainStatKey, art.rarity, art.level)}
+      </Typography>
+      {isNew && (
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          {t('experimental.team.new')}
+        </Typography>
+      )}
+    </Box>
+  )
+}
+
+/** Puts the artifacts on, or into the saved build that the team uses */
+function equipTeam(
+  database: ArtCharDatabase,
+  teamId: string,
+  members: MemberResult[]
+) {
+  for (const { key, teamCharId, artifactIds } of members) {
+    if (!artifactIds.length) continue
+    const loadoutDatum = database.teams.getLoadoutDatum(teamId, teamCharId)
+    if (!loadoutDatum) continue
+    const { buildType, buildId } = loadoutDatum
+    if (buildType === 'real') {
+      database.builds.set(buildId, (build) => {
+        allArtifactSlotKeys.forEach((slot, i) => {
+          build.artifactIds[slot] = artifactIds[i]
+        })
+      })
+      continue
+    }
+    const location = charKeyToLocCharKey(key)
+    allArtifactSlotKeys.forEach((slot, i) => {
+      const id = artifactIds[i]
+      const old = database.chars.get(key)?.equippedArtifacts[slot]
+      if (id) database.arts.set(id, { location })
+      else if (old) database.arts.set(old, { location: '' })
+    })
+  }
+}

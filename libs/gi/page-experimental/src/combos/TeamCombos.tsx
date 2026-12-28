@@ -41,7 +41,6 @@ import {
   useTypedCombos,
 } from './hooks'
 import type { TypedTurn } from './notation'
-import { getReadyCombos } from './readyCombos'
 import { trialDatabase } from './trialDatabase'
 import type {
   HitEdit,
@@ -55,8 +54,8 @@ import {
   hitId,
   hitReactions,
   hitTargets,
+  memberGoals,
   typedGoalId,
-  typedGoals,
   understandCombo,
 } from './typedCombos'
 
@@ -183,12 +182,9 @@ function ComboEditor({
       )?.teamCharId
     const teamChar = database.teamChars.get(teamCharId)
     if (!teamCharId || !teamChar) return
-    const goals = [
-      ...typedGoals(combos, character, team, find, (index) =>
-        t('experimental.typed.name', { number: index + 1 })
-      ),
-      ...getReadyCombos(character),
-    ]
+    const goals = memberGoals(combos, character, team, find, (index) =>
+      t('experimental.typed.name', { number: index + 1 })
+    )
     const place = goals.findIndex(({ id }) => id === typedGoalId(combo))
     if (place >= 0 && !database.charMeta.get(character).statsOnly)
       trialDatabase(database, teamCharId, goals).optConfigs.set(
@@ -375,7 +371,7 @@ function ComboEditor({
   )
 }
 
-function useCharacterName() {
+export function useCharacterName() {
   const { t } = useTranslation('charNames_gen')
   const { gender } = useDBMeta()
   return (key: CharacterKey): string =>

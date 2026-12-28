@@ -20,3 +20,20 @@ Players type what the team does ("Odette EE > Yae EEE > Tsaritsa hE Q N3D") on t
 - `notation.ts` reads the text: names, nicknames, moves, repeats. It knows nothing about hits.
 - `moves.json` says which hits each move does, `moves.ts` explains the format and does the counting. The tests reject hits that META doesn't know. New characters work without an entry, but then their Skill and Burst are a guess, and the page says so.
 - `typedCombos.ts` keeps the combos by team in the browser (`experimental_combos_<database>`), with the player's corrections, and turns them into goals for `trialDatabase`.
+
+## Team optimize
+
+`src/teamOptimize` finds the best artifacts for all members together. Every
+artifact goes to one member at most, and each member's own filters (sets, main
+stats, locks, limits) count.
+
+Trying every way to share the artifacts is impossible, so it works in two steps:
+
+1. `libs/gi/solver/src/TeamSolver` searches with simulated annealing in several
+   workers, with all members' artifacts at once.
+2. The normal optimizer then tries every build of one member while the others
+   keep theirs, until nobody improves.
+
+The score is the summed damage of the typed combo. A member with "Stats only"
+counts by percent: 1% more of the stat is worth 1% more team damage. Without a
+combo, everyone's own goal from the Optimize tab counts by percent.

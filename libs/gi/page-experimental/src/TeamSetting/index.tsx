@@ -28,6 +28,7 @@ import { Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { TeamCombos } from '../combos/TeamCombos'
+import { TeamOptimize } from '../teamOptimize/TeamOptimize'
 import { OptimizeLinks } from './OptimizeLinks'
 import { ResonanceDisplay } from './ResonanceDisplay'
 import { TeammateDisplay } from './TeamComponents'
@@ -243,6 +244,9 @@ function TeamEditor({
         />
       </Suspense>
       <TeamCombos teamId={teamId} teamData={teamData} />
+      {!!characterKeys.length && (
+        <TeamOptimize key={teamId} teamId={teamId} teamData={teamData} />
+      )}
       <Box component="section">
         <Box
           sx={{

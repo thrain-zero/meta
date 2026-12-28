@@ -5,6 +5,7 @@ import { readTurns } from './moves'
 import type { FindCharacter, TypedTurn } from './notation'
 import { readCombo } from './notation'
 import type { ReadyCombo } from './readyCombos'
+import { getReadyCombos } from './readyCombos'
 
 export type HitReaction = NonNullable<CustomTarget['reaction']>
 
@@ -253,5 +254,9 @@ export function typedGoals(
     ]
   })
 }
+/** All combos a character can be optimized for on this page, in fixed order */
+export const memberGoals = (
+  ...args: Parameters<typeof typedGoals>
+): ReadyCombo[] => [...typedGoals(...args), ...getReadyCombos(args[1])]
 export const typedGoalId = ({ id }: TypedCombo) => `typed:${id}`
 export const isTyped = ({ id }: ReadyCombo) => id.startsWith('typed:')
