@@ -117,10 +117,7 @@
     "selected": "Selected",
     "2rainbow": "3-Rainbow",
     "4rainbow": "5-Rainbow",
-    "allowAll2set": "Allow All 2-Set",
-    "excludeAll2set": "Exclude All 2-Set",
-    "allowAll4set": "Allow All 4-Set",
-    "excludeAll4set": "Exclude All 4-Set",
+    "alExSet": "<0>Allow <1></1></0> / <2>Exclude <1></1></2> Set Builds",
     "alExRainbow": "<0>Allow <1></1></0> / <2>Exclude <1></1></2> Rainbow Builds",
     "modal": {
       "setCond": {

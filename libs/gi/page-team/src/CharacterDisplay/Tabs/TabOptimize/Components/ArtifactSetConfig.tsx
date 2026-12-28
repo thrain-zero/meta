@@ -3,6 +3,7 @@ import {
   BlockIcon,
   CheckBoxIcon as CheckBox,
   CheckBoxOutlineBlankIcon as CheckBoxOutlineBlank,
+  CheckBoxPartIcon as CheckBoxPart,
   CloseIcon,
   iconInlineProps,
   ReplayIcon as Replay,
@@ -67,6 +68,7 @@ import {
   Skeleton,
   Typography,
 } from '@mui/material'
+import type { ReactNode } from 'react'
 import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { OptionRow } from './SettingRows'
@@ -370,100 +372,58 @@ export default function ArtifactSetConfig({
             </CardThemed>
             <Grid
               container
-              columns={{ xs: 2, lg: 3 }}
+              columns={{ xs: 1, sm: 2 }}
               sx={{ mb: 1 }}
               spacing={1}
             >
               <Grid size={1}>
-                <AllSetAllowExcludeCard
-                  allowTotal={allowTotals['2']}
-                  setNum={2}
-                  setAllExclusion={setAllExclusion}
-                />
+                <AllowCard i18nKey="artSetConfig.alExSet" kind="Set">
+                  {([2, 4] as const).map((setNum) => {
+                    const allowTotal = String(allowTotals[setNum])
+                    const allowed = !allowTotal.includes('/')
+                      ? true
+                      : allowTotal.startsWith('0/')
+                        ? false
+                        : 'mixed'
+                    return (
+                      <AllowCheckButton
+                        key={setNum}
+                        allowed={allowed}
+                        onClick={() =>
+                          setAllExclusion(setNum, allowed === true)
+                        }
+                      >
+                        {t(`sheet:${setNum}set`)}
+                        {allowed === 'mixed' &&
+                          ` (${allowTotal} ${t('artSetConfig.allowed')})`}
+                      </AllowCheckButton>
+                    )
+                  })}
+                </AllowCard>
               </Grid>
               <Grid size={1}>
-                <AllSetAllowExcludeCard
-                  allowTotal={allowTotals['4']}
-                  setNum={4}
-                  setAllExclusion={setAllExclusion}
-                />
-              </Grid>
-              <Grid size={1}>
-                <CardThemed bgt="light">
-                  <CardContent>
-                    <Typography gutterBottom>
-                      <strong>
-                        <Trans t={t} i18nKey="artSetConfig.alExRainbow">
-                          <ColorText color="success">
-                            Allow <ShowChartIcon {...iconInlineProps} />
-                          </ColorText>
-                          {' / '}
-                          <ColorText color="secondary" variant="light">
-                            Exclude <BlockIcon {...iconInlineProps} />
-                          </ColorText>
-                          {' Rainbow Builds'}
-                        </Trans>
-                      </strong>
-                    </Typography>
-                    <Box
-                      sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
+                <AllowCard i18nKey="artSetConfig.alExRainbow" kind="Rainbow">
+                  {([2, 4] as const).map((num) => (
+                    <AllowCheckButton
+                      key={num}
+                      allowed={num === 2 ? allowRainbow2 : allowRainbow4}
+                      onClick={() =>
+                        database.optConfigs.set(optConfigId, {
+                          artSetExclusion: handleArtSetExclusion(
+                            artSetExclusion,
+                            'rainbow',
+                            num
+                          ),
+                        })
+                      }
                     >
-                      <Button
-                        fullWidth
-                        onClick={() =>
-                          database.optConfigs.set(optConfigId, {
-                            artSetExclusion: handleArtSetExclusion(
-                              artSetExclusion,
-                              'rainbow',
-                              2
-                            ),
-                          })
-                        }
-                        color={allowRainbow2 ? 'success' : 'secondary'}
-                        startIcon={
-                          !allowRainbow2 ? (
-                            <CheckBoxOutlineBlank />
-                          ) : (
-                            <CheckBox />
-                          )
-                        }
-                        endIcon={
-                          allowRainbow2 ? <ShowChartIcon /> : <BlockIcon />
-                        }
-                      >
-                        {t('artSetConfig.2rainbow')}
-                      </Button>
-                      <Button
-                        fullWidth
-                        onClick={() =>
-                          database.optConfigs.set(optConfigId, {
-                            artSetExclusion: handleArtSetExclusion(
-                              artSetExclusion,
-                              'rainbow',
-                              4
-                            ),
-                          })
-                        }
-                        color={allowRainbow4 ? 'success' : 'secondary'}
-                        startIcon={
-                          !allowRainbow4 ? (
-                            <CheckBoxOutlineBlank />
-                          ) : (
-                            <CheckBox />
-                          )
-                        }
-                        endIcon={
-                          allowRainbow4 ? <ShowChartIcon /> : <BlockIcon />
-                        }
-                      >
-                        {t('artSetConfig.4rainbow')}
-                      </Button>
-                    </Box>
-                  </CardContent>
-                </CardThemed>
+                      {t(`artSetConfig.${num}rainbow`)}
+                    </AllowCheckButton>
+                  ))}
+                </AllowCard>
               </Grid>
             </Grid>
-            <Grid container spacing={1} columns={{ xs: 2, lg: 3 }}>
+            <Grid container spacing={1} columns={{ xs: 1, sm: 2, lg: 3 }}>
               {artKeys.map((setKey) => (
                 <ArtifactSetCard
                   key={setKey}
@@ -479,50 +439,70 @@ export default function ArtifactSetConfig({
     </>
   )
 }
-function AllSetAllowExcludeCard({
-  allowTotal,
-  setNum,
-  setAllExclusion,
+function AllowCard({
+  i18nKey,
+  kind,
+  children,
 }: {
-  allowTotal: string
-  setNum: 2 | 4
-  setAllExclusion: (setNum: 2 | 4, exclude?: boolean) => void
+  i18nKey: string
+  kind: string
+  children: ReactNode
 }) {
-  const { t } = useTranslation(['page_character_optimize', 'sheet'])
+  const { t } = useTranslation('page_character_optimize')
   return (
     <CardThemed bgt="light">
       <CardContent>
         <Typography gutterBottom>
-          <strong>{t(`sheet:${setNum}set`)}</strong>{' '}
-          <SqBadge color="success">
-            {allowTotal} <ShowChartIcon {...iconInlineProps} />{' '}
-            {t('artSetConfig.allowed')}
-          </SqBadge>
+          <strong>
+            <Trans t={t} i18nKey={i18nKey}>
+              <ColorText color="success">
+                Allow <ShowChartIcon {...iconInlineProps} />
+              </ColorText>
+              {' / '}
+              <ColorText color="secondary" variant="light">
+                Exclude <BlockIcon {...iconInlineProps} />
+              </ColorText>
+              {` ${kind} Builds`}
+            </Trans>
+          </strong>
         </Typography>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Button
-            fullWidth
-            disabled={
-              allowTotal.charAt(0) !== '0' && allowTotal.indexOf('/') === -1
-            }
-            onClick={() => setAllExclusion(setNum, false)}
-            color="success"
-            startIcon={<ShowChartIcon />}
-          >
-            {t(`artSetConfig.allowAll${setNum}set`)}
-          </Button>
-          <Button
-            fullWidth
-            disabled={allowTotal.charAt(0) === '0'}
-            onClick={() => setAllExclusion(setNum, true)}
-            color="secondary"
-            startIcon={<BlockIcon />}
-          >
-            {t(`artSetConfig.excludeAll${setNum}set`)}
-          </Button>
+          {children}
         </Box>
       </CardContent>
     </CardThemed>
+  )
+}
+/** A tick box as wide as its card. `mixed` is for when only some sets are allowed. */
+function AllowCheckButton({
+  allowed,
+  onClick,
+  children,
+}: {
+  allowed: boolean | 'mixed'
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <Button
+      fullWidth
+      role="checkbox"
+      aria-checked={allowed}
+      onClick={onClick}
+      color={allowed ? 'success' : 'secondary'}
+      startIcon={
+        allowed === 'mixed' ? (
+          <CheckBoxPart />
+        ) : allowed ? (
+          <CheckBox />
+        ) : (
+          <CheckBoxOutlineBlank />
+        )
+      }
+      endIcon={allowed ? <ShowChartIcon /> : <BlockIcon />}
+    >
+      {children}
+    </Button>
   )
 }
 function ArtifactSetCard({
