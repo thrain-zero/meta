@@ -29,22 +29,26 @@ import {
   Alert,
   Box,
   Button,
+  Link,
   Tooltip,
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link as RouterLink } from 'react-router-dom'
 import type { ReadyCombo } from './readyCombos'
 import { getReadyCombos } from './readyCombos'
+import { isTyped } from './typedCombos'
 
 const round = (value: number) => Math.round(value).toLocaleString('en-US')
 
-/** The researched combos of this character, to use as the optimizer's goal */
-export function ReadyCombos() {
+/** The typed and the researched combos of this character, to optimize for */
+export function ReadyCombos({ typed }: { typed: ReadyCombo[] }) {
   const { t } = useTranslation(['shell', 'charNames_gen'])
   const { gender } = useDBMeta()
   const {
+    teamId,
     teamChar: { key, optConfigId, customMultiTargets },
   } = useContext(TeamCharacterContext)
   const { optConfig, statsOnly, setGoal } = useOptGoal(optConfigId, key)
@@ -52,54 +56,83 @@ export function ReadyCombos() {
   const name = t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`)
   const goal = optConfig.optimizationTarget?.join()
 
+  const cards = (list: ReadyCombo[], before: number) => (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 400px), 1fr))',
+        gap: 1.5,
+        alignItems: 'start',
+      }}
+    >
+      {list.map((combo, i) => {
+        // They come after the player's own, see `trialDatabase`
+        const path = ['custom', `${customMultiTargets.length + before + i}`]
+        return (
+          <ComboCard
+            key={combo.id}
+            combo={combo}
+            selected={!statsOnly && goal === path.join()}
+            disabled={statsOnly}
+            onSelect={() => setGoal(path)}
+          />
+        )
+      })}
+    </Box>
+  )
+
   return (
-    <Box component="section" sx={{ mb: 2 }}>
-      <Typography variant="h5" component="h2">
-        {t('experimental.combos')}
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
-      >
-        {combos.length
-          ? t('experimental.combosDesc', { name })
-          : t('experimental.combosNone', { name })}
-      </Typography>
-      {!!combos.length && (
+    <Box
+      component="section"
+      sx={{ mb: 2, display: 'flex', flexDirection: 'column', gap: 2 }}
+    >
+      {(!!typed.length || !!combos.length) && statsOnly && (
+        <Alert severity="info">{t('experimental.combosStatsOnly')}</Alert>
+      )}
+      <Box>
+        <Typography variant="h5" component="h2">
+          {t('experimental.typed.yours')}
+        </Typography>
         <Typography
           variant="body2"
           sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
         >
-          {t('experimental.combosKey')}
+          {typed.length
+            ? t('experimental.typed.yoursDesc', { name })
+            : t('experimental.typed.yoursNone', { name })}{' '}
+          <Link component={RouterLink} to={`/experimental/${teamId}`}>
+            {t(
+              typed.length
+                ? 'experimental.typed.change'
+                : 'experimental.typed.type'
+            )}
+          </Link>
         </Typography>
-      )}
-      {!!combos.length && statsOnly && (
-        <Alert severity="info" sx={{ mb: 1.5 }}>
-          {t('experimental.combosStatsOnly')}
-        </Alert>
-      )}
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns:
-            'repeat(auto-fill, minmax(min(100%, 400px), 1fr))',
-          gap: 1.5,
-          alignItems: 'start',
-        }}
-      >
-        {combos.map((combo, i) => {
-          // They come after the player's own, see `trialDatabase`
-          const path = ['custom', `${customMultiTargets.length + i}`]
-          return (
-            <ComboCard
-              key={combo.id}
-              combo={combo}
-              selected={!statsOnly && goal === path.join()}
-              disabled={statsOnly}
-              onSelect={() => setGoal(path)}
-            />
-          )
-        })}
+        {!!typed.length && cards(typed, 0)}
+      </Box>
+      <Box>
+        <Typography variant="h5" component="h2">
+          {t('experimental.combos')}
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
+        >
+          {combos.length
+            ? t('experimental.combosDesc', { name })
+            : t('experimental.combosNone', { name })}
+        </Typography>
+        {!!combos.length && (
+          <>
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
+            >
+              {t('experimental.combosKey')}
+            </Typography>
+            {cards(combos, typed.length)}
+          </>
+        )}
       </Box>
     </Box>
   )
@@ -154,7 +187,7 @@ function ComboCard({
         </Typography>
         <Typography sx={{ overflowWrap: 'anywhere' }}>{rotation}</Typography>
       </Box>
-      <ComboTeam team={combo.team} />
+      {!isTyped(combo) && <ComboTeam team={combo.team} />}
       <Box
         sx={{
           display: 'flex',
@@ -212,7 +245,9 @@ function ComboCard({
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography sx={{ fontWeight: 600 }}>
-            {t('experimental.comboDetails')}
+            {isTyped(combo)
+              ? t('experimental.typed.hits')
+              : t('experimental.comboDetails')}
           </Typography>
         </AccordionSummary>
         <AccordionDetails

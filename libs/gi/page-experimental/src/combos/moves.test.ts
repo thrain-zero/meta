@@ -1,0 +1,117 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
+import { allTableHits, characterDisplay, readTurns } from './moves'
+import { characterFinder, readCombo } from './notation'
+
+const find = characterFinder(
+  allCharacterKeys.map((key) => [key, key.replace(/([a-z])([A-Z])/g, '$1 $2')]),
+  []
+)
+const read = (
+  text: string,
+  {
+    constellation = 0,
+    seconds,
+  }: { constellation?: number; seconds?: number } = {}
+) => {
+  const turns = readCombo(text, find)
+  const team = turns.flatMap(({ character }) => character ?? [])
+  const character = team[0] as CharacterKey
+  const { hits, noHits, guessed } = readTurns(
+    character,
+    turns.filter((turn) => turn.character === character),
+    { team, constellation, seconds }
+  )
+  return {
+    hits: Object.fromEntries(
+      hits.map(({ path, count }) => [path.join('.'), count])
+    ),
+    noHits,
+    guessed,
+  }
+}
+
+describe('the table of moves', () => {
+  it('only has hits that META knows', () => {
+    const wrong = allTableHits().filter(({ character, match }) => {
+      if (!allCharacterKeys.includes(character) || !match) return true
+      const nodes = characterDisplay(character)[match[1]] ?? {}
+      const names = match[2].includes('{ele}')
+        ? ['pyro', 'hydro', 'electro', 'cryo'].map((element) =>
+            match[2].replace('{ele}', element)
+          )
+        : [match[2]]
+      return !names.every((name) => nodes[name])
+    })
+    expect(
+      wrong.map(({ character, key, item }) => `${character} ${key}: ${item}`)
+    ).toEqual([])
+  })
+  it('reads the basic moves of every character', () => {
+    const problems = allCharacterKeys.flatMap((key) => {
+      const { noHits } = readTurns(
+        key,
+        readCombo('X N1 C P E Q', () => key),
+        { team: [key, 'Bennett'], constellation: 0 }
+      )
+      return noHits.length ? [`${key} ${noHits.join(' ')}`] : []
+    })
+    expect(problems).toEqual([])
+  })
+})
+
+describe('readTurns', () => {
+  it('counts normals, with the ones that hit twice', () => {
+    expect(read('Alhaitham 2[N3]').hits).toEqual({
+      'normal.0': 2,
+      'normal.1': 2,
+      'normal.2': 4,
+    })
+  })
+  it('changes the moves in a state, until the character leaves', () => {
+    expect(read('Skirk E N2 > Furina E > Skirk N1 C').hits).toEqual({
+      'skill.0': 1,
+      'skill.1': 1,
+      'normal.0': 1,
+      'charged.dmg': 2,
+    })
+  })
+  it('knows the 1st, 2nd and 3rd cast', () => {
+    expect(read('Diluc EEE').hits).toEqual({
+      'skill.firstHit': 1,
+      'skill.secondHit': 1,
+      'skill.thirdHit': 1,
+    })
+  })
+  it('counts half of a move in brackets, and less in a short rotation', () => {
+    expect(read('Bennett (Q)').hits).toEqual({ 'burst.dmg': 0.5 })
+    expect(read('Furina E', { seconds: 15 }).hits['skill.chevalDmg']).toBe(9)
+    expect(read('Furina E').hits['skill.chevalDmg']).toBe(18)
+  })
+  it('looks at the constellation', () => {
+    expect(read('Yae E').hits['skill.dmg3']).toBe(5)
+    const c2 = read('Yae E', { constellation: 2 }).hits
+    expect(c2['skill.dmg3']).toBeUndefined()
+    expect(c2['skill.dmg4']).toBe(5)
+  })
+  it('knows the special ones', () => {
+    // Five taps in a row are another attack
+    expect(read('Linnea EEEEE').hits).toEqual({
+      'skill.crushDmg': 1,
+      'skill.pummelerDmg': 24,
+    })
+    expect(read('Linnea EE').hits['skill.hammerDmg']).toBe(5)
+    // The form is chosen after the Burst
+    expect(read('Durin Q E N1').hits['burst.decayDmg']).toBe(16)
+    expect(read('Durin Q EE').hits['burst.whiteDmg']).toBe(20)
+    // One kind of Lunar reaction at a time
+    expect(read('Columbina E > Fischl E').hits).toMatchObject({
+      'skill.lunarchargedDmg': 4,
+      'skill.lunarbloomDmg': 0,
+    })
+    expect(read('Danica E > Yae E > Danica N1').hits).toMatchObject({
+      'skill.protectDmg': 1,
+    })
+    expect(read('Hu Tao N5').hits['normal.5']).toBe(1)
+  })
+})

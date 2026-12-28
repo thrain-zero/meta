@@ -7,7 +7,7 @@ import {
   GroupsIcon,
   UploadIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { useTitle } from '@genshin-optimizer/common/ui'
+import { CardThemed, useTitle } from '@genshin-optimizer/common/ui'
 import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
 import {
   teamSortKeys,
@@ -15,6 +15,7 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
+  CharacterAvatar,
   CharacterMultiAutocomplete,
   EmptyState,
   InfiniteGrid,
@@ -37,6 +38,14 @@ import {
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
+import {
+  addToTeam,
+  typedCombosOf,
+  useCharacterFinder,
+  useForgetOldCombos,
+} from './combos/hooks'
+import { readCombo } from './combos/notation'
+import { exampleCombo } from './combos/typedCombos'
 import { teamFilterConfigs, teamSortConfigs, teamSortMap } from './TeamSort'
 
 export function TeamList() {
@@ -92,6 +101,7 @@ export function TeamList() {
     </Button>
   )
   const addTeam = () => navigate(`/experimental/${database.teams.new()}`)
+  useForgetOldCombos()
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -112,6 +122,7 @@ export function TeamList() {
           </>
         }
       />
+      <TeamFromCombo />
       {teams.length ? (
         <>
           <Box
@@ -195,6 +206,84 @@ export function TeamList() {
         </EmptyState>
       )}
     </Box>
+  )
+}
+
+/** Makes a team of the characters in a typed combo */
+function TeamFromCombo() {
+  const { t } = useTranslation('shell')
+  const database = useDatabase()
+  const navigate = useNavigate()
+  const find = useCharacterFinder([])
+  const [text, setText] = useState('')
+  const characters = [
+    ...new Set(
+      readCombo(text, find).flatMap(({ character }) => character ?? [])
+    ),
+  ]
+  const makeTeam = () => {
+    const teamId = database.teams.new()
+    addToTeam(database, teamId, characters)
+    typedCombosOf(database).set(teamId, [])
+    typedCombosOf(database).add(teamId, text)
+    navigate(`/experimental/${teamId}`)
+  }
+  return (
+    <CardThemed sx={{ p: 2 }}>
+      <Typography variant="h5" component="h2">
+        {t('experimental.typed.title')}
+      </Typography>
+      <Typography
+        variant="body2"
+        sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
+      >
+        {t('experimental.typed.listDesc')}
+      </Typography>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+          gap: 1.5,
+        }}
+      >
+        <TextField
+          multiline
+          label={t('experimental.typed.combo')}
+          placeholder={exampleCombo}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          slotProps={{
+            inputLabel: { shrink: true },
+            htmlInput: { spellCheck: false, autoCapitalize: 'off' },
+          }}
+          sx={{ flex: '1 1 320px', minWidth: 0 }}
+        />
+        <Button color="accent" disabled={!characters.length} onClick={makeTeam}>
+          {t('experimental.typed.makeTeam')}
+        </Button>
+      </Box>
+      {!!text.trim() && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 1,
+            mt: 1.5,
+          }}
+        >
+          {characters.map((key) => (
+            <CharacterAvatar key={key} characterKey={key} size={40} />
+          ))}
+          {!characters.length && (
+            <Typography variant="body2" sx={{ color: 'warning.main' }}>
+              {t('experimental.typed.nobody')}
+            </Typography>
+          )}
+        </Box>
+      )}
+    </CardThemed>
   )
 }
 

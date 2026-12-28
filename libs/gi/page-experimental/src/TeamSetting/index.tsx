@@ -27,6 +27,7 @@ import type { ReactNode } from 'react'
 import { Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { TeamCombos } from '../combos/TeamCombos'
 import { OptimizeLinks } from './OptimizeLinks'
 import { ResonanceDisplay } from './ResonanceDisplay'
 import { TeammateDisplay } from './TeamComponents'
@@ -241,6 +242,7 @@ function TeamEditor({
           loadoutData={loadoutData}
         />
       </Suspense>
+      <TeamCombos teamId={teamId} teamData={teamData} />
       <Box component="section">
         <Box
           sx={{

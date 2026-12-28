@@ -52,14 +52,23 @@ import {
   useParams,
 } from 'react-router-dom'
 import { ReadyCombos } from './combos/ComboCards'
+import {
+  useCharacterFinder,
+  useComboMembers,
+  useForgetOldCombos,
+  useTypedCombos,
+} from './combos/hooks'
+import type { ReadyCombo } from './combos/readyCombos'
 import { getReadyCombos } from './combos/readyCombos'
 import { trialDatabase } from './combos/trialDatabase'
+import { typedGoals } from './combos/typedCombos'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamSetting from './TeamSetting'
 
 export function Team() {
   const database = useDatabase()
   const { teamId } = useParams<{ teamId?: string }>()
+  useForgetOldCombos()
   const invalidKey = !teamId || !database.teams.keys.includes(teamId)
 
   // An edit is triggered whenever a team gets opened even if no edits are done
@@ -140,6 +149,7 @@ function Page({ teamId }: { teamId: string }) {
     'page_team',
     'tooltips_gen',
     'sheet_gen',
+    'shell',
   ])
 
   useTitle(
@@ -172,16 +182,30 @@ function Page({ teamId }: { teamId: string }) {
       }
     }, [teamId, team, teamCharId, teamChar, loadoutDatum])
 
-  // The ready-made combos exist on this page only, see `trialDatabase`
+  // The combos exist on this page only, see `trialDatabase`
   const databaseContext = useContext(DatabaseContext)
+  const members = useComboMembers(teamId)
+  const find = useCharacterFinder(members.map(({ key }) => key))
+  const { combos: typedCombos } = useTypedCombos(teamId)
+  const typed = useMemo(
+    () =>
+      characterKey
+        ? typedGoals(typedCombos, characterKey, members, find, (index) =>
+            t('shell:experimental.typed.name', { number: index + 1 })
+          )
+        : [],
+    [typedCombos, characterKey, members, find, t]
+  )
   const trialContext = useMemo(() => {
-    const combos = characterKey ? getReadyCombos(characterKey) : []
+    const combos = characterKey
+      ? [...typed, ...getReadyCombos(characterKey)]
+      : []
     if (!teamCharId || !combos.length) return databaseContext
     return {
       ...databaseContext,
       database: trialDatabase(databaseContext.database, teamCharId, combos),
     }
-  }, [databaseContext, teamCharId, characterKey])
+  }, [databaseContext, teamCharId, characterKey, typed])
 
   return (
     <Box sx={{ display: 'flex', gap: 2, flexDirection: 'column' }}>
@@ -196,6 +220,7 @@ function Page({ teamId }: { teamId: string }) {
             teamId={teamId}
             teamCharacterContextValue={teamCharacterContextValue}
             tab={tab}
+            typed={typed}
           />
         </DatabaseContext.Provider>
       </Box>
@@ -206,10 +231,12 @@ function TeamDataContent({
   teamId,
   teamCharacterContextValue,
   tab,
+  typed,
 }: {
   teamId: string
   teamCharacterContextValue: TeamCharacterContextObj | undefined
   tab?: string
+  typed: ReadyCombo[]
 }) {
   const { teamCharId, teamChar } = teamCharacterContextValue ?? {}
   const teamData = useTeamDataNoContext(teamId, teamCharId ?? '')
@@ -230,12 +257,12 @@ function TeamDataContent({
   return (
     <TeamCharacterContext.Provider value={teamCharacterContextValue}>
       <DataContext.Provider value={dataContextValue}>
-        <InnerContent tab={tab} />
+        <InnerContent tab={tab} typed={typed} />
       </DataContext.Provider>
     </TeamCharacterContext.Provider>
   )
 }
-function InnerContent({ tab }: { tab?: string }) {
+function InnerContent({ tab, typed }: { tab?: string; typed: ReadyCombo[] }) {
   const database = useDatabase()
   const {
     teamCharId,
@@ -315,7 +342,7 @@ function InnerContent({ tab }: { tab?: string }) {
                       <CharacterContent
                         key={`${characterKey}${loadoutDatum.teamCharId}${loadoutDatum.buildType === 'tc' ? loadoutDatum.buildTcId : loadoutDatum.buildId}`}
                         tab={tab}
-                        aboveOptimize={<ReadyCombos />}
+                        aboveOptimize={<ReadyCombos typed={typed} />}
                       />
                     }
                   />

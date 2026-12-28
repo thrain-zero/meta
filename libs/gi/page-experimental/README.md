@@ -12,3 +12,11 @@ A copy of the Teams pages (`page-teams` and the Team tab of `page-team`), at `/e
 
 - `readyCombos.json` is the list. `target` is the same format as "Import Multi-Opt". The tests reject hits, reactions and stats that META doesn't know, because those would silently count as 0 or be dropped.
 - `trialDatabase.ts` lays the combos over the player's database without saving them. The goal, limits, graph and builds found on this page are kept in their own browser storage (`experimental_<database>`), so the Teams and Optimize pages never see them. Everything else (gear, buffs, artifact filters) is shared.
+
+## Typed combos
+
+Players type what the team does ("Odette EE > Yae EEE > Tsaritsa hE Q N3D") on the Team tab or the list of teams.
+
+- `notation.ts` reads the text: names, nicknames, moves, repeats. It knows nothing about hits.
+- `moves.json` says which hits each move does, `moves.ts` explains the format and does the counting. The tests reject hits that META doesn't know. New characters work without an entry, but then their Skill and Burst are a guess, and the page says so.
+- `typedCombos.ts` keeps the combos by team in the browser (`experimental_combos_<database>`), with the player's corrections, and turns them into goals for `trialDatabase`.
