@@ -15,6 +15,7 @@ import {
   ColorText,
   InfoTooltipInline,
   ModalWrapper,
+  OptionButton,
   OptionRow,
   SqBadge,
 } from '@genshin-optimizer/common/ui'
@@ -98,10 +99,13 @@ export function useAllSetsContext(): dataContextObj {
 export default function ArtifactSetConfig({
   title,
   disabled,
+  asButton,
 }: {
   title?: string
   disabled?: boolean
+  asButton?: boolean
 }) {
+  const Opener = asButton ? OptionButton : OptionRow
   const { t } = useTranslation(['page_character_optimize', 'sheet'])
   const { t: ts } = useTranslation('shell')
   const database = useDatabase()
@@ -196,7 +200,7 @@ export default function ArtifactSetConfig({
 
   return (
     <>
-      <OptionRow
+      <Opener
         title={title ?? ts('opt.sets')}
         value={
           <>

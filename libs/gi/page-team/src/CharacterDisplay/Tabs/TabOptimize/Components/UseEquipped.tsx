@@ -7,7 +7,7 @@ import { CloseIcon } from '@genshin-optimizer/common/svgicons'
 import {
   CardThemed,
   ModalWrapper,
-  OptionRow,
+  OptionButton,
   SqBadge,
 } from '@genshin-optimizer/common/ui'
 import { bulkCatTotal, filterFunction } from '@genshin-optimizer/common/util'
@@ -288,12 +288,7 @@ export default function UseEquipped({
   const useTot = total - excludedLocations.length
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        gap: 1,
-      }}
-    >
+    <Box sx={{ display: 'grid' }}>
       {/* Begin modal */}
       <ModalWrapper
         open={show}
@@ -427,7 +422,7 @@ export default function UseEquipped({
         </CardThemed>
       </ModalWrapper>
 
-      <OptionRow
+      <OptionButton
         title={ts('opt.others')}
         value={
           useTot === 0

@@ -113,7 +113,7 @@ import ChartCard from './Components/ChartCard'
 import { CurrentBuild } from './Components/CurrentBuild'
 import ExcludeArt from './Components/ExcludeArt'
 import { GoalCard } from './Components/GoalCard'
-import MainStatSelectionCard from './Components/MainStatSelectionCard'
+import MainStatAccordion from './Components/MainStatAccordion'
 import StatFilterCard from './Components/StatFilterCard'
 import { StepCard } from './Components/StepCard'
 import UseEquipped from './Components/UseEquipped'
@@ -750,15 +750,21 @@ export default function TabBuild() {
           disabled={generatingBuilds}
           isEmpty={!!optimizationTarget && !targetReady}
         />
-        <StepCard title={ts('opt.artifacts')} description={ts('opt.mainHelp')}>
-          <MainStatSelectionCard disabled={generatingBuilds} />
-          <ArtifactSetConfig disabled={generatingBuilds} />
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 1,
+          }}
+        >
+          <ArtifactSetConfig disabled={generatingBuilds} asButton />
           <UseEquipped
             disabled={generatingBuilds}
             allowListTotal={allowListTotal['in']}
           />
-          <TeamLocksRow locks={locks} disabled={generatingBuilds} />
-        </StepCard>
+          <TeamLocksRow locks={locks} disabled={generatingBuilds} asButton />
+        </Box>
+        <MainStatAccordion disabled={generatingBuilds} />
         <StatFilterCard disabled={generatingBuilds} />
         {moreOptions}
         {actionBar}

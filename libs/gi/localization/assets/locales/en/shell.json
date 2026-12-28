@@ -377,7 +377,7 @@
     "artifactsDesc": "Fewer options means faster results.",
     "poolSlotEmpty": "No {{slot}} matches these filters, so there is nothing to build with.",
     "mainStats": "Main stats",
-    "anyMain": "Any",
+    "anyMain": "Any main stat",
     "mainHelp": "Pick the main stats you accept. With none picked, all of them are considered.",
     "limits": "Limits",
     "limitsDesc": "Only show builds that reach these stats, like 160% Energy Recharge.",

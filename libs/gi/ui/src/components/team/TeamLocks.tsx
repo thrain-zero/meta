@@ -7,6 +7,7 @@ import {
 import {
   CardThemed,
   ModalWrapper,
+  OptionButton,
   OptionRow,
   SwitchRow,
   tokens,
@@ -75,10 +76,13 @@ export function TeamLockButton({
 export function TeamLocksRow({
   locks,
   disabled,
+  asButton,
 }: {
   locks: TeamLocks
   disabled?: boolean
+  asButton?: boolean
 }) {
+  const Opener = asButton ? OptionButton : OptionRow
   const { t } = useTranslation('shell')
   const [open, onOpen, onClose] = useBoolState()
   const { lockedTeams, ignoreTeamLocks, ignoredTeamLocks, setIgnored } = locks
@@ -89,7 +93,7 @@ export function TeamLocksRow({
         .length
   return (
     <>
-      <OptionRow
+      <Opener
         title={t('locks.title')}
         value={
           !count

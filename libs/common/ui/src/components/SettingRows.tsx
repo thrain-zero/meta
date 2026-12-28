@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from '@genshin-optimizer/common/svgicons'
-import { Box, ButtonBase, Switch, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, Switch, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 import { tokens } from '../theme'
@@ -49,6 +49,47 @@ export function OptionRow({
       </Typography>
       <ChevronRightIcon fontSize="small" sx={{ color: 'text.secondary' }} />
     </ButtonBase>
+  )
+}
+
+/** The same as `OptionRow` as a button, for a few choices next to each other */
+export function OptionButton({
+  title,
+  value,
+  onClick,
+  disabled,
+}: {
+  title: ReactNode
+  value?: ReactNode
+  onClick: () => void
+  disabled?: boolean
+}) {
+  return (
+    <Button
+      variant="outlined"
+      onClick={onClick}
+      disabled={disabled}
+      sx={{
+        flexDirection: 'column',
+        justifyContent: 'flex-start',
+        gap: 0.25,
+        minWidth: 0,
+        px: 1,
+        py: 1,
+        lineHeight: 1.25,
+        textAlign: 'center',
+        bgcolor: tokens.surface,
+      }}
+    >
+      {title}
+      <Typography
+        variant="body2"
+        component="span"
+        sx={{ color: 'text.secondary', lineHeight: 1.3 }}
+      >
+        {value}
+      </Typography>
+    </Button>
   )
 }
 
