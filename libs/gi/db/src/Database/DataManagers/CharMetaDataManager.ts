@@ -13,6 +13,8 @@ const charMetaSchema = z.object({
   favorite: z.boolean().catch(false),
   description: z.string().catch(''),
   rvFilter: z.array(z.unknown()).catch([]),
+  /** no damage for this character: only stats are shown and optimized */
+  statsOnly: z.boolean().catch(false),
 })
 
 // Type derived from schema

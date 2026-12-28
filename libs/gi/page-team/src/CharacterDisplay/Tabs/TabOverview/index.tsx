@@ -4,6 +4,7 @@ import {
   ArtifactCardNano,
   DataContext,
   HitModeToggle,
+  OptTargetContext,
   ReactionToggle,
   StatDisplayComponent,
   WeaponCardNano,
@@ -22,6 +23,7 @@ export default function TabOverview() {
   const [scrollRef, onScroll] = useScrollRef()
 
   const data = useContext(DataContext)
+  const { statsOnly } = useContext(OptTargetContext)
   const compareData = useCompareData()
   const dataContextObj = useMemo(
     () => ({
@@ -72,8 +74,12 @@ export default function TabOverview() {
                   flexWrap: 'wrap',
                 }}
               >
-                <HitModeToggle size="small" />
-                <ReactionToggle size="small" />
+                {!statsOnly && (
+                  <>
+                    <HitModeToggle size="small" />
+                    <ReactionToggle size="small" />
+                  </>
+                )}
                 <CompareBtn buttonGroupProps={{ sx: { marginLeft: 'auto' } }} />
               </Box>
               <DataContext.Provider value={dataContextObj}>

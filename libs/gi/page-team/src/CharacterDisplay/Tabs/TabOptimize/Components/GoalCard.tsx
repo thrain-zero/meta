@@ -2,7 +2,7 @@ import { tokens } from '@genshin-optimizer/common/ui'
 import {
   TeamCharacterContext,
   useDatabase,
-  useOptConfig,
+  useOptGoal,
 } from '@genshin-optimizer/gi/db-ui'
 import {
   DataContext,
@@ -14,22 +14,43 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { Alert, Box, ButtonBase, Typography } from '@mui/material'
+import type { ReactNode } from 'react'
 import { memo, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CustomMultiTargetButton } from '../../../CustomMultiTarget/CustomMultiTargetButton'
 import OptimizationTargetSelector from './OptimizationTargetSelector'
+import { SwitchRow } from './SettingRows'
 import { StepCard } from './StepCard'
 
 const talentSections = ['burst', 'skill', 'charged', 'normal', 'plunging']
 const maxSuggestions = 5
+const suggestedStats = ['eleMas', 'enerRech_', 'hp', 'atk', 'def', 'critRate_']
 
-/** The strongest number of each talent, plus any combos the player built. */
-function useSuggestedGoals() {
+type SuggestedGoal = Pick<
+  ReturnType<typeof resolveInfo>,
+  'name' | 'textSuffix' | 'variant' | 'icon'
+> & { path: string[]; title?: ReactNode }
+
+/**
+ * The strongest number of each talent, plus any combos the player built, or the
+ * usual stats when damage is turned off.
+ */
+function useSuggestedGoals(statsOnly: boolean): SuggestedGoal[] {
   const { data } = useContext(DataContext)
   const database = useDatabase()
   return useMemo(() => {
     const sections = Object.fromEntries(getDisplaySections(data))
     const suggestions: Array<{ path: string[]; node: CalcResult }> = []
+    if (statsOnly) {
+      for (const key of suggestedStats) {
+        const node = sections['basic']?.[key]
+        if (node) suggestions.push({ path: ['basic', key], node })
+      }
+      return suggestions.map(({ path, node }) => {
+        const { name, icon } = resolveInfo(node.info)
+        return { path, name, icon }
+      })
+    }
     const combos = Object.entries(sections['custom'] ?? {}).filter(
       ([, node]) => node && !node.isEmpty
     )
@@ -47,9 +68,16 @@ function useSuggestedGoals() {
     return suggestions.slice(0, maxSuggestions).map(({ path, node }) => {
       const { name, textSuffix, variant } = resolveInfo(node.info)
       const header = getDisplayHeader(data, path[0], database)
-      return { path, name, textSuffix, variant, header }
+      return {
+        path,
+        name,
+        textSuffix,
+        variant,
+        icon: header?.icon,
+        title: header?.title,
+      }
     })
-  }, [data, database])
+  }, [data, database, statsOnly])
 }
 
 export const GoalCard = memo(function GoalCard({
@@ -63,20 +91,25 @@ export const GoalCard = memo(function GoalCard({
   const { t } = useTranslation('shell')
   const database = useDatabase()
   const {
-    teamChar: { optConfigId },
+    teamChar: { key: characterKey, optConfigId },
   } = useContext(TeamCharacterContext)
-  const { optimizationTarget } = useOptConfig(optConfigId)!
-  const suggestions = useSuggestedGoals()
-  const setTarget = (optimizationTarget: string[]) =>
-    database.optConfigs.set(optConfigId, { optimizationTarget })
+  const {
+    optConfig: { optimizationTarget },
+    statsOnly,
+    setGoal: setTarget,
+  } = useOptGoal(optConfigId, characterKey)
+  const suggestions = useSuggestedGoals(statsOnly)
 
   return (
-    <StepCard title={t('opt.goal')} description={t('opt.goalDesc')}>
+    <StepCard
+      title={t('opt.goal')}
+      description={statsOnly ? t('opt.goalDescStats') : t('opt.goalDesc')}
+    >
       <OptimizationTargetSelector
         optimizationTarget={optimizationTarget}
         setTarget={setTarget}
         disabled={disabled}
-        defaultText={t('opt.goalPick')}
+        defaultText={statsOnly ? t('opt.goalPickStat') : t('opt.goalPick')}
         targetSelectorModalProps={{
           excludeSections: ['character', 'bonusStats', 'teamBuff'],
         }}
@@ -95,55 +128,86 @@ export const GoalCard = memo(function GoalCard({
             {t('opt.goalSuggested')}
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-            {suggestions.map(({ path, name, textSuffix, variant, header }) => (
-              <ButtonBase
-                key={path.join()}
-                onClick={() => setTarget(path)}
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'flex-start',
-                  gap: 1.5,
-                  px: 1.25,
-                  py: 0.75,
-                  borderRadius: 1,
-                  textAlign: 'left',
-                  bgcolor: tokens.tint,
-                  '&:hover': { bgcolor: tokens.accentSoft },
-                }}
-              >
-                {header?.icon}
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography
-                    sx={{
-                      fontWeight: 600,
-                      color: variant ? `${variant}.main` : undefined,
-                    }}
-                  >
-                    {name}
-                    {textSuffix && <> {textSuffix}</>}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    component="div"
-                    noWrap
-                    sx={{ color: 'text.secondary' }}
-                  >
-                    {header?.title}
-                  </Typography>
-                </Box>
-              </ButtonBase>
-            ))}
+            {suggestions.map(
+              ({ path, name, textSuffix, variant, icon, title }) => (
+                <ButtonBase
+                  key={path.join()}
+                  onClick={() => setTarget(path)}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-start',
+                    gap: 1.5,
+                    px: 1.25,
+                    py: 0.75,
+                    borderRadius: 1,
+                    textAlign: 'left',
+                    bgcolor: tokens.tint,
+                    '&:hover': { bgcolor: tokens.accentSoft },
+                  }}
+                >
+                  {icon}
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography
+                      sx={{
+                        fontWeight: 600,
+                        color: variant ? `${variant}.main` : undefined,
+                      }}
+                    >
+                      {name}
+                      {textSuffix && <> {textSuffix}</>}
+                    </Typography>
+                    {title && (
+                      <Typography
+                        variant="caption"
+                        component="div"
+                        noWrap
+                        sx={{ color: 'text.secondary' }}
+                      >
+                        {title}
+                      </Typography>
+                    )}
+                  </Box>
+                </ButtonBase>
+              )
+            )}
           </Box>
         </Box>
       )}
       {isEmpty && <Alert severity="warning">{t('opt.goalEmpty')}</Alert>}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        <HitModeToggle size="small" />
-        <ReactionToggle size="small" />
+      {!statsOnly && (
+        <>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            <HitModeToggle size="small" />
+            <ReactionToggle size="small" />
+          </Box>
+          <CustomMultiTargetButton
+            buttonProps={{ variant: 'text', size: 'small' }}
+          />
+        </>
+      )}
+      <Box sx={{ borderRadius: 1, bgcolor: tokens.tint }}>
+        <SwitchRow
+          title={
+            <>
+              <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>
+                {t('opt.statsOnly')}
+              </Box>
+              <Typography
+                component="span"
+                variant="body2"
+                sx={{ color: 'text.secondary' }}
+              >
+                {t('opt.statsOnlyDesc')}
+              </Typography>
+            </>
+          }
+          checked={statsOnly}
+          onChange={(statsOnly) =>
+            database.charMeta.set(characterKey, { statsOnly })
+          }
+          disabled={disabled}
+        />
       </Box>
-      <CustomMultiTargetButton
-        buttonProps={{ variant: 'text', size: 'small' }}
-      />
     </StepCard>
   )
 })

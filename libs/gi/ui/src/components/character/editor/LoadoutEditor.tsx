@@ -19,7 +19,7 @@ import { crawlObject, getUnitStr } from '@genshin-optimizer/common/util'
 import type { TeamCharacter } from '@genshin-optimizer/gi/db'
 import {
   useDatabase,
-  useOptConfig,
+  useOptGoal,
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
@@ -63,6 +63,7 @@ export function LoadoutEditor({
   const navigate = useNavigate()
   const database = useDatabase()
   const {
+    key,
     name,
     description,
     customMultiTargets,
@@ -70,7 +71,9 @@ export function LoadoutEditor({
     optConfigId,
     conditional,
   } = useTeamChar(teamCharId)!
-  const { optimizationTarget } = useOptConfig(optConfigId)!
+  const {
+    optConfig: { optimizationTarget },
+  } = useOptGoal(optConfigId, key)
   const onDelete = () => {
     onHide()
     database.teamChars.remove(teamCharId)

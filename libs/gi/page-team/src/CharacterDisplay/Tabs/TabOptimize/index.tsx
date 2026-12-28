@@ -35,14 +35,14 @@ import {
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { GeneratedBuild, OptConfig } from '@genshin-optimizer/gi/db'
-import { maxBuildsToShowList } from '@genshin-optimizer/gi/db'
+import { isStatPath, maxBuildsToShowList } from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
   useArtifacts,
   useDatabase,
   useDBMeta,
   useGeneratedBuildList,
-  useOptConfig,
+  useOptGoal,
   useTeammateArtifactIds,
   useWeapon,
 } from '@genshin-optimizer/gi/db-ui'
@@ -181,7 +181,7 @@ export default function TabBuild() {
 
   const noArtifact = useMemo(() => !database.arts.values.length, [database])
 
-  const buildSetting = useOptConfig(optConfigId)!
+  const { optConfig: buildSetting } = useOptGoal(optConfigId, characterKey)
   const {
     plotBase,
     optimizationTarget: optimizationTargetDb,
@@ -563,7 +563,8 @@ export default function TabBuild() {
   const targetReady =
     !!optimizationTarget &&
     !!optimizationTargetNode &&
-    !optimizationTargetNode.isEmpty
+    // a stat may be 0 now, the right artifacts will raise it
+    (isStatPath(optimizationTarget) || !optimizationTargetNode.isEmpty)
   const hasResults = !!builds.length || !!graphBuilds?.length
 
   const onGenerate = () => {
@@ -764,10 +765,7 @@ export default function TabBuild() {
         <WeaponStep />
         <GoalCard
           disabled={generatingBuilds}
-          isEmpty={
-            !!optimizationTarget &&
-            (!optimizationTargetNode || optimizationTargetNode.isEmpty)
-          }
+          isEmpty={!!optimizationTarget && !targetReady}
         />
         <StepCard title={ts('opt.artifacts')} description={ts('opt.mainHelp')}>
           <MainStatSelectionCard disabled={generatingBuilds} />

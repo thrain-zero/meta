@@ -26,7 +26,9 @@ import type {
 } from './OptConfigDataManager'
 import {
   allArtifactSetExclusionKeys,
+  goalConfig,
   handleArtSetExclusion,
+  isStatPath,
   maxBuildsToShowList,
 } from './OptConfigDataManager'
 import type {
@@ -127,6 +129,7 @@ export {
   defaultInitialWeaponKey,
   defLoadoutExportSetting,
   emptySlotWeapon,
+  goalConfig,
   handleArtSetExclusion,
   initCharTC,
   initCustomMultiTarget,
@@ -135,6 +138,7 @@ export {
   initialPandoTeam,
   initialWeapon,
   isPandoTeamCharacterKey,
+  isStatPath,
   MAX_DESC_LENGTH,
   MAX_NAME_LENGTH,
   maxBuildsToShowList,

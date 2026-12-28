@@ -5,6 +5,7 @@ import {
   TeamCharacterContext,
   useDatabase,
   useOptConfig,
+  useOptGoal,
 } from '@genshin-optimizer/gi/db-ui'
 import { DataContext, resolveInfo } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
@@ -24,15 +25,27 @@ export default function StatFilterCard({
 }) {
   const { t } = useTranslation('shell')
   const {
-    teamChar: { optConfigId },
+    teamChar: { key: characterKey, optConfigId },
   } = useContext(TeamCharacterContext)
   const { data } = useContext(DataContext)
-  const { statFilters } = useOptConfig(optConfigId)!
+  const { statFilters: stored } = useOptConfig(optConfigId)!
+  const {
+    optConfig: { statFilters: shown },
+  } = useOptGoal(optConfigId, characterKey)
+  const statFilters = shown
   const database = useDatabase()
   const setStatFilters = useCallback(
     (statFilters: StatFilters) =>
-      database.optConfigs.set(optConfigId, { statFilters }),
-    [database, optConfigId]
+      database.optConfigs.set(optConfigId, {
+        statFilters: {
+          // Keep the limits that are left out while damage is turned off
+          ...Object.fromEntries(
+            Object.entries(stored).filter(([path]) => !shown[path])
+          ),
+          ...statFilters,
+        },
+      }),
+    [database, optConfigId, stored, shown]
   )
   const quickAdd = commonLimits.flatMap((key) => {
     const path = JSON.stringify(['basic', key])

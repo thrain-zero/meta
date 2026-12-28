@@ -38,7 +38,7 @@ import {
   useDatabase,
   useDBMeta,
   useLoadoutArtifacts,
-  useOptConfig,
+  useOptGoal,
   useTeammateArtifactIds,
 } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -147,7 +147,7 @@ export default function TabUpopt() {
 
   const noArtifact = useMemo(() => !database.arts.values.length, [database])
 
-  const optConfig = useOptConfig(optConfigId)!
+  const { optConfig } = useOptGoal(optConfigId, characterKey)
   const {
     optimizationTarget,
     upOptLevelLow,

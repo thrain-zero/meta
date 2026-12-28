@@ -17,6 +17,9 @@ import { DataContext, OptTargetContext } from '../../context'
 import { getDisplayHeader, getDisplaySections } from '../../util'
 import { FieldDisplayList, NodeFieldDisplay } from '../FieldDisplay'
 
+/** What is left to show for a character whose damage is turned off */
+const statSections = ['basic', 'character', 'bonusStats']
+
 type EditorModalProps = {
   open: boolean
   onClose: () => void
@@ -53,13 +56,16 @@ export function StatDisplayComponent({
       ),
     [compareDataDisplaySections]
   )
+  const { statsOnly } = useContext(OptTargetContext)
   const sectionKeys = useMemo(() => {
     const sectionKeys = sections.map(([key]) => key)
     if (compareSections && compareSections.length >= sectionKeys.length)
       for (const [key] of compareSections)
         if (!sectionKeys.includes(key)) sectionKeys.push(key)
-    return sectionKeys
-  }, [sections, compareSections])
+    return statsOnly
+      ? sectionKeys.filter((key) => statSections.includes(key))
+      : sectionKeys
+  }, [sections, compareSections, statsOnly])
   return (
     <Box sx={{ mr: -1, mb: -1 }}>
       <Masonry columns={columns} spacing={1}>

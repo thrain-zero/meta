@@ -102,6 +102,8 @@ const optConfigSchema = z.object({
   artExclusion: z.array(z.string()).catch([]),
   useExcludedArts: zodBoolean(),
   optimizationTarget: z.array(z.string()).optional().catch(undefined),
+  /** the goal while the character is stats only, see `goalConfig` */
+  statTarget: z.array(z.string()).optional().catch(undefined),
   mainStatAssumptionLevel: zodClampedNumber(0, 20, 0),
   allowPartial: zodBoolean(),
   maxBuildsToShow: zodNumericLiteralWithDefault(
@@ -261,6 +263,29 @@ export class OptConfigDataManager extends DataManager<
 
 const initialBuildSettings = (): OptConfig =>
   deepFreeze(optConfigSchema.parse({}))
+
+/** Is this goal, limit or graph axis a plain stat, such as Elemental Mastery? */
+export const isStatPath = (path: string[] | undefined) => path?.[0] === 'basic'
+
+/**
+ * The goal, limits and graph that count right now. For a "stats only" character
+ * the ones about damage are left out, but they stay stored, so that they come
+ * back when damage is turned on again.
+ */
+export function goalConfig(config: OptConfig, statsOnly: boolean): OptConfig {
+  if (!statsOnly) return config
+  const { optimizationTarget, statTarget, statFilters, plotBase } = config
+  return {
+    ...config,
+    optimizationTarget: [statTarget, optimizationTarget].find(isStatPath),
+    statFilters: Object.fromEntries(
+      Object.entries(statFilters).filter(([path]) =>
+        isStatPath(JSON.parse(path))
+      )
+    ),
+    plotBase: isStatPath(plotBase) ? plotBase : undefined,
+  }
+}
 
 export function handleArtSetExclusion(
   currentArtSetExclusion: ArtSetExclusion,

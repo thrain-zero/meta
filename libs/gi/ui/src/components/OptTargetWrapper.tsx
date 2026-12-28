@@ -1,5 +1,5 @@
 import type { MainSubStatKey } from '@genshin-optimizer/gi/consts'
-import { TeamCharacterContext, useOptConfig } from '@genshin-optimizer/gi/db-ui'
+import { TeamCharacterContext, useOptGoal } from '@genshin-optimizer/gi/db-ui'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { forEachNodes } from '@genshin-optimizer/gi/wr'
 import type { ReactNode } from 'react'
@@ -17,11 +17,14 @@ export function OptTargetWrapper({ children }: { children: ReactNode }) {
     teamChar: { optConfigId, key: characterKey },
   } = useContext(TeamCharacterContext)
 
-  const buildSetting = useOptConfig(optConfigId)!
+  const { optConfig: buildSetting, statsOnly } = useOptGoal(
+    optConfigId,
+    characterKey
+  )
   const dataContextValue = useContext(DataContext)
   const optTargetContextObj = useMemo((): OptTargetContextObj => {
     const { statFilters, optimizationTarget } = buildSetting
-    if (!optimizationTarget) return defOptTargetContextObj
+    if (!optimizationTarget) return { ...defOptTargetContextObj, statsOnly }
 
     const { nodes } = optimizeNodesForScaling(
       dataContextValue.teamData,
@@ -29,13 +32,14 @@ export function OptTargetWrapper({ children }: { children: ReactNode }) {
       optimizationTarget,
       statFilters
     )
-    if (!nodes) return defOptTargetContextObj
+    if (!nodes) return { ...defOptTargetContextObj, statsOnly }
 
     return {
       target: optimizationTarget,
       scalesWith: getScalesWith(nodes),
+      statsOnly,
     }
-  }, [buildSetting, characterKey, dataContextValue.teamData])
+  }, [buildSetting, statsOnly, characterKey, dataContextValue.teamData])
 
   if (!optTargetContextObj) return children
   return (

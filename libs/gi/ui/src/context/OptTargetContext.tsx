@@ -3,6 +3,8 @@ import { createContext } from 'react'
 export type OptTargetContextObj = {
   target: string[] | undefined
   scalesWith: Set<MainSubStatKey>
+  /** hide everything about damage */
+  statsOnly?: boolean
 }
 export const defOptTargetContextObj = {
   target: undefined,

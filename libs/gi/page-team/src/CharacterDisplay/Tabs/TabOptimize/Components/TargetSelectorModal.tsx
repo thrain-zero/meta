@@ -6,6 +6,7 @@ import {
   getDisplayHeader,
   getDisplaySections,
   NodeFieldDisplayText,
+  OptTargetContext,
   resolveInfo,
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
@@ -42,11 +43,15 @@ export function TargetSelectorModal({
 }: TargetSelectorModalProps) {
   const { data } = useContext(DataContext)
   const { t } = useTranslation('page_character_optimize')
+  const { statsOnly } = useContext(OptTargetContext)
 
   const sections = useMemo(() => {
     return (
       getDisplaySections(data)
-        .filter(([key]) => !excludeSections.includes(key))
+        .filter(
+          ([key]) =>
+            !excludeSections.includes(key) && (!statsOnly || key === 'basic')
+        )
         .map(
           ([key, sectionObj]) =>
             [
@@ -70,7 +75,14 @@ export function TargetSelectorModal({
         // Determine if a section has all empty entries
         .filter(([_key, sectionObj]) => Object.keys(sectionObj).length)
     )
-  }, [data, excludeSections, flatOnly, showEmptyTargets, excludeHeal])
+  }, [
+    data,
+    excludeSections,
+    flatOnly,
+    showEmptyTargets,
+    excludeHeal,
+    statsOnly,
+  ])
 
   return (
     <ModalWrapper open={show} onClose={onClose}>

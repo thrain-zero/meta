@@ -7,7 +7,7 @@ import {
   TeamCharacterContext,
   useDatabase,
   useDBMeta,
-  useOptConfig,
+  useOptGoal,
 } from '@genshin-optimizer/gi/db-ui'
 import type { TCWorkerResult } from '@genshin-optimizer/gi/solver-tc'
 import {
@@ -56,7 +56,10 @@ export default function TabTheorycraft() {
     teamChar: { key: characterKey, optConfigId },
   } = useContext(TeamCharacterContext)
   const { buildTc, setBuildTc } = useContext(BuildTcContext)
-  const optConfig = useOptConfig(optConfigId)!
+  const { optConfig, statsOnly, setGoal } = useOptGoal(
+    optConfigId,
+    characterKey
+  )
   const { optimizationTarget, statFilters } = optConfig
 
   const weaponTypeKey = getCharStat(characterKey).weaponType
@@ -71,13 +74,6 @@ export default function TabTheorycraft() {
         compareData,
       }
     }, [dataContextValue, compareData])
-
-  const setOptimizationTarget = useCallback(
-    (optimizationTarget: string[]) => {
-      database.optConfigs.set(optConfigId, { optimizationTarget })
-    },
-    [database, optConfigId]
-  )
 
   const distributedSubstats = buildTc.optimization.distributedSubstats
   const setDistributedSubstats = useCallback(
@@ -279,8 +275,12 @@ export default function TabTheorycraft() {
         <Box sx={{ display: 'flex', gap: 1, p: 1, flexWrap: 'wrap' }}>
           <KQMSButton action={kqms} disabled={solving} />
           <GcsimButton disabled={solving} />
-          <HitModeToggle size="small" />
-          <ReactionToggle size="small" />
+          {!statsOnly && (
+            <>
+              <HitModeToggle size="small" />
+              <ReactionToggle size="small" />
+            </>
+          )}
           <CompareBtn buttonGroupProps={{ sx: { marginLeft: 'auto' } }} />
         </Box>
       </CardThemed>
@@ -356,7 +356,7 @@ export default function TabTheorycraft() {
               <OptimizationTargetSelector
                 disabled={solving}
                 optimizationTarget={optimizationTarget}
-                setTarget={(target) => setOptimizationTarget(target)}
+                setTarget={setGoal}
                 targetSelectorModalProps={{
                   excludeSections: ['character', 'bonusStats', 'teamBuff'],
                 }}

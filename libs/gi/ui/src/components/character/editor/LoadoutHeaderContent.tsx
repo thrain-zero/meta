@@ -5,7 +5,7 @@ import {
   SettingsIcon,
 } from '@genshin-optimizer/common/svgicons'
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
-import { useDatabase, useOptConfig } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useOptGoal } from '@genshin-optimizer/gi/db-ui'
 import { Box, CardContent, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,9 +22,11 @@ export function LoadoutHeaderContent({
 }) {
   const { t } = useTranslation('loadout')
   const database = useDatabase()
-  const { name, description, optConfigId, customMultiTargets } =
+  const { key, name, description, optConfigId, customMultiTargets } =
     database.teamChars.get(teamCharId)!
-  const { optimizationTarget } = useOptConfig(optConfigId)!
+  const {
+    optConfig: { optimizationTarget },
+  } = useOptGoal(optConfigId, key)
 
   return (
     <CardContent
