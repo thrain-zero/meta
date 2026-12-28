@@ -1,5 +1,6 @@
 import { objMap } from '@genshin-optimizer/common/util'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
+import type { TeamLocks } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterContext,
   TeamCharacterContext,
@@ -14,6 +15,7 @@ type WrapperProps = {
   weaponId?: string
   onHide: () => void
   onEquip: () => void
+  locks?: TeamLocks
 }
 export function CompareBuildWrapper(props: WrapperProps) {
   const teamCharacterContextObj = useContext(TeamCharacterContext)
@@ -24,7 +26,13 @@ export function CompareBuildWrapper(props: WrapperProps) {
     return <CharacterWrapper {...props} />
   return null
 }
-function TeamWrapper({ artIdOrSlot, weaponId, onHide, onEquip }: WrapperProps) {
+function TeamWrapper({
+  artIdOrSlot,
+  weaponId,
+  onHide,
+  onEquip,
+  locks,
+}: WrapperProps) {
   const database = useDatabase()
   const { teamCharId } = useContext(TeamCharacterContext)
   const buildToEdit = useContext(BuildEditContext)
@@ -56,6 +64,7 @@ function TeamWrapper({ artIdOrSlot, weaponId, onHide, onEquip }: WrapperProps) {
       show={!!(artIdOrSlot || weaponId)}
       onHide={onHide}
       onEquip={onEquip}
+      locks={locks}
     />
   )
 }
@@ -65,6 +74,7 @@ function CharacterWrapper({
   weaponId,
   onHide,
   onEquip,
+  locks,
 }: WrapperProps) {
   const database = useDatabase()
   const {
@@ -92,6 +102,7 @@ function CharacterWrapper({
       show={!!(artIdOrSlot || weaponId)}
       onHide={onHide}
       onEquip={onEquip}
+      locks={locks}
     />
   )
 }

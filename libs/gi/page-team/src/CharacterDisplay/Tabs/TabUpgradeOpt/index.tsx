@@ -39,6 +39,7 @@ import {
   useDBMeta,
   useLoadoutArtifacts,
   useOptGoal,
+  useTeamLocks,
   useTeammateArtifactIds,
 } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -159,6 +160,7 @@ export default function TabUpopt() {
   } = optConfig
   const teamData = useTeamData()
   const teammateArtifactIds = useTeammateArtifactIds()
+  const { lockedBy } = useTeamLocks(characterKey, teamId, optConfigId)
   const { target: data } = teamData?.[characterKey as CharacterKey] ?? {}
 
   const [artsDirty, setArtsDirty] = useForceUpdate()
@@ -195,6 +197,7 @@ export default function TabUpopt() {
           const reshapeCandidate = upOptReshape && canReshape(art)
           if (!useTeammateBuild && teammateArtifactIds.includes(art.id))
             return false
+          if (lockedBy[art.id]) return false
           if (!useExcludedArts && artExclusion.includes(art.id)) return false
           const locKey = charKeyToLocCharKey(characterKey)
           if (
@@ -224,6 +227,7 @@ export default function TabUpopt() {
     characterKey,
     filterOption,
     teammateArtifactIds,
+    lockedBy,
   ])
   const filteredArtIdMap = useMemo(
     () =>

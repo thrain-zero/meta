@@ -1,8 +1,8 @@
 import { ChevronRightIcon } from '@genshin-optimizer/common/svgicons'
-import { tokens } from '@genshin-optimizer/common/ui'
 import { Box, ButtonBase, Switch, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
+import { tokens } from '../theme'
 
 const rowSx = {
   display: 'flex',

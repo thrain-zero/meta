@@ -610,6 +610,7 @@ export function ArtifactEditor({
                 </Button>
               </Box>
               <LocationAutocomplete
+                itemId={artifactIdToEdit}
                 location={artifact?.location ?? ''}
                 setLocation={(location) => update({ location })}
                 autoCompleteProps={{ disabled: !artifact }}

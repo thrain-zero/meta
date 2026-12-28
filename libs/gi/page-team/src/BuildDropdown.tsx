@@ -1,8 +1,8 @@
-import { CheckroomIcon } from '@genshin-optimizer/common/svgicons'
+import { CheckroomIcon, LockIcon } from '@genshin-optimizer/common/svgicons'
 import type { DropdownButtonProps } from '@genshin-optimizer/common/ui'
 import { DropdownButton, SqBadge } from '@genshin-optimizer/common/ui'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useTeamLocks } from '@genshin-optimizer/gi/db-ui'
 import { Box, MenuItem } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { BuildNameWithSource } from './BuildNameWithSource'
@@ -28,6 +28,7 @@ export default function BuildDropdown({
     teamChar.key,
     teamCharId
   )
+  const { lockedBy } = useTeamLocks(teamChar.key, teamId, teamChar.optConfigId)
   const onChangeLoadoutDatum = (l: Partial<LoadoutDatum>) =>
     database.teams.setLoadoutDatum(teamId, teamCharId, l)
 
@@ -51,16 +52,21 @@ export default function BuildDropdown({
       >
         {t('buildDropdown.equipped')}
       </MenuItem>
-      {characterBuilds.map(([bId, { name, srcTeamCharId }]) => {
+      {characterBuilds.map(([bId, build]) => {
+        const { name, srcTeamCharId, weaponId, artifactIds } = build
+        const isLocked = [weaponId, ...Object.values(artifactIds)].some(
+          (id) => id && lockedBy[id]
+        )
         return (
           <MenuItem
             key={bId}
-            disabled={buildType === 'real' && bId === buildId}
+            disabled={isLocked || (buildType === 'real' && bId === buildId)}
             onClick={() =>
               onChangeLoadoutDatum({ buildType: 'real', buildId: bId })
             }
             sx={{ display: 'flex', gap: 1 }}
           >
+            {isLocked && <LockIcon fontSize="small" />}
             <BuildNameWithSource name={name} srcTeamCharId={srcTeamCharId} />
           </MenuItem>
         )

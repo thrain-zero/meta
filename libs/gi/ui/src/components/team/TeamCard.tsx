@@ -28,6 +28,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { CharacterAvatar } from '../character/CharacterAvatar'
 import { TeamDelModal } from './TeamDelModal'
+import { TeamLockButton } from './TeamLocks'
 
 /** A team at a glance: four portraits, each with their weapon and sets */
 export function TeamCard({
@@ -72,6 +73,7 @@ export function TeamCard({
           onHide={onHideDel}
           onDel={(): void => {}}
         />
+        <TeamLockButton teamId={teamId} iconOnly />
         <IconButton
           onClick={onShowDel}
           aria-label={t('ui:delete')}

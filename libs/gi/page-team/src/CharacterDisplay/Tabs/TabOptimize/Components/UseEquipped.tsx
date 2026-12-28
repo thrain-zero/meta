@@ -4,7 +4,12 @@ import {
 } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { CloseIcon } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, ModalWrapper, SqBadge } from '@genshin-optimizer/common/ui'
+import {
+  CardThemed,
+  ModalWrapper,
+  OptionRow,
+  SqBadge,
+} from '@genshin-optimizer/common/ui'
 import { bulkCatTotal, filterFunction } from '@genshin-optimizer/common/util'
 import type {
   CharacterKey,
@@ -64,7 +69,6 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { OptionRow } from './SettingRows'
 
 export default function UseEquipped({
   disabled = false,

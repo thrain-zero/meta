@@ -52,6 +52,8 @@ export interface Team {
   }
   loadoutData: Array<LoadoutDatum | undefined>
   lastEdit: number
+  /** nobody else can use the weapons and artifacts of this team */
+  locked: boolean
 }
 export type LoadoutExportSetting = {
   convertEquipped: boolean
@@ -93,6 +95,7 @@ export class TeamDataManager extends DataManager<
       conditional,
       loadoutData,
       lastEdit,
+      locked,
     } = obj as Team
     if (typeof name !== 'string') name = this.newName()
     if (typeof description !== 'string') description = ''
@@ -202,6 +205,7 @@ export class TeamDataManager extends DataManager<
     }
 
     if (typeof lastEdit !== 'number') lastEdit = Date.now()
+    if (typeof locked !== 'boolean') locked = false
 
     return {
       name,
@@ -210,6 +214,7 @@ export class TeamDataManager extends DataManager<
       conditional,
       loadoutData,
       lastEdit,
+      locked,
     }
   }
   new(value: Partial<Team> = {}): string {
@@ -226,6 +231,7 @@ export class TeamDataManager extends DataManager<
     if (!teamRaw) return ''
     const team = deepClone(teamRaw)
     team.name = `${team.name} (duplicated)`
+    team.locked = false // it shares the gear of the original
     return this.new(team)
   }
   export(
@@ -234,7 +240,7 @@ export class TeamDataManager extends DataManager<
   ): object {
     const team = this.database.teams.get(teamId)
     if (!team) return {}
-    const { loadoutData, ...rest } = team
+    const { loadoutData, locked, ...rest } = team
     return {
       ...rest,
       loadoutData: loadoutData.map(
@@ -274,6 +280,18 @@ export class TeamDataManager extends DataManager<
     }
 
     super.importGOOD(good, result)
+  }
+
+  setLocked(teamId: string, locked: boolean) {
+    // A new lock counts for everyone, also where an earlier one was ignored
+    if (locked)
+      this.database.optConfigs.entries.forEach(([id, { ignoredTeamLocks }]) => {
+        if (ignoredTeamLocks.includes(teamId))
+          this.database.optConfigs.set(id, {
+            ignoredTeamLocks: ignoredTeamLocks.filter((id) => id !== teamId),
+          })
+      })
+    this.set(teamId, { locked })
   }
 
   getActiveTeamChar(teamId: string) {

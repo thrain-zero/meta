@@ -212,6 +212,7 @@ export function WeaponCardObj({
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               {canEquip ? (
                 <LocationAutocomplete
+                  itemId={weapon.id}
                   location={location}
                   setLocation={setLocation}
                   filter={filter}

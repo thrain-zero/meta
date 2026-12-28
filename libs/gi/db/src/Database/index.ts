@@ -1,5 +1,6 @@
 export * from './DataEntries'
 export * from './DataManagers'
+export * from './teamLocks'
 
 import { ArtCharDatabase } from './ArtCharDatabase'
 import type {

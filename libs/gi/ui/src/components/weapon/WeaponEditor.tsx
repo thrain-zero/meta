@@ -326,6 +326,7 @@ export function WeaponEditor({
                 }}
               >
                 <LocationAutocomplete
+                  itemId={id}
                   location={location}
                   setLocation={setLocation}
                   filter={filter}

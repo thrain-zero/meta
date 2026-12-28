@@ -6,9 +6,12 @@ import {
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import type { TeamLocks } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterContext,
   TeamCharacterContext,
+  useCurrentTeamLocks,
   useDatabase,
   useWeapon,
 } from '@genshin-optimizer/gi/db-ui'
@@ -35,6 +38,7 @@ import { useCharData, useTeamData } from '../../hooks'
 import type { TeamData } from '../../type'
 import { ArtifactCardNano } from '../artifact'
 import { StatDisplayComponent } from '../character'
+import { LockedGearAlert } from '../team/TeamLocks'
 import { WeaponCardNano } from '../weapon'
 
 export type EquipBuildModalProps = {
@@ -46,6 +50,8 @@ export type EquipBuildModalProps = {
   onEquip: () => void
   onHide: () => void
   show: boolean
+  /** which team locks count, where the player already chose that */
+  locks?: TeamLocks
 }
 
 export function EquipBuildModalLayout({
@@ -102,6 +108,19 @@ function Content({
 
   const weaponTypeKey = getCharStat(characterKey).weaponType
 
+  // A locked team may keep the new gear for itself
+  const currentLocks = useCurrentTeamLocks()
+  const locks = props.locks ?? currentLocks
+  const newIds = [
+    newWeaponId !== currentWeaponId && newWeaponId,
+    ...allArtifactSlotKeys.map(
+      (slotKey) =>
+        newArtifactIds[slotKey] !== currentArtifactIds[slotKey] &&
+        newArtifactIds[slotKey]
+    ),
+  ].filter((id): id is string => !!id)
+  const blocked = newIds.some((id) => locks.lockedBy[id])
+
   const toEquip = () => {
     if (copyCurrent) {
       database.builds.new({
@@ -157,6 +176,7 @@ function Content({
         <Typography sx={{ fontSize: 20 }}>
           {t('equipBuildModal.desc')}
         </Typography>
+        <LockedGearAlert itemIds={newIds} locks={locks} />
         {teamCharId && (
           <FormControlLabel
             label={
@@ -196,7 +216,7 @@ function Content({
           <Button color="error" onClick={onHide}>
             {t('equipBuildModal.cancel')}
           </Button>
-          <Button color="success" onClick={toEquip}>
+          <Button color="success" onClick={toEquip} disabled={blocked}>
             {t('equipBuildModal.equip')}
           </Button>
         </Box>

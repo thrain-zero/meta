@@ -409,6 +409,7 @@ export function ArtifactCardObj({
               {!hideLocation &&
                 (setLocation ? (
                   <LocationAutocomplete
+                    itemId={artifact.id}
                     location={location}
                     setLocation={setLocation}
                   />

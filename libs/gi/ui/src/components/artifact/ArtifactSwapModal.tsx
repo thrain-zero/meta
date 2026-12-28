@@ -21,7 +21,7 @@ import {
   type ArtifactSlotKey,
   allArtifactSlotKeys,
 } from '@genshin-optimizer/gi/consts'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useCurrentTeamLocks, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
   type FilterOption,
   initialFilterOption,
@@ -41,6 +41,7 @@ import {
 import { Suspense, useCallback, useMemo, useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CompareBuildWrapper } from '../build/CompareBuildWrapper'
+import { HiddenByLocks } from '../team/TeamLocks'
 import { ArtifactCard } from './ArtifactCard'
 import { ArtifactFilterDisplay } from './ArtifactFilterDisplay'
 import { ArtifactEditor } from './editor'
@@ -90,16 +91,20 @@ export function ArtifactSwapModal({
   ).length
 
   const allArts = useDataManagerValues(database.arts)
-  const artifactIds = useMemo(() => {
+  const locks = useCurrentTeamLocks()
+  const { lockedBy } = locks
+  const { artifactIds, hidden } = useMemo(() => {
     const filterFunc = filterFunction(filterOption, filterConfigs)
-    let artifactIds = allArts.filter(filterFunc).map((art) => art.id)
+    const allIds = allArts.filter(filterFunc).map((art) => art.id)
+    let artifactIds = allIds.filter((id) => id === artId || !lockedBy[id])
+    const hidden = allIds.length - artifactIds.length
     if (database.arts.get(artId)) {
       // always show artId first if it exists
       artifactIds = artifactIds.filter((id) => id !== artId) // remove
       artifactIds.unshift(artId) // add to beginning
     }
-    return artifactIds
-  }, [filterOption, filterConfigs, allArts, artId, database.arts])
+    return { artifactIds, hidden }
+  }, [filterOption, filterConfigs, allArts, artId, lockedBy, database.arts])
 
   const { numShow, setTriggerElement } = useInfScroll(
     numToShowMap[brPt],
@@ -183,6 +188,7 @@ export function ArtifactSwapModal({
         </CardContent>
         <Divider />
         <CardContent>
+          <HiddenByLocks hidden={hidden} locks={locks} />
           <Box
             sx={{
               pb: 1,
@@ -216,6 +222,7 @@ export function ArtifactSwapModal({
                 artIdOrSlot={swapArtId}
                 onHide={() => setSwapArtId('')}
                 onEquip={clickHandler}
+                locks={locks}
               />
               <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
                 {/* only show "unequip" when an artifact is equipped */}

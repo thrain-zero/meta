@@ -18,6 +18,7 @@ import {
 import {
   CardThemed,
   ModalWrapper,
+  SwitchRow,
   tokens,
   useConstObj,
   usePrev,
@@ -43,6 +44,7 @@ import {
   useDBMeta,
   useGeneratedBuildList,
   useOptGoal,
+  useTeamLocks,
   useTeammateArtifactIds,
   useWeapon,
 } from '@genshin-optimizer/gi/db-ui'
@@ -58,6 +60,7 @@ import {
   NoArtWarning,
   resolveInfo,
   statFilterToNumNode,
+  TeamLocksRow,
   useGlobalError,
   useNumWorkers,
   useTeamData,
@@ -107,7 +110,6 @@ import { CurrentBuild } from './Components/CurrentBuild'
 import ExcludeArt from './Components/ExcludeArt'
 import { GoalCard } from './Components/GoalCard'
 import MainStatSelectionCard from './Components/MainStatSelectionCard'
-import { SwitchRow } from './Components/SettingRows'
 import StatFilterCard from './Components/StatFilterCard'
 import { StepCard } from './Components/StepCard'
 import UseEquipped from './Components/UseEquipped'
@@ -210,6 +212,8 @@ export default function TabBuild() {
   const resultsRef = useRef<HTMLDivElement>(null)
   const deferredBuildSetting = useDeferredValue(buildSetting)
   const teammateArtifactIds = useTeammateArtifactIds()
+  const locks = useTeamLocks(characterKey, teamId, optConfigId)
+  const { lockedBy } = locks
   const allArts = useDataManagerValues(database.arts)
   /**
    * Filter the artifacts down to the pool the optimizer is allowed to use for
@@ -233,6 +237,7 @@ export default function TabBuild() {
         if (!useExcludedArts && artExclusion.includes(art.id)) return false
         if (!useTeammateBuild && teammateArtifactIds.includes(art.id))
           return false
+        if (lockedBy[art.id]) return false
         if (art.level < levelLow) return false
         if (art.level > levelHigh) return false
         const mainStats = mainStatKeys[art.slotKey]
@@ -251,7 +256,7 @@ export default function TabBuild() {
         return true
       })
     },
-    [allArts, teammateArtifactIds, characterKey]
+    [allArts, teammateArtifactIds, lockedBy, characterKey]
   )
   const filteredArts = useMemo(
     () => getFilteredArts(deferredBuildSetting),
@@ -774,6 +779,7 @@ export default function TabBuild() {
             disabled={generatingBuilds}
             allowListTotal={allowListTotal['in']}
           />
+          <TeamLocksRow locks={locks} disabled={generatingBuilds} />
         </StepCard>
         <StatFilterCard disabled={generatingBuilds} />
         {moreOptions}

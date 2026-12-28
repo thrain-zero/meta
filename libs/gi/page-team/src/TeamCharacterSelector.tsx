@@ -13,7 +13,11 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { CharacterAvatar, CharacterName } from '@genshin-optimizer/gi/ui'
+import {
+  CharacterAvatar,
+  CharacterName,
+  TeamLockButton,
+} from '@genshin-optimizer/gi/ui'
 import {
   Box,
   Button,
@@ -81,6 +85,7 @@ export default function TeamCharacterSelector({
             <EditIcon fontSize="small" />
           </IconButton>
         </Tooltip>
+        <TeamLockButton teamId={teamId} />
       </Box>
       {team.description && (
         <Typography

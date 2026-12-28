@@ -115,6 +115,9 @@ const optConfigSchema = z.object({
   levelLow: zodClampedNumber(0, 20, defaultOptArtifactLevel),
   levelHigh: zodClampedNumber(0, 20, defaultOptArtifactLevel),
   useTeammateBuild: zodBoolean(),
+  /** use the gear of locked teams: of every one, or of these teams */
+  ignoreTeamLocks: zodBoolean(),
+  ignoredTeamLocks: z.array(z.string()).catch([]),
   generatedBuildListId: z.string().optional().catch(undefined),
   upOptLevelLow: zodClampedNumber(0, 20, 0),
   upOptLevelHigh: zodClampedNumber(0, 20, 19),
@@ -226,6 +229,8 @@ export class OptConfigDataManager extends DataManager<
       excludedLocations,
       artExclusion,
       generatedBuildListId,
+      ignoreTeamLocks,
+      ignoredTeamLocks,
       ...rest
     } = optConfig
     if (!overrideOptTarget) return rest

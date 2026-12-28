@@ -8,7 +8,9 @@ import {
   CardThemed,
   InfoTooltip,
   ModalWrapper,
+  OptionRow,
   SqBadge,
+  SwitchRow,
   useInfScroll,
 } from '@genshin-optimizer/common/ui'
 import { filterFunction } from '@genshin-optimizer/common/util'
@@ -39,7 +41,6 @@ import {
 } from '@mui/material'
 import { Suspense, useCallback, useContext, useMemo, useReducer } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { OptionRow, SwitchRow } from './SettingRows'
 
 export default function ExcludeArt({
   disabled = false,

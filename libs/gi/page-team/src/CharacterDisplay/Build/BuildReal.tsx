@@ -10,6 +10,7 @@ import {
   CharacterContext,
   TeamCharacterContext,
   useBuild,
+  useCurrentTeamLocks,
   useDatabase,
   useEquippedInTeam,
   useTeamChar,
@@ -21,6 +22,7 @@ import {
   BuildEditContext,
   EquipBuildModal,
   EquippedGrid,
+  LockedGearAlert,
   TeammateEquippedAlert,
   WeaponCardNano,
 } from '@genshin-optimizer/gi/ui'
@@ -59,8 +61,13 @@ export default function BuildReal({
   const { name, description, weaponId, artifactIds, srcTeamCharId } =
     useBuild(buildId)!
   const source = useTeamChar(srcTeamCharId ?? '')?.name
+  const locks = useCurrentTeamLocks()
+  const itemIds = [weaponId, ...Object.values(artifactIds)].filter(
+    (id): id is string => !!id
+  )
+  const isLocked = itemIds.some((id) => locks.lockedBy[id])
   const onActive = useMemo(() => {
-    if (active) return undefined
+    if (active || isLocked) return undefined
     return () => {
       database.teams.setLoadoutDatum(teamId, teamCharId, {
         buildType: 'real',
@@ -68,7 +75,15 @@ export default function BuildReal({
       })
       onChangeBuild?.()
     }
-  }, [active, database.teams, teamId, teamCharId, buildId, onChangeBuild])
+  }, [
+    active,
+    isLocked,
+    database.teams,
+    teamId,
+    teamCharId,
+    buildId,
+    onChangeBuild,
+  ])
   const onEquip = () => {
     // Cannot equip a build without weapon
     if (!weaponId) return
@@ -199,6 +214,7 @@ export default function BuildReal({
             weaponUsedInTeamCharKey={weaponUsedInTeamCharKey}
             artUsedInTeamCharKeys={artUsedInTeamCharKeys}
           />
+          <LockedGearAlert itemIds={itemIds} locks={locks} />
         </Box>
       </BuildCard>
     </>

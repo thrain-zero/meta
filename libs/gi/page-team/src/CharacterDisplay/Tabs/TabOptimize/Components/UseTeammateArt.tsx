@@ -1,4 +1,4 @@
-import { CardThemed, SqBadge } from '@genshin-optimizer/common/ui'
+import { CardThemed, SqBadge, SwitchRow } from '@genshin-optimizer/common/ui'
 import { notEmpty } from '@genshin-optimizer/common/util'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { ArtifactCardPico, CharIconSide } from '@genshin-optimizer/gi/ui'
@@ -6,7 +6,6 @@ import { Box, Grid, Skeleton, Tooltip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { memo, Suspense, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SwitchRow } from './SettingRows'
 export const UseTeammateArt = memo(function UseTeammateArt({
   totalTally,
   useTeammateBuild,

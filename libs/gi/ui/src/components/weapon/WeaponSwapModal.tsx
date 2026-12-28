@@ -26,7 +26,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { allRarityKeys } from '@genshin-optimizer/gi/consts'
 import { initialWeapon } from '@genshin-optimizer/gi/db'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useCurrentTeamLocks, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
   Box,
   Button,
@@ -55,6 +55,7 @@ import {
   weaponSortMap,
 } from '../../util'
 import { CompareBuildWrapper } from '../build/CompareBuildWrapper'
+import { HiddenByLocks } from '../team/TeamLocks'
 import { WeaponCard } from './WeaponCard'
 import { WeaponEditor } from './WeaponEditor'
 import { WeaponSelectionModal } from './WeaponSelectionModal'
@@ -99,7 +100,9 @@ export function WeaponSwapModal({
   const deferredSearchTerm = useDeferredValue(searchTerm)
 
   const allWeapons = useDataManagerValues(database.weapons)
-  const weaponIds = useMemo(() => {
+  const locks = useCurrentTeamLocks()
+  const { lockedBy } = locks
+  const { weaponIds, hidden } = useMemo(() => {
     const filterFunc = filterFunction(
       { weaponType: weaponTypeKey, rarity, name: deferredSearchTerm },
       weaponFilterConfigs()
@@ -109,22 +112,25 @@ export function WeaponSwapModal({
       false,
       weaponSortConfigs()
     )
-    let weaponIds = allWeapons
+    const allIds = allWeapons
       .filter(filterFunc)
       .sort(sortFunc)
       .map((weapon) => weapon.id)
+    let weaponIds = allIds.filter((id) => id === weaponId || !lockedBy[id])
+    const hidden = allIds.length - weaponIds.length
     if (weaponId && database.weapons.get(weaponId)) {
       // always show weaponId first if it exists
       weaponIds = weaponIds.filter((id) => id !== weaponId) // remove
       weaponIds.unshift(weaponId) // add to beginnig
     }
-    return weaponIds
+    return { weaponIds, hidden }
   }, [
     weaponTypeKey,
     rarity,
     deferredSearchTerm,
     allWeapons,
     weaponId,
+    lockedBy,
     database.weapons,
   ])
 
@@ -250,6 +256,7 @@ export function WeaponSwapModal({
                 />
               </Grid>
             </Grid>
+            <HiddenByLocks hidden={hidden} locks={locks} />
             <Box
               sx={{
                 display: 'flex',
@@ -272,6 +279,7 @@ export function WeaponSwapModal({
               weaponId={swapWeaponId}
               onHide={() => setSwapWeaponId('')}
               onEquip={clickHandler}
+              locks={locks}
             />
             <Grid container spacing={1}>
               {weaponIdsToShow.map((id) => (

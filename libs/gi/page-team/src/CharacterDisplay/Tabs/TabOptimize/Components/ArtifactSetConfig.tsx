@@ -15,6 +15,7 @@ import {
   ColorText,
   InfoTooltipInline,
   ModalWrapper,
+  OptionRow,
   SqBadge,
 } from '@genshin-optimizer/common/ui'
 import {
@@ -71,7 +72,6 @@ import {
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { OptionRow } from './SettingRows'
 
 export default function ArtifactSetConfig({
   disabled,

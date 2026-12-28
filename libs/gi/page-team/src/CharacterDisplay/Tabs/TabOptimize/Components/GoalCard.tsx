@@ -1,4 +1,4 @@
-import { tokens } from '@genshin-optimizer/common/ui'
+import { SwitchRow, tokens } from '@genshin-optimizer/common/ui'
 import {
   TeamCharacterContext,
   useDatabase,
@@ -19,7 +19,6 @@ import { memo, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CustomMultiTargetButton } from '../../../CustomMultiTarget/CustomMultiTargetButton'
 import OptimizationTargetSelector from './OptimizationTargetSelector'
-import { SwitchRow } from './SettingRows'
 import { StepCard } from './StepCard'
 
 const talentSections = ['burst', 'skill', 'charged', 'normal', 'plunging']

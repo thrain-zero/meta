@@ -1,5 +1,8 @@
 import { useDataManagerKeys } from '@genshin-optimizer/common/database-ui'
-import { BusinessCenterIcon } from '@genshin-optimizer/common/svgicons'
+import {
+  BusinessCenterIcon,
+  LockIcon,
+} from '@genshin-optimizer/common/svgicons'
 import type { GeneralAutocompleteOption } from '@genshin-optimizer/common/ui'
 import { GeneralAutocomplete } from '@genshin-optimizer/common/ui'
 import type {
@@ -13,10 +16,14 @@ import {
   charKeyToLocCharKey,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import {
+  useDatabase,
+  useDBMeta,
+  useLockedTeams,
+} from '@genshin-optimizer/gi/db-ui'
 import type { Variant } from '@genshin-optimizer/gi/wr'
 import type { AutocompleteProps } from '@mui/material'
-import { Box, Skeleton } from '@mui/material'
+import { Box, Skeleton, Tooltip } from '@mui/material'
 import { Suspense, useCallback, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SillyContext } from '../../context'
@@ -26,6 +33,8 @@ type LocationAutocompleteProps = {
   location: LocationKey
   setLocation: (v: LocationKey) => void
   filter?: (v: CharacterKey) => void
+  /** the weapon or artifact, to keep it where it is while its team is locked */
+  itemId?: string
   autoCompleteProps?: Omit<
     AutocompleteProps<
       GeneralAutocompleteOption<LocationKey>,
@@ -40,9 +49,10 @@ export function LocationAutocomplete({
   location,
   setLocation,
   filter = () => true,
+  itemId,
   autoCompleteProps = {},
 }: LocationAutocompleteProps) {
-  const { t } = useTranslation(['ui', 'artifact', 'charNames_gen'])
+  const { t } = useTranslation(['ui', 'artifact', 'charNames_gen', 'shell'])
   const { silly } = useContext(SillyContext)
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -59,6 +69,10 @@ export function LocationAutocomplete({
         ),
     [database, gender, t]
   )
+
+  const lockedTeams = useLockedTeams()
+  const lockedBy =
+    itemId && lockedTeams.find(({ itemIds }) => itemIds.includes(itemId))
 
   const charKeys = useDataManagerKeys(database.chars)
   const charInDb = useMemo(
@@ -121,7 +135,7 @@ export function LocationAutocomplete({
     ],
     [t, database, charInDb, filter, toText, silly, isFavorite]
   )
-  return (
+  const field = (
     <Suspense fallback={<Skeleton variant="text" width={100} />}>
       <GeneralAutocomplete
         size="small"
@@ -132,7 +146,17 @@ export function LocationAutocomplete({
         onChange={(k) => setLocation(k ?? '')}
         toImg={toImg}
         {...autoCompleteProps}
+        disabled={!!lockedBy || autoCompleteProps.disabled}
       />
     </Suspense>
+  )
+  if (!lockedBy) return field
+  return (
+    <Tooltip title={t('shell:locks.item', { team: lockedBy.name })}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <LockIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>{field}</Box>
+      </Box>
+    </Tooltip>
   )
 }
