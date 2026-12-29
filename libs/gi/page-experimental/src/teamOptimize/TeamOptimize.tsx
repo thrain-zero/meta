@@ -1,6 +1,10 @@
-import { CloseIcon, TrendingUpIcon } from '@genshin-optimizer/common/svgicons'
+import {
+  CloseIcon,
+  iconInlineProps,
+  TrendingUpIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { CardThemed, tokens } from '@genshin-optimizer/common/ui'
-import { objPathValue } from '@genshin-optimizer/common/util'
+import { getUnitStr, objPathValue } from '@genshin-optimizer/common/util'
 import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSlotKey,
@@ -21,18 +25,21 @@ import {
   resolveInfo,
   useNumWorkers,
 } from '@genshin-optimizer/gi/ui'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { getMainStatDisplayStr } from '@genshin-optimizer/gi/util'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import {
   Alert,
   Box,
   Button,
+  ButtonBase,
+  ClickAwayListener,
   LinearProgress,
   MenuItem,
   TextField,
   Typography,
 } from '@mui/material'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useCharacterFinder,
@@ -42,6 +49,7 @@ import {
 import { getConstraints, trialDatabase } from '../combos/trialDatabase'
 import { hitTargets, memberGoals, understandCombo } from '../combos/typedCombos'
 import { useCharacterName } from '../combos/useCharacterName'
+import { foundTeamData, shownStats } from './foundStats'
 import { GoalNotice } from './GoalNotice'
 import type {
   MemberResult,
@@ -401,28 +409,15 @@ export function Result({
           {t('experimental.team.missedHelp')}
         </Alert>
       )}
-      {changes && (
-        <Box
-          data-tour="builds"
-          sx={{
-            display: 'grid',
-            // Two and two in the small window
-            gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${
-              brief ? 440 : 320
-            }px), 1fr))`,
-            gap: 1.5,
-          }}
-        >
-          {members.map((member) => (
-            <Member
-              key={member.key}
-              member={member}
-              teamData={teamData}
-              combo={combo}
-            />
-          ))}
-        </Box>
-      )}
+      <Members
+        teamId={teamId}
+        teamData={teamData}
+        members={members}
+        combo={combo}
+        brief={brief}
+        // The tour explains what is new
+        explained={changes}
+      />
       {!brief && (
         <Typography
           variant="body2"
@@ -435,6 +430,61 @@ export function Result({
           )}
         </Typography>
       )}
+    </>
+  )
+}
+
+function Members({
+  teamId,
+  teamData,
+  members,
+  combo,
+  brief,
+  explained,
+}: {
+  teamId: string
+  teamData?: TeamData
+  members: MemberResult[]
+  combo: boolean
+  brief: boolean
+  explained: boolean
+}) {
+  const { t } = useTranslation('shell')
+  const database = useDatabase()
+  const found = useMemo(
+    // Again when anything in the team changes
+    () => teamData && foundTeamData(database, teamId, members),
+    [database, teamId, members, teamData]
+  )
+  return (
+    <>
+      <Box
+        data-tour={explained ? 'builds' : undefined}
+        sx={{
+          display: 'grid',
+          // Two and two in the small window
+          gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${
+            brief ? 440 : 320
+          }px), 1fr))`,
+          gap: 1.5,
+        }}
+      >
+        {members.map((member) => (
+          <Member
+            key={member.key}
+            member={member}
+            teamData={teamData}
+            data={found?.[member.key]?.target}
+            combo={combo}
+          />
+        ))}
+      </Box>
+      <Typography
+        variant="body2"
+        sx={{ color: 'text.secondary', maxWidth: '80ch' }}
+      >
+        {t('experimental.team.stats')}
+      </Typography>
     </>
   )
 }
@@ -478,10 +528,13 @@ export function goalInfo(
 function Member({
   member: { key, goal, goalPath, before, after, artifactIds, beforeIds },
   teamData,
+  data,
   combo,
 }: {
   member: MemberResult
   teamData?: TeamData
+  /** With the artifacts that were found */
+  data?: UIData
   combo: boolean
 }) {
   const { t } = useTranslation('shell')
@@ -551,6 +604,59 @@ function Member({
           ))}
         </Box>
       )}
+      {data && <Stats characterKey={key} data={data} />}
+    </Box>
+  )
+}
+
+function Stats({
+  characterKey,
+  data,
+}: {
+  characterKey: CharacterKey
+  data: UIData
+}) {
+  const { t } = useTranslation('statKey_gen')
+  return (
+    <Box
+      component="dl"
+      sx={{
+        m: 0,
+        mt: 1.25,
+        pt: 1,
+        borderTop: `1px solid ${tokens.line}`,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, minmax(0, auto))',
+        columnGap: { xs: 1.5, sm: 3 },
+        rowGap: 0.25,
+      }}
+    >
+      {shownStats(characterKey, data).map(({ stat, value }) => (
+        <Typography
+          key={stat}
+          variant="body2"
+          component="div"
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: 1,
+            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+          }}
+        >
+          <Box
+            component="dt"
+            sx={{ color: 'text.secondary', display: 'flex', gap: 0.5 }}
+          >
+            <Box component="span" sx={{ flexShrink: 0 }}>
+              <StatIcon statKey={stat} iconProps={iconInlineProps} />
+            </Box>
+            <span>{t(stat)}</span>
+          </Box>
+          <Box component="dd" sx={{ m: 0, fontWeight: 600 }}>
+            {getUnitStr(stat) ? `${(value * 100).toFixed(1)}%` : round(value)}
+          </Box>
+        </Typography>
+      ))}
     </Box>
   )
 }
@@ -564,8 +670,12 @@ function FoundArtifact({
   slotKey: ArtifactSlotKey
   isNew: boolean
 }) {
-  const { t } = useTranslation('shell')
+  const { t } = useTranslation(['shell', 'artifact'])
   const art = useArtifact(id)
+  const [open, setOpen] = useState(false)
+  const wasOpen = useRef(false)
+  // Browsers imitate a mouse after a touch, which would close it again
+  const touched = useRef(false)
   if (!art)
     return (
       <Box sx={{ aspectRatio: '1', display: 'grid', placeItems: 'center' }}>
@@ -580,24 +690,66 @@ function FoundArtifact({
     )
   return (
     <Box sx={{ textAlign: 'center', minWidth: 0 }}>
-      <ArtifactTooltip art={art}>
-        <Box
-          component="img"
-          src={artifactAsset(art.setKey, slotKey)}
-          alt=""
-          className={`grad-${art.rarity}star`}
-          sx={{
-            display: 'block',
-            width: '100%',
-            maxWidth: 72,
-            aspectRatio: '1',
-            mx: 'auto',
-            borderRadius: 1,
-            outline: isNew ? '2px solid' : undefined,
-            outlineColor: (theme) => theme.palette.accent.main,
-          }}
-        />
-      </ArtifactTooltip>
+      <ClickAwayListener onClickAway={() => setOpen(false)}>
+        <div>
+          <ArtifactTooltip
+            art={art}
+            open={open}
+            onOpen={() => touched.current || setOpen(true)}
+            onClose={({ type }) =>
+              (touched.current && type !== 'keydown') || setOpen(false)
+            }
+            disableTouchListener
+          >
+            <ButtonBase
+              aria-label={t(`artifact:slotName.${slotKey}`)}
+              onPointerEnter={({ pointerType }) => {
+                touched.current = pointerType !== 'mouse'
+              }}
+              onPointerDown={() => {
+                wasOpen.current = open
+              }}
+              // A touch, or Enter: the mouse has already opened it
+              onClick={(e) => {
+                const { pointerType } = e.nativeEvent as PointerEvent
+                if (pointerType !== 'mouse') setOpen(!wasOpen.current)
+              }}
+              // Held: also the details, not the menu to save the picture
+              onContextMenu={(e) => {
+                if (!touched.current) return
+                e.preventDefault()
+                setOpen(true)
+              }}
+              sx={{
+                display: 'block',
+                width: '100%',
+                maxWidth: 72,
+                mx: 'auto',
+                borderRadius: 1,
+                WebkitTouchCallout: 'none',
+                userSelect: 'none',
+              }}
+            >
+              <Box
+                component="img"
+                src={artifactAsset(art.setKey, slotKey)}
+                alt=""
+                draggable={false}
+                className={`grad-${art.rarity}star`}
+                sx={{
+                  display: 'block',
+                  width: '100%',
+                  aspectRatio: '1',
+                  borderRadius: 1,
+                  pointerEvents: 'none',
+                  outline: isNew ? '2px solid' : undefined,
+                  outlineColor: (theme) => theme.palette.accent.main,
+                }}
+              />
+            </ButtonBase>
+          </ArtifactTooltip>
+        </div>
+      </ClickAwayListener>
       <Typography
         variant="body2"
         component="div"

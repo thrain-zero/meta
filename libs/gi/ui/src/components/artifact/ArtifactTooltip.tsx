@@ -9,6 +9,7 @@ import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { getMainStatDisplayStr } from '@genshin-optimizer/gi/util'
+import type { TooltipProps } from '@mui/material'
 import { Box, Skeleton, Typography } from '@mui/material'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,10 +22,11 @@ import { artifactLevelVariant } from './util'
 export function ArtifactTooltip({
   art,
   children,
+  ...props
 }: {
   art: ICachedArtifact
   children: JSX.Element
-}) {
+} & Omit<TooltipProps, 'title' | 'children'>) {
   const title = (
     <Suspense
       fallback={
@@ -38,7 +40,12 @@ export function ArtifactTooltip({
   )
 
   return (
-    <BootstrapTooltip placement="top" title={title} disableInteractive>
+    <BootstrapTooltip
+      placement="top"
+      title={title}
+      disableInteractive
+      {...props}
+    >
       {children}
     </BootstrapTooltip>
   )

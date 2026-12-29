@@ -170,6 +170,7 @@
       "support": "Not in the combo, so only their buffs count",
       "supportOwn": "No goal set, so only their buffs count",
       "new": "New",
+      "stats": "The stats are with these artifacts and count the active effects of the whole team, so they can be higher than on the character screen in the game.",
       "equip": "Equip on everyone",
       "equipped": "Equipped",
       "wrongSets": "You don't have enough artifacts for the sets chosen for {{names}}. Allow more sets and try again.",
