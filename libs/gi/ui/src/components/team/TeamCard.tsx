@@ -36,9 +36,12 @@ export function TeamCard({
   teamId,
   onClick,
   bgt,
+  lockBelow,
 }: {
   teamId: string
   bgt?: 'light' | 'dark'
+  /** Lock the team with a button in words, instead of the small symbol */
+  lockBelow?: boolean
   onClick: (cid?: CharacterKey) => void
 }) {
   const team = useTeam(teamId)!
@@ -74,7 +77,7 @@ export function TeamCard({
           onHide={onHideDel}
           onDel={(): void => {}}
         />
-        <TeamLockButton teamId={teamId} iconOnly />
+        {!lockBelow && <TeamLockButton teamId={teamId} iconOnly />}
         <IconButton
           onClick={onShowDel}
           aria-label={t('ui:delete')}
@@ -123,6 +126,11 @@ export function TeamCard({
           )
         })}
       </Box>
+      {lockBelow && (
+        <Box sx={{ px: 1.25, pb: 1.25 }}>
+          <TeamLockButton teamId={teamId} fullWidth />
+        </Box>
+      )}
     </CardThemed>
   )
 }

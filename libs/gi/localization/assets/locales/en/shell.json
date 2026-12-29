@@ -332,6 +332,7 @@
       "talentsShort": "Talents",
       "noWeapon_one": "{{names}} has no weapon yet, so the damage is lower than it could be.",
       "noWeapon_other": "{{names}} have no weapon yet, so the damage is lower than it could be.",
+      "lockedTeams": "Weapons and artifacts of locked teams stay with them: {{teams}}. To use them here, unlock the team first.",
       "noCharacters": "Your weapons are not in META yet. Add every character and weapon with one click, then set your own levels.",
       "upload": "Upload a file",
       "paste": "Paste text"
@@ -862,6 +863,10 @@
       "star": {
         "word": "Lv. 80 with a star",
         "text": "The character or weapon is at level 80 and already ascended, so it can go on to 90."
+      },
+      "lock": {
+        "word": "Locked team",
+        "text": "Its weapons and artifacts stay with it. META doesn't use them for characters of other teams until you unlock it."
       }
     },
     "more": {
@@ -874,7 +879,8 @@
     "desc": "Good artifacts for a whole team, without the details. Choose who plays and META does the rest. The teams here are the same as on Teams and Experimental.",
     "tour": "Show me how",
     "addArtifact": "Add artifact",
-    "teams": "Your teams"
+    "teams": "Your teams",
+    "lockHelp": "Lock a team to keep its weapons and artifacts. META then won't give them to characters of your other teams."
   },
   "tour": {
     "label": "Guided tour",
@@ -1025,6 +1031,15 @@
       "saved": {
         "title": "Your teams live here",
         "text": "Open one any time to change it, and make as many as you like. META can't change your game, so put on the same artifacts there."
+      },
+      "lock": {
+        "title": "Keep this team's artifacts",
+        "text": "Press \"Lock team\", and META won't give its weapons and artifacts to your other teams.",
+        "skip": "Not now"
+      },
+      "locked": {
+        "title": "This team is locked",
+        "text": "Its weapons and artifacts stay with it, also when you optimize another team. Press \"Locked\" any time to unlock it."
       },
       "add-artifact": {
         "title": "Got a new artifact later?",

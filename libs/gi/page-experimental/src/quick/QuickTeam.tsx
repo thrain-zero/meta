@@ -1,8 +1,16 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
-import { CloseIcon, TrendingUpIcon } from '@genshin-optimizer/common/svgicons'
+import {
+  CloseIcon,
+  LockIcon,
+  TrendingUpIcon,
+} from '@genshin-optimizer/common/svgicons'
 import { tokens } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
+import {
+  useDatabase,
+  useLockedTeams,
+  useTeam,
+} from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import {
   CharacterAvatar,
@@ -190,6 +198,24 @@ function Content({
   const findAnyone = useCharacterFinder([])
   const { combos } = useTypedCombos(teamId)
   const hasArtifacts = !!useDataManagerValues(database.arts).length
+
+  // Else the player wonders why their best artifacts are not in the result
+  const lockedTeams = useLockedTeams(undefined, teamId).filter(
+    (locked) =>
+      locked.itemIds.length &&
+      loadoutData.some((datum) => {
+        const config =
+          datum &&
+          database.optConfigs.get(
+            database.teamChars.get(datum.teamCharId)?.optConfigId
+          )
+        return (
+          config &&
+          !config.ignoreTeamLocks &&
+          !config.ignoredTeamLocks.includes(locked.teamId)
+        )
+      })
+  )
 
   const [all, setAll] = useState<TeamCombo[]>()
   useEffect(() => {
@@ -387,6 +413,13 @@ function Content({
           </Box>
         )}
         <BringInventory />
+        {hasArtifacts && !!lockedTeams.length && (
+          <Alert severity="info" icon={<LockIcon />} sx={{ mt: 2 }}>
+            {t('experimental.quick.lockedTeams', {
+              teams: lockedTeams.map(({ name }) => name).join(', '),
+            })}
+          </Alert>
+        )}
         {hasArtifacts && !!unarmed.length && (
           <Alert severity="info" sx={{ mt: 2 }}>
             {t('experimental.quick.noWeapon', {

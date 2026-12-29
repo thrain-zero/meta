@@ -33,9 +33,11 @@ import { CharacterAvatar } from '../character/CharacterAvatar'
 export function TeamLockButton({
   teamId,
   iconOnly = false,
+  fullWidth,
 }: {
   teamId: string
   iconOnly?: boolean
+  fullWidth?: boolean
 }) {
   const { t } = useTranslation('shell')
   const database = useDatabase()
@@ -59,6 +61,8 @@ export function TeamLockButton({
       ) : (
         <Button
           size="small"
+          fullWidth={fullWidth}
+          data-tour={locked ? 'locked' : 'lock'}
           onClick={onClick}
           aria-label={label}
           color={locked ? 'accent' : 'primary'}

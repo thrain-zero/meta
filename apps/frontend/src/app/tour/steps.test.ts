@@ -70,6 +70,16 @@ describe('The tour', () => {
       id: 'add-artifact',
       button: 'finish',
     })
+    const teams = (lock: string) =>
+      at('/lite', { ...ready, hasTeams: true }, 'teams', lock)
+    expect(stepFor(teams('lock'), ['result', 'saved'])).toMatchObject({
+      id: 'lock',
+      button: 'skip',
+    })
+    expect(id(teams('lock'), 'result', 'saved', 'lock')).toBe('add-artifact')
+    expect(id(teams('locked'), 'result', 'saved')).toBe('locked')
+    for (const lock of ['lock', 'locked'])
+      expect(id(teams(lock), 'result', 'saved', 'locked')).toBe('add-artifact')
     const adding = at(
       '/lite',
       { ...ready, hasTeams: true, modal: true },

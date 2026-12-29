@@ -94,7 +94,14 @@ export function stepFor(facts: Facts, seen: string[]): Step | undefined {
       // The player tries the last thing right away
       if (has('shot')) return { id: 'shot', stage, button: 'finish' }
       return (
-        explain('saved', 'teams', stage) ?? {
+        explain('saved', 'teams', stage) ??
+        // Pressing the lock turns the first of these into the second
+        (seen.includes('lock')
+          ? undefined
+          : (explain('locked', 'locked', stage) ??
+            (seen.includes('locked')
+              ? undefined
+              : explain('lock', 'lock', stage, 'skip')))) ?? {
           id: 'add-artifact',
           target: 'add-artifact',
           stage,

@@ -34,7 +34,15 @@ const ArtifactShot = lazy(() =>
   }))
 )
 
-const words = ['main', 'combo', 'sets', 'crit', 'copies', 'star'] as const
+const words = [
+  'main',
+  'combo',
+  'sets',
+  'crit',
+  'copies',
+  'star',
+  'lock',
+] as const
 
 /**
  * META for players who want a good team without the details: their teams, each
@@ -125,8 +133,11 @@ export function Lite() {
       )}
       {!!teams.length && (
         <Box component="section" data-tour="teams">
-          <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
+          <Typography variant="h5" component="h2" sx={{ mb: 0.5 }}>
             {t('lite.teams')}
+          </Typography>
+          <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>
+            {t('lite.lockHelp')}
           </Typography>
           <Box
             sx={{
@@ -140,6 +151,7 @@ export function Lite() {
               <TeamCard
                 key={id}
                 teamId={id}
+                lockBelow
                 onClick={() => setQuick({ teamId: id })}
               />
             ))}
