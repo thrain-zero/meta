@@ -14,6 +14,8 @@ import { merge } from './scan/merge'
 import type { Place, ScanProgress, ScanResult } from './scan/scan'
 import { scanVideo } from './scan/scan'
 
+export { ArtifactShot } from './Shot'
+
 type State =
   | { step: 'choose'; error?: ErrorKey }
   | { step: 'line' }

@@ -125,7 +125,7 @@ function Guide({ onLeave }: { onLeave: () => void }) {
   }, [look])
 
   const { id, target, stage, button } = step ?? {}
-  const pointed = !!target && button !== 'next' && button !== 'finish'
+  const pointed = !!target && button !== 'next'
 
   /** Brings the place on the screen */
   const show = useCallback(() => {

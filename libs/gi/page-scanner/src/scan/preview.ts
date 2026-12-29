@@ -9,7 +9,7 @@ import {
   fitCard,
   readLayout,
 } from './card'
-import { loadVideo } from './frames'
+import { loadVideo, UnplayableError } from './frames'
 import { cardHeight } from './ocr'
 import type { Pixels, Rect } from './pixels'
 import type { Place } from './scan'
@@ -20,6 +20,33 @@ export type Preview = {
   /** Draws the picture at a time, and makes the canvas as large as it is */
   show: (time: number, canvas: HTMLCanvasElement) => Promise<void>
   close: () => void
+}
+
+/** A side of the screen is never this tall. The player cut out the card. */
+const isCut = (width: number, height: number) => height > width * 0.8
+/** Room around a cut out card, for a frame that hangs over its edge */
+const cutRoom = 0.05
+const maxPicture = 3840
+
+/** A single picture, shown in the same way as a video */
+export async function openPicture(file: Blob): Promise<Preview> {
+  const picture = await createImageBitmap(file).catch((e) => {
+    throw new UnplayableError(String(e))
+  })
+  const { width, height } = picture
+  const scale = Math.min(1, maxPicture / Math.max(width, height))
+  const room = isCut(width, height) ? Math.round(width * scale * cutRoom) : 0
+  return {
+    duration: 0,
+    show: async (_, canvas) => {
+      canvas.width = Math.round(width * scale) + room * 2
+      canvas.height = Math.round(height * scale) + room * 2
+      const ctx = contextOf(canvas)
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(picture, room, room, width * scale, height * scale)
+    },
+    close: () => picture.close(),
+  }
 }
 
 export async function openPreview(file: File): Promise<Preview> {
@@ -100,9 +127,11 @@ const times = (by: number, { x, y, w, h }: Rect): Rect => ({
   h: h * by,
 })
 
-export type Sight = { layout?: CardLayout; card: HTMLCanvasElement }
-/** What the scanner would see with the frame in this place */
-export function look(canvas: HTMLCanvasElement, { rect, balance: by }: Place) {
+/** The card in the frame, the way the text reader wants it */
+export function cardAt(
+  canvas: HTMLCanvasElement,
+  { rect, balance: by }: Place
+) {
   const { canvas: card, pixels } = crop(
     canvas,
     {
@@ -111,7 +140,14 @@ export function look(canvas: HTMLCanvasElement, { rect, balance: by }: Place) {
     },
     cardWidth
   )
-  const layout = readLayout(by ? balance(pixels, by) : pixels)
+  return { card, pixels: by ? balance(pixels, by) : pixels }
+}
+
+export type Sight = { layout?: CardLayout; card: HTMLCanvasElement }
+/** What the scanner would see with the frame in this place */
+export function look(canvas: HTMLCanvasElement, place: Place) {
+  const { card, pixels } = cardAt(canvas, place)
+  const layout = readLayout(pixels)
   return { card, ...(layout && { layout }) } as Sight
 }
 
@@ -121,14 +157,35 @@ export function findPlace(canvas: HTMLCanvasElement): Place | undefined {
   const found = findCard(pixels)
   return found && { rect: times(1 / pixels.width, found.rect) }
 }
+/** How far from the card a frame may be put down, as shares of its width */
+const shifts = [0, -0.04, 0.04, -0.08, 0.08, -0.12, 0.12].flatMap((x) =>
+  [0, -0.07, 0.07].map((y) => ({ x, y }))
+)
 /** Pulls a frame the player put down onto the card below it */
 export function snapPlace(canvas: HTMLCanvasElement, rect: Rect): Place {
   const pixels = whole(canvas)
-  const card = times(pixels.width, rect)
-  const by = balanceOf(pixels, card)
-  const fit = fitCard(by ? balance(pixels, by) : pixels, card)
-  return { rect: times(1 / pixels.width, fit), ...(by && { balance: by }) }
+  const put = times(pixels.width, rect)
+  let first: Place | undefined
+  // The edges are only found from a plain part of the card, so it also tries
+  // the places around the frame
+  for (const { x, y } of shifts) {
+    const card = { ...put, x: put.x + x * put.w, y: put.y + y * put.w }
+    const by = balanceOf(pixels, card)
+    const fit = fitCard(by ? balance(copy(pixels), by) : pixels, card)
+    const place = {
+      rect: times(1 / pixels.width, fit),
+      ...(by && { balance: by }),
+    }
+    first ??= place
+    // Without edges the frame would stay where it was put
+    if (fit !== card && look(canvas, place).layout) return place
+  }
+  return first ?? { rect }
 }
+const copy = ({ data, ...size }: Pixels): Pixels => ({
+  ...size,
+  data: data.slice(),
+})
 
 /** Looks through the video for a moment with an artifact */
 export async function findMoment(
@@ -151,6 +208,15 @@ export async function findMoment(
   }
   if (other) await preview.show(other.time, canvas)
   return other
+}
+
+/** Where the card is in a picture that shows little else */
+export function cutPlace(canvas: HTMLCanvasElement): Place | undefined {
+  const { width, height } = canvas
+  if (!isCut(width, height)) return undefined
+  const x = cutRoom / (1 + 2 * cutRoom)
+  const w = 1 - 2 * x
+  return snapPlace(canvas, { x, y: x, w, h: w * cardAspect })
 }
 
 export const firstRect = (width: number, height: number): Rect => {

@@ -112,13 +112,16 @@ export function Questions({
 
 type FormProps = {
   question: Question
+  /** For a single artifact, which the player always has a look at */
+  texts?: { good: string; save: string; skip: string }
   onAnswer: (item?: ScannedItem) => void
-  onLater: (() => void) | undefined
+  onLater?: (() => void) | undefined
 }
 
 /** The picture of the card next to its fields */
 function Sheet({
   question: { image, issues, read },
+  texts,
   children,
   error,
   ready,
@@ -167,20 +170,26 @@ function Sheet({
         }}
       />
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-        <Alert severity="warning">
-          {read
-            ? t('ask.unsure', {
-                what: issues.map((i) => t(`issue.${i}`)).join(', '),
-              })
-            : t('ask.unread')}
-        </Alert>
+        {read && !issues.length && texts ? (
+          <Alert severity="success">{texts.good}</Alert>
+        ) : (
+          <Alert severity="warning">
+            {read
+              ? t('ask.unsure', {
+                  what: issues.map((i) => t(`issue.${i}`)).join(', '),
+                })
+              : t('ask.unread')}
+          </Alert>
+        )}
         {children}
         {error && <Alert severity="error">{error}</Alert>}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 0.5 }}>
           <Button type="submit" color="accent" disabled={!ready}>
-            {t('ask.save')}
+            {texts?.save ?? t('ask.save')}
           </Button>
-          <Button onClick={() => onAnswer()}>{t('ask.skip')}</Button>
+          <Button onClick={() => onAnswer()}>
+            {texts?.skip ?? t('ask.skip')}
+          </Button>
           {onLater && <Button onClick={onLater}>{t('ask.later')}</Button>}
         </Box>
       </Box>
@@ -218,7 +227,12 @@ const toRow = ({ key, value, unactivated, sure }: SubstatRow): Row => ({
 })
 const emptyRow: Row = { key: '', value: '', off: false, sure: true }
 
-function ArtifactForm({ question, onAnswer, onLater }: FormProps) {
+export function ArtifactForm({
+  question,
+  texts,
+  onAnswer,
+  onLater,
+}: FormProps) {
   const { t } = useTranslation(['page_scanner', 'artifact'])
   const { read: old, card, issues } = question
   const rarity = (old?.item.rarity ??
@@ -287,6 +301,7 @@ function ArtifactForm({ question, onAnswer, onLater }: FormProps) {
   return (
     <Sheet
       question={question}
+      texts={texts}
       onLater={onLater}
       onAnswer={() => onAnswer()}
       ready={!!item && possible}

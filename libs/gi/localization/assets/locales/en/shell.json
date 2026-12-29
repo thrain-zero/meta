@@ -833,6 +833,10 @@
       "title": "Put the artifacts on in the game",
       "text": "\"Equip on everyone\" saves the result in META. META can't change your game, so open each character in Genshin Impact and put on the same artifacts there."
     },
+    "later": {
+      "title": "Got a new artifact?",
+      "text": "You don't have to record your bag again. Take a screenshot of the artifact and press \"Add artifact\". META reads the set, the level and all the stats from it."
+    },
     "words": {
       "title": "Words you will see",
       "main": {
@@ -869,6 +873,7 @@
     "title": "Lite",
     "desc": "Good artifacts for a whole team, without the details. Choose who plays and META does the rest. The teams here are the same as on Teams and Experimental.",
     "tour": "Show me how",
+    "addArtifact": "Add artifact",
     "teams": "Your teams"
   },
   "tour": {
@@ -1019,7 +1024,15 @@
       },
       "saved": {
         "title": "Your teams live here",
-        "text": "Open one any time to change it, and make as many as you like. One last thing: META can't change your game, so put on the same artifacts there. Have fun!"
+        "text": "Open one any time to change it, and make as many as you like. META can't change your game, so put on the same artifacts there."
+      },
+      "add-artifact": {
+        "title": "Got a new artifact later?",
+        "text": "Take a screenshot of it and press here. You line up a frame with the artifact, and META reads the rest. That was the whole tour. Have fun!"
+      },
+      "shot": {
+        "title": "Add your artifact",
+        "text": "Choose a screenshot, put the frame on the artifact and let META read it. That was the whole tour. Have fun!"
       }
     }
   }

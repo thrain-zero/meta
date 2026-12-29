@@ -14,6 +14,7 @@ import { addSampleData } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import {
   AddEverythingButton,
+  MenuSymbol,
   PageHeader,
   TeamCard,
   tour,
@@ -21,11 +22,17 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import { Box, Button, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { Suspense, useContext, useState } from 'react'
+import { lazy, Suspense, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useForgetOldCombos } from './combos/hooks'
 import { QuickTeam } from './quick/QuickTeam'
+
+const ArtifactShot = lazy(() =>
+  import('@genshin-optimizer/gi/page-scanner').then(({ ArtifactShot }) => ({
+    default: ArtifactShot,
+  }))
+)
 
 const words = ['main', 'combo', 'sets', 'crit', 'copies', 'star'] as const
 
@@ -47,6 +54,7 @@ export function Lite() {
     .sort((a, b) => (b.team?.lastEdit ?? 0) - (a.team?.lastEdit ?? 0))
   const [importing, setImporting] = useState<'file' | 'text'>()
   const [quick, setQuick] = useState<{ teamId?: string }>()
+  const [adding, setAdding] = useState(false)
   const closeImport = () => setImporting(undefined)
 
   const hasArtifacts = !!artifacts
@@ -73,6 +81,13 @@ export function Lite() {
               {t('lite.tour')}
             </Button>
             <Button
+              data-tour="add-artifact"
+              startIcon={<MenuSymbol name="artifacts" />}
+              onClick={() => setAdding(true)}
+            >
+              {t('lite.addArtifact')}
+            </Button>
+            <Button
               data-tour="new"
               color={next === 3 || !next ? 'accent' : undefined}
               startIcon={<AddIcon />}
@@ -95,6 +110,11 @@ export function Lite() {
           onReplace={closeImport}
         />
       </ModalWrapper>
+      {adding && (
+        <Suspense fallback={null}>
+          <ArtifactShot onClose={() => setAdding(false)} />
+        </Suspense>
+      )}
       {quick && (
         <Suspense fallback={null}>
           <QuickTeam
@@ -211,6 +231,18 @@ export function Lite() {
               title={t('guide.equip.title')}
               text={t('guide.equip.text')}
             />
+            <Step
+              number={5}
+              title={t('guide.later.title')}
+              text={t('guide.later.text')}
+            >
+              <Button
+                startIcon={<MenuSymbol name="artifacts" />}
+                onClick={() => setAdding(true)}
+              >
+                {t('lite.addArtifact')}
+              </Button>
+            </Step>
           </Box>
         </CardThemed>
       )}

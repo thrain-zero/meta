@@ -8,13 +8,16 @@ import { useTranslation } from 'react-i18next'
 import type { ErrorKey } from './Choose'
 import { clock } from './Running'
 import { UnplayableError } from './scan/frames'
+import { isLow } from './scan/ocr'
 import type { Rect } from './scan/pixels'
 import type { Preview, Sight } from './scan/preview'
 import {
+  cutPlace,
   findMoment,
   findPlace,
   firstRect,
   look,
+  openPicture,
   openPreview,
   snapPlace,
 } from './scan/preview'
@@ -33,19 +36,27 @@ type Drag = { from: Rect; x: number; y: number; corner?: Corner }
 
 /**
  * Shows a picture of the video with a frame on the item card. The frame is put
- * there automatically, and the player can move it when that went wrong.
+ * there automatically, and the player can move it when that went wrong. Does
+ * the same for a screenshot, without the times.
  */
 export function LineUp({
   file,
+  still,
+  busy,
   onStart,
   onBack,
 }: {
   file: File
+  /** The file is a screenshot */
+  still?: boolean
+  busy?: boolean
   /** Without a place the scanner keeps looking for the card by itself */
-  onStart: (place?: Place) => void
+  onStart: (place: Place | undefined, canvas: HTMLCanvasElement) => void
   onBack: (error?: ErrorKey) => void
 }) {
   const { t } = useTranslation('page_scanner')
+  const texts = still ? 'shot.line' : 'line'
+  const Shell = still ? Box : CardThemed
   const canvas = useRef<HTMLCanvasElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [preview, setPreview] = useState<Preview>()
@@ -69,14 +80,19 @@ export function LineUp({
     let over = false
     let opened: Preview | undefined
     const open = async () => {
-      opened = await openPreview(file)
+      opened = await (still ? openPicture : openPreview)(file)
       if (over || !canvas.current) return opened.close()
-      const moment = await findMoment(opened, canvas.current, () => over)
+      let moment: Awaited<ReturnType<typeof findMoment>>
+      if (still) {
+        await opened.show(0, canvas.current)
+        const place = findPlace(canvas.current) ?? cutPlace(canvas.current)
+        if (place) moment = { time: 0, place }
+      } else moment = await findMoment(opened, canvas.current, () => over)
       if (over || !canvas.current) return
       const { width, height } = canvas.current
       setSize({ width, height })
       setTime(moment?.time ?? 0)
-      if (!moment) await opened.show(0, canvas.current)
+      if (!moment && !still) await opened.show(0, canvas.current)
       if (over) return
       see(moment?.place ?? { rect: firstRect(width, height) })
       setPreview(opened)
@@ -91,7 +107,7 @@ export function LineUp({
       over = true
       opened?.close()
     }
-  }, [file, see])
+  }, [file, still, see])
 
   /** Goes to another moment. Only the latest one counts while it is busy. */
   const goTo = async (next: number) => {
@@ -197,16 +213,18 @@ export function LineUp({
       ? 'none'
       : layout.kind !== 'artifact'
         ? 'other'
-        : 'ready'
+        : still && isLow(layout)
+          ? 'low'
+          : 'ready'
   const px = (share: number) => `${share * 100}%`
 
   return (
-    <CardThemed sx={{ p: { xs: 2, sm: 3 } }}>
-      <Typography variant="h5" component="h2">
+    <Shell sx={still ? undefined : { p: { xs: 2, sm: 3 } }}>
+      <Typography variant={still ? 'h6' : 'h5'} component="h2">
         {t('line.title')}
       </Typography>
       <Typography sx={{ color: 'text.secondary', mb: 2 }}>
-        {t('line.desc')}
+        {t(`${texts}.desc`)}
       </Typography>
       <Box
         sx={{
@@ -311,24 +329,31 @@ export function LineUp({
               </Box>
             )}
           </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 1.5 }}>
-            <Typography
-              variant="body2"
-              sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+          {!still && (
+            <Box
+              sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 1.5 }}
             >
-              {clock(time)} / {clock(preview?.duration ?? 0)}
-            </Typography>
-            <Slider
-              value={time}
-              min={0}
-              max={Math.max(0.1, (preview?.duration ?? 0) - 0.05)}
-              step={0.05}
-              disabled={searching}
-              aria-label={t('line.time')}
-              getAriaValueText={clock}
-              onChange={(_, value) => void goTo(value as number)}
-            />
-          </Box>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontVariantNumeric: 'tabular-nums',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {clock(time)} / {clock(preview?.duration ?? 0)}
+              </Typography>
+              <Slider
+                value={time}
+                min={0}
+                max={Math.max(0.1, (preview?.duration ?? 0) - 0.05)}
+                step={0.05}
+                disabled={searching}
+                aria-label={t('line.time')}
+                getAriaValueText={clock}
+                onChange={(_, value) => void goTo(value as number)}
+              />
+            </Box>
+          )}
         </Box>
         <Box
           sx={{
@@ -346,32 +371,43 @@ export function LineUp({
             aria-live="polite"
             sx={{ flexWrap: 'nowrap' }}
           >
-            {t(`line.${status}`)}
+            {t(
+              status === 'searching' || status === 'ready'
+                ? `line.${status}`
+                : `${texts}.${status}`
+            )}
           </Alert>
           <Button
             color="accent"
-            disabled={searching}
+            disabled={searching || busy || (still && status !== 'ready')}
             onClick={() =>
-              onStart(moved && layout ? (place as Place) : undefined)
+              canvas.current &&
+              onStart(
+                still || (moved && layout) ? place : undefined,
+                canvas.current
+              )
             }
           >
-            {t('line.start')}
+            {t(busy ? 'shot.line.busy' : `${texts}.start`)}
           </Button>
           {moved && (
             <Button
               onClick={() => {
                 setMoved(false)
-                const found = canvas.current && findPlace(canvas.current)
+                if (!canvas.current) return
+                const found =
+                  findPlace(canvas.current) ??
+                  (still ? cutPlace(canvas.current) : undefined)
                 if (found) see(found)
               }}
             >
               {t('line.auto')}
             </Button>
           )}
-          <Button onClick={() => onBack()}>{t('line.back')}</Button>
+          <Button onClick={() => onBack()}>{t(`${texts}.back`)}</Button>
         </Box>
       </Box>
-    </CardThemed>
+    </Shell>
   )
 }
 

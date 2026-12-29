@@ -28,7 +28,7 @@ export interface Step {
   stage?: Stage
   /**
    * `next`: the player reads it and goes on. `skip`: the player can also do
-   * without what it asks for. Else the step ends when the player did it.
+   * without what it asks for. `finish`: the same, and the tour is over. Else the step ends when the player did it.
    */
   button?: 'next' | 'skip' | 'finish'
 }
@@ -89,8 +89,19 @@ export function stepFor(facts: Facts, seen: string[]): Step | undefined {
     )
   }
   if (!inWindow) {
-    if (seen.includes('result') && hasTeams)
-      return { id: 'saved', target: 'teams', stage: 'equip', button: 'finish' }
+    if (seen.includes('result') && hasTeams) {
+      const stage: Stage = 'equip'
+      // The player tries the last thing right away
+      if (has('shot')) return { id: 'shot', stage, button: 'finish' }
+      return (
+        explain('saved', 'teams', stage) ?? {
+          id: 'add-artifact',
+          target: 'add-artifact',
+          stage,
+          button: 'finish',
+        }
+      )
+    }
     const intro = explain('lite', 'nav-lite', 'artifacts')
     if (intro) return intro
   }

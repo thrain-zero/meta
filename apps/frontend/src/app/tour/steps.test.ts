@@ -55,7 +55,7 @@ describe('The tour', () => {
     expect(id(quick(...armed), 'numbers', 'sets')).toBe('optimize')
     expect(id(quick(...armed, 'running'))).toBe('running')
   })
-  it('ends with a saved team', () => {
+  it('ends with a saved team and the way to add an artifact', () => {
     const done = at(
       '/lite',
       { ...ready, hasTeams: true },
@@ -65,8 +65,19 @@ describe('The tour', () => {
     expect(id(done, 'result', 'builds')).toBe('equip')
     expect(id(done, 'result', 'builds', 'equip', 'play')).toBe('close')
     const closed = at('/lite', { ...ready, hasTeams: true }, 'teams', 'new')
-    expect(stepFor(closed, ['lite', 'result'])).toMatchObject({
-      id: 'saved',
+    expect(id(closed, 'lite', 'result')).toBe('saved')
+    expect(stepFor(closed, ['lite', 'result', 'saved'])).toMatchObject({
+      id: 'add-artifact',
+      button: 'finish',
+    })
+    const adding = at(
+      '/lite',
+      { ...ready, hasTeams: true, modal: true },
+      ...['teams', 'shot']
+    )
+    expect(stepFor(adding, ['result', 'saved'])).toEqual({
+      id: 'shot',
+      stage: 'equip',
       button: 'finish',
     })
   })

@@ -139,6 +139,38 @@
     "save": "Save names",
     "edit": "Change"
   },
+  "shot": {
+    "title": "Add an artifact",
+    "drop": "Drop your screenshot here",
+    "browse": "or click to choose a picture. You can also paste one.",
+    "how": "In the game, open your bag and choose the artifact, so that its card shows on the right. Then take a screenshot. The whole screen is fine, and the game's language has to be English.",
+    "private": "The picture is read on this device and is never uploaded.",
+    "line": {
+      "desc": "The frame should sit on the artifact card, with its top edge on the colored title bar. If it doesn't, drag it there and pull a corner to resize it.",
+      "none": "There is no artifact card in the frame yet. Drag the frame onto the card, or take the screenshot in your bag.",
+      "other": "This is a weapon. Choose a screenshot of an artifact.",
+      "low": "This artifact has 1 or 2 stars. META reads artifacts of 3 stars and up.",
+      "start": "Read the artifact",
+      "busy": "Reading",
+      "back": "Choose another picture"
+    },
+    "check": "Is everything right?",
+    "good": "Everything was read. Have a quick look, then add it.",
+    "save": "Add artifact",
+    "adjust": "Move the frame",
+    "added": "The artifact is in META now.",
+    "same": "You already have this artifact in META, so it wasn't added again.",
+    "upgraded": "You already had this artifact at +{{level}}, so META updated it.",
+    "both": "It's a different one, keep both",
+    "another": "Add another",
+    "close": "Close",
+    "done": "Done",
+    "error": {
+      "notPicture": "This is not a picture. Choose a screenshot.",
+      "unplayable": "This browser can't open that picture. Save it as PNG or JPG and try again.",
+      "failed": "The artifact couldn't be read. Check your connection, then try again."
+    }
+  },
   "missing": {
     "counted_one": "{{count}} item of your bag has not been shown yet.",
     "counted_other": "{{count}} items of your bag have not been shown yet.",
