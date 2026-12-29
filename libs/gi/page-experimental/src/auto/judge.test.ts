@@ -1,0 +1,190 @@
+import type { Judged } from './auto'
+import { warningsFor } from './auto'
+import type { Timeline, TimelineEvent } from './rules'
+import { Combo, everyRule, judge, watchedFor } from './rules'
+
+const second = 60
+/** Two rotations of 20 seconds: 0 buffs for 5 seconds, 1 sets up, 2 attacks */
+function timeline(more: TimelineEvent[] = []): Timeline {
+  const starts = [0, 20 * second]
+  const events = starts.flatMap((start): TimelineEvent[] => [
+    [start, 's', 2, 0],
+    [start + 10, 'a', 0, 'skill', 0],
+    [start + 20, 'd', 0, 'Skill', 'hydro', 'skill', 1000, ''],
+    [start + 5 * second, 's', 0, 1],
+    [start + 5 * second + 10, 'a', 1, 'burst', 0],
+    [start + 5 * second + 20, 'd', 1, 'Burst', 'pyro', 'burst', 1000, 'hydro'],
+    [start + 5 * second + 20, 'r', 1, 'vaporize'],
+    [start + 10 * second, 's', 1, 2],
+    ...Array.from({ length: 9 }, (_, i): TimelineEvent => {
+      const frame = start + (11 + i) * second
+      return [frame, 'd', 2, 'Normal 0', 'cryo', 'auto', 5000, 'hydro']
+    }),
+  ])
+  return {
+    starts,
+    end: 40 * second,
+    costs: [60, 80, 40],
+    events: [...events, ...more].sort(([a], [b]) => a - b),
+  }
+}
+const elements = ['hydro', 'pyro', 'cryo']
+const decide = (
+  rule: string,
+  owner: number,
+  {
+    states = ['on'],
+    receiver = 'own',
+    boosts = [] as string[],
+    more = [] as TimelineEvent[],
+  } = {}
+) => {
+  const watched = watchedFor(rule).map((line) => `${owner} ${line}`)
+  const combo = new Combo(timeline(more), 3, watched, elements)
+  return judge(combo, rule, owner, states, { receiver, boosts })
+}
+
+describe('Auto', () => {
+  it('knows who does the most damage on the field', () => {
+    expect(new Combo(timeline(), 3, []).main).toBe(2)
+  })
+
+  it('ticks what covers at least half of the damage', () => {
+    expect(decide('E 20s', 0, { receiver: 'all' })).toMatchObject({
+      state: 'on',
+      why: 'active',
+    })
+    const short = decide('E 11.5s', 0, { receiver: 'all' })
+    expect(short).toMatchObject({ why: 'partly' })
+    expect(short).not.toHaveProperty('state')
+    expect(decide('E 20s', 2)).toMatchObject({ why: 'never', share: 0 })
+  })
+
+  it('looks only at the damage that the effect makes stronger', () => {
+    // Over before the attacks, but it is for the Burst
+    const rule = 'E 7s'
+    expect(decide(rule, 0, { receiver: 'all' })).toMatchObject({
+      why: 'partly',
+    })
+    expect(
+      decide(rule, 0, { receiver: 'all', boosts: ['burst'] })
+    ).toMatchObject({ why: 'active', share: 1 })
+    expect(
+      decide(rule, 0, { receiver: 'all', boosts: ['plunging'] })
+    ).toMatchObject({ why: 'unused' })
+  })
+
+  it('finds whether whoever comes in is the main damage dealer', () => {
+    // Thrilling Tales of Dragon Slayers
+    expect(decide('out 10s /20 >next', 0)).toMatchObject({
+      why: 'never',
+      to: 1,
+    })
+    expect(decide('out 10s /20 >next', 1)).toMatchObject({
+      why: 'active',
+      to: 2,
+      state: 'on',
+    })
+  })
+
+  it('takes the number of stacks that fits best', () => {
+    const states = ['1', '2', '3', '4']
+    expect(decide('hit:N 6s x4', 2, { states })).toMatchObject({ state: '3' })
+    expect(decide('hit:N 6s x2', 2, { states })).toMatchObject({ state: '2' })
+  })
+
+  it('follows what the simulator says about a status', () => {
+    const on = (from: number, to: number): TimelineEvent[] => [
+      [from * second, 'w', 0, 0, true],
+      [to * second, 'w', 0, 0, false],
+    ]
+    const options = { receiver: 'all', more: on(20, 40) }
+    expect(decide('status:field', 0, options)).toMatchObject({ state: 'on' })
+    expect(
+      decide('status:field', 0, { ...options, more: on(20, 25) })
+    ).toMatchObject({ why: 'partly' })
+  })
+
+  it('gives an element only to members of it', () => {
+    expect(decide('react:vaporize 20s >cryo', 1)).toMatchObject({
+      why: 'active',
+      share: 1,
+    })
+    expect(decide('react:vaporize 20s >electro', 1)).toMatchObject({
+      why: 'unused',
+    })
+  })
+
+  it('leaves what it cannot know to the player', () => {
+    expect(decide('ask:hp', 0)).toEqual({ why: 'ask', ask: 'hp' })
+  })
+
+  it('can play every rule', () => {
+    for (const [owner, rules] of Object.entries(everyRule))
+      for (const [name, rule] of Object.entries(rules))
+        expect(
+          () => decide(rule, 1, { states: ['1', '2', '3'] }),
+          `${owner}.${name}`
+        ).not.toThrow()
+  })
+})
+
+describe('the warnings of Auto', () => {
+  const one = (change: object) =>
+    ({
+      owner: 'Bennett',
+      place: 0,
+      from: 'weapon',
+      path: ['ThrillingTalesOfDragonSlayers', 'Heritage'],
+      forTeam: true,
+      verdict: { why: 'active', state: 'on', share: 1 },
+      ...change,
+    }) as Judged
+  const members = ['Bennett', 'Xingqiu', 'HuTao'] as const
+  const kinds = (...judged: Judged[]) =>
+    warningsFor(judged, [...members], 2).map(({ kind }) => kind)
+
+  it('come for a buff that goes to somebody else', () => {
+    const verdict = { why: 'never', share: 0, to: 1 }
+    expect(warningsFor([one({ verdict })], [...members], 2)).toMatchObject([
+      { kind: 'receiver', to: 'Xingqiu' },
+    ])
+    expect(kinds(one({}))).toEqual([])
+  })
+
+  it('come for a buff that is over too early, or does nothing', () => {
+    expect(kinds(one({ verdict: { why: 'partly', share: 0.3 } }))).toEqual([
+      'timing',
+    ])
+    expect(kinds(one({ verdict: { why: 'never', share: 0 } }))).toEqual([
+      'never',
+    ])
+  })
+
+  it('come for the same set twice, but only when it is worn', () => {
+    const set = (owner: string, place: number, worn = true) =>
+      one({
+        owner,
+        place,
+        from: 'set',
+        set: { key: 'NoblesseOblige', count: 4, worn },
+        path: ['NoblesseOblige', 'set4'],
+      })
+    expect(kinds(set('Bennett', 0), set('Xingqiu', 1))).toEqual(['twice'])
+    expect(kinds(set('Bennett', 0), set('Xingqiu', 1, false))).toEqual([])
+  })
+
+  it('come for Viridescent Venerer without the element that matters', () => {
+    const swirl = (element: string, why: string) =>
+      one({
+        from: 'set',
+        set: { key: 'ViridescentVenerer', count: 4, worn: true },
+        path: ['ViridescentVenerer', `swirl${element}`],
+        verdict: { why, share: 0 },
+      })
+    expect(kinds(swirl('pyro', 'never'), swirl('hydro', 'active'))).toEqual([
+      'swirl',
+    ])
+    expect(kinds(swirl('pyro', 'active'), swirl('hydro', 'never'))).toEqual([])
+  })
+})

@@ -67,3 +67,7 @@ Trying every way to share the artifacts is impossible, so it works in two steps:
 The score is the summed damage of the typed combo. A member with "Stats only"
 counts by percent: 1% more of the stat is worth 1% more team damage. Without a
 combo, everyone's own goal from the Optimize tab counts by percent.
+
+## Auto
+
+`src/auto` ticks the conditions that a typed combo fulfils. `conditions.ts` finds everything the team can tick, the simulator plays the combo (see `gcsim/README.md`), and `rules.ts` decides with one line per condition from `characterRules.ts` and `gearRules.ts`. A condition is on when it covers at least half of the damage it can boost. What a combo can't show, such as someone's HP, has an `ask:` rule and stays with the player. `auto.ts` ticks the boxes and makes the warnings. A new condition needs a rule, or a test fails.

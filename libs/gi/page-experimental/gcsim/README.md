@@ -35,8 +35,8 @@ rm pkg/simulation/imports.artifact.dm.go
 
 `changes.patch` holds eight whole characters that gcsim lacks. `SOURCE.md` says
 where they come from. The ones in `estimatedTimings` (`simConfig.ts`) have
-animation frames that nobody has checked against a recording, and the page says
-so. Take a name out once a 60 FPS clip confirms the frames.
+animation frames that are not, or only partly, checked against a recording, and
+the page says so. Take a name out once a 60 FPS clip confirms the frames.
 
 It needs Go 1.27. `source.tar.gz` holds all of this ready to build as well.
 After a new build raise `simVersion` in `src/combos/reactions.ts`. After changes
@@ -60,6 +60,16 @@ every kind of attack, with its multiplier.
   attack of a turn, and the best one counts. For Mavuika with Citlali this gives
   the numbers in KeqingMains' guide.
 - Spread and Aggravate need no such timing. The Quicken Aura lasts for seconds.
+
+## The timeline for Auto
+
+`reactions <rotations> 1 timeline '<who> <kind> <name>'… < config` lists what
+happened in one run: actions, damage, reactions, healing, shields, and when the
+named buffs were active (`timeline.go`). The Auto button (`src/auto`) reads it to
+tell which conditions a combo fulfils. `src/auto/rules.ts` explains the rules, and
+every condition of META needs one in `characterRules.ts` or `gearRules.ts`. A test
+names the ones that are missing. The rules use gcsim's names of statuses, so
+after an update of gcsim check that they still exist.
 
 ## What differs from gcsim
 

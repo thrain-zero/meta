@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/info"
@@ -21,6 +22,12 @@ func main() {
 	in, _ := io.ReadAll(os.Stdin)
 	n, _ := strconv.Atoi(os.Args[1])
 	r, _ := strconv.Atoi(os.Args[2])
+	// Prints what happened when, the rest are the statuses to watch
+	if len(os.Args) > 3 && os.Args[3] == "timeline" {
+		b, _ := json.Marshal(record(string(in), n, strings.Join(os.Args[4:], "\n")))
+		fmt.Println(string(b))
+		return
+	}
 	// Prints every kind of attack once, to find it in META
 	if len(os.Args) > 3 {
 		seen := map[string]bool{}

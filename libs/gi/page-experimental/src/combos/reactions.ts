@@ -1,12 +1,13 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import type { Timeline } from '../auto/rules'
 import type { TypedTurn } from './notation'
 import type { SimMember } from './simConfig'
 import { isSimulated, simConfig, simRotations } from './simConfig'
 import simHits from './simHits.json'
 
 /** Raise it when a new `reactions.wasm.gz` counts differently */
-const simVersion = 4
+const simVersion = 5
 /** Critical hits and the like are different in every run */
 const simRuns = 5
 
@@ -233,9 +234,9 @@ interface SimResult {
   reactions: { name: string; by: number[]; count: number }[] | null
   hits: SimHit[] | null
 }
-interface SimReply {
+interface SimReply<T> {
   id: number
-  result?: SimResult
+  result?: T
   broken?: string
 }
 
@@ -248,7 +249,11 @@ export function countReactions(
 ): Promise<ReactionCounts> {
   const known = running.get(request.id)
   if (known) return known
-  const counts = simulate(request.config)
+  const counts = simulate<SimResult>({
+    config: request.config,
+    rotations: simRotations,
+    runs: simRuns,
+  })
     .then(({ error, reactions, hits }): ReactionCounts => {
       if (error) return { id: request.id, counted: [], failed: 'combo' }
       return {
@@ -271,8 +276,13 @@ export function countReactions(
 
 let worker: Worker | undefined
 let lastId = 0
-function simulate(config: string): Promise<SimResult> {
-  return new Promise<SimResult>((resolve, reject) => {
+function simulate<T>(request: {
+  config: string
+  rotations: number
+  runs?: number
+  watched?: string
+}): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
     worker ??= new Worker(`assets/gcsim/worker.js?v=${simVersion}`)
     const current = worker
     const id = ++lastId
@@ -288,7 +298,7 @@ function simulate(config: string): Promise<SimResult> {
       if (worker === current) worker = undefined
       reject(new Error(reason))
     }
-    const onMessage = ({ data }: MessageEvent<SimReply>) => {
+    const onMessage = ({ data }: MessageEvent<SimReply<T>>) => {
       if (data.id !== id) return
       if (!data.result) return fail(data.broken ?? 'no result')
       stop()
@@ -298,6 +308,17 @@ function simulate(config: string): Promise<SimResult> {
     const timer = setTimeout(() => fail('too slow'), giveUpAfter)
     current.addEventListener('message', onMessage)
     current.addEventListener('error', onError)
-    current.postMessage({ id, config, rotations: simRotations, runs: simRuns })
+    current.postMessage({ id, ...request })
   })
 }
+
+/** What happens when in a combo, with the states of characters to follow */
+export const comboTimeline = (
+  config: string,
+  watched: string[]
+): Promise<Timeline> =>
+  simulate<Timeline>({
+    config,
+    rotations: simRotations,
+    watched: watched.join('\n'),
+  })

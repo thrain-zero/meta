@@ -39,9 +39,9 @@ import {
   useComboMembers,
   useTypedCombos,
 } from '../combos/hooks'
-import { useCharacterName } from '../combos/TeamCombos'
 import { getConstraints, trialDatabase } from '../combos/trialDatabase'
 import { hitTargets, memberGoals, understandCombo } from '../combos/typedCombos'
+import { useCharacterName } from '../combos/useCharacterName'
 import type {
   MemberResult,
   MissedLimit,

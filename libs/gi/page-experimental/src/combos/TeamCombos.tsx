@@ -10,8 +10,7 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterAvatar, resolveInfo } from '@genshin-optimizer/gi/ui'
@@ -34,6 +33,7 @@ import type { ReactNode } from 'react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { AutoConditions } from '../auto/AutoConditions'
 import {
   addToTeam,
   useCharacterFinder,
@@ -64,6 +64,7 @@ import {
   typedGoalId,
   understandCombo,
 } from './typedCombos'
+import { useCharacterName } from './useCharacterName'
 
 const round = (value: number) => Math.round(value).toLocaleString('en-US')
 const maxTeam = 4
@@ -343,6 +344,13 @@ function ComboEditor({
             </Typography>
             <Reactions reactions={reactions} />
           </Box>
+          <AutoConditions
+            teamId={teamId}
+            teamData={teamData}
+            turns={turns}
+            team={team}
+            seconds={combo.seconds}
+          />
           <Box
             sx={{
               display: 'grid',
@@ -434,13 +442,6 @@ function Reactions({ reactions }: { reactions: ReactionState }) {
       })}
     </Typography>
   )
-}
-
-export function useCharacterName() {
-  const { t } = useTranslation('charNames_gen')
-  const { gender } = useDBMeta()
-  return (key: CharacterKey): string =>
-    t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`)
 }
 
 /** One part of the combo, the way META reads it */

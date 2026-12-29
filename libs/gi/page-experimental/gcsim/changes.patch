@@ -290,7 +290,7 @@ index 000000000..e36b8fbf2
 +}
 diff --git a/internal/characters/anastasya/attack.go b/internal/characters/anastasya/attack.go
 new file mode 100644
-index 000000000..d87003518
+index 000000000..ce91518d5
 --- /dev/null
 +++ b/internal/characters/anastasya/attack.go
 @@ -0,0 +1,147 @@
@@ -312,7 +312,7 @@ index 000000000..d87003518
 +	attackHitmarks = [][]int{{17}, {25}, {11, 26}, {15, 24, 35}, {17}}
 +
 +	attackHonorFrames      [][]int
-+	attackHonorHitmarks    = [][]int{{8}, {6, 6 + 14}, {14}, {12, 12 + 8, 12 + 8 + 10}, {32, 32, 32}}
++	attackHonorHitmarks    = [][]int{{8}, {6, 6 + 15}, {14}, {12, 12 + 8, 12 + 8 + 10}, {32, 32, 32}}
 +	attackHonorHitHaltTime = []float64{0.02, 0.03, 0.03, 0.03, 0.03}
 +)
 +
@@ -329,8 +329,8 @@ index 000000000..d87003518
 +
 +	attackHonorFrames = make([][]int, normalHitNum)
 +
-+	attackHonorFrames[0] = frames.InitNormalCancelSlice(attackHonorHitmarks[0][0], 14)
-+	attackHonorFrames[1] = frames.InitNormalCancelSlice(attackHonorHitmarks[1][1], 28)
++	attackHonorFrames[0] = frames.InitNormalCancelSlice(attackHonorHitmarks[0][0], 17)
++	attackHonorFrames[1] = frames.InitNormalCancelSlice(attackHonorHitmarks[1][1], 31)
 +	attackHonorFrames[2] = frames.InitNormalCancelSlice(attackHonorHitmarks[2][0], 26)
 +	attackHonorFrames[3] = frames.InitNormalCancelSlice(attackHonorHitmarks[3][2], 40)
 +	attackHonorFrames[4] = frames.InitNormalCancelSlice(attackHonorHitmarks[4][0], 72)
@@ -443,7 +443,7 @@ index 000000000..d87003518
 +}
 diff --git a/internal/characters/anastasya/burst.go b/internal/characters/anastasya/burst.go
 new file mode 100644
-index 000000000..c13477fd5
+index 000000000..036cd2153
 --- /dev/null
 +++ b/internal/characters/anastasya/burst.go
 @@ -0,0 +1,267 @@
@@ -478,7 +478,7 @@ index 000000000..c13477fd5
 +	burstLoveFreezeKey  = "anastasya-burst-love-crown-freeze"
 +	burstLoveDur        = 20 * 60
 +	burstHonorSeal      = 100
-+	burstHonorHitmark   = 116
++	burstHonorHitmark   = 106
 +	skillTriumphHitmark = 28
 +	burstRadius         = 7
 +)
@@ -1355,7 +1355,7 @@ index 000000000..9ebaaae17
 +}
 diff --git a/internal/characters/anastasya/skill.go b/internal/characters/anastasya/skill.go
 new file mode 100644
-index 000000000..278890235
+index 000000000..fdfadca92
 --- /dev/null
 +++ b/internal/characters/anastasya/skill.go
 @@ -0,0 +1,199 @@
@@ -1379,7 +1379,7 @@ index 000000000..278890235
 +	skillTapKey         = "anastasya-skill-tap"
 +	skillHoldKey        = "anastasya-skill-hold"
 +	skillTapHitmark     = 17
-+	skillHoldHitmark    = 10
++	skillHoldHitmark    = 50
 +	skillTapDur         = 20 * 60
 +	skillHoldDur        = 15 * 60
 +	skillRadius         = 5
@@ -2458,6 +2458,19 @@ index 000000000..c3c0b9824
 +		},
 +	}
 +)
+diff --git a/internal/characters/columbina/skill.go b/internal/characters/columbina/skill.go
+index fcedd47e0..626de7eb7 100644
+--- a/internal/characters/columbina/skill.go
++++ b/internal/characters/columbina/skill.go
+@@ -107,7 +107,7 @@ func (c *char) gravityAccum() {
+ 		return
+ 	}
+ 	c.gravityTask = true
+-	amt := 10 * 0.05 * (1 + c.c2GravityRate()) // 10 gravity per 1s
++	amt := 60.0 / 352.5 * 3 * (1 + c.c2GravityRate()) // 10 gravity per 1s
+ 	switch c.gravityLastReaction {
+ 	case info.ReactionTypeLunarCharged:
+ 		c.gravity[LunarCharge] += amt
 diff --git a/internal/characters/danica/asc.go b/internal/characters/danica/asc.go
 new file mode 100644
 index 000000000..00d3bb278
@@ -4062,6 +4075,76 @@ index 000000000..271306ff4
 +		0.9272,
 +	}
 +)
+diff --git a/internal/characters/flins/charge.go b/internal/characters/flins/charge.go
+index 72407c731..2cfad2d90 100644
+--- a/internal/characters/flins/charge.go
++++ b/internal/characters/flins/charge.go
+@@ -75,7 +75,7 @@ func (c *char) skillChargeAttack() (action.Info, error) {
+ 		StrikeType:     attacks.StrikeTypeSlash,
+ 		Element:        attributes.Electro,
+ 		Durability:     25,
+-		Mult:           skillCharge[c.TalentLvlAttack()],
++		Mult:           skillCharge[c.TalentLvlSkill()],
+ 		IgnoreInfusion: true,
+ 	}
+ 
+diff --git a/internal/characters/ineffa/burst.go b/internal/characters/ineffa/burst.go
+index f8cb2161c..9cc9e66bc 100644
+--- a/internal/characters/ineffa/burst.go
++++ b/internal/characters/ineffa/burst.go
+@@ -46,7 +46,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	c.SetCD(action.ActionBurst, 15*60)
+ 
+ 	c.DeleteStatus(birgittaKey)
+-	c.QueueCharTask(c.summonBirgitta, hitmark)
++	c.QueueCharTask(func() { c.summonBirgitta(burstFirstTick) }, hitmark)
+ 
+ 	c.ConsumeEnergy(4)
+ 
+diff --git a/internal/characters/ineffa/skill.go b/internal/characters/ineffa/skill.go
+index 25f926f65..6a59230db 100644
+--- a/internal/characters/ineffa/skill.go
++++ b/internal/characters/ineffa/skill.go
+@@ -13,6 +13,8 @@ var skillFrames []int
+ 
+ const (
+ 	skillHitmark   = 26
++	skillFirstTick = 16
++	burstFirstTick = 74
+ 	particleICDKey = "ineffa-particle-icd"
+ 	birgittaKey    = "birgitta"
+ )
+@@ -37,7 +39,7 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 
+ 	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 3.5), skillHitmark, skillHitmark)
+ 	c.QueueCharTask(c.addShield, 4)
+-	c.QueueCharTask(c.summonBirgitta, skillHitmark+42)
++	c.QueueCharTask(func() { c.summonBirgitta(skillFirstTick) }, skillHitmark)
+ 
+ 	c.SetCDWithDelay(action.ActionSkill, 16*60, 1)
+ 
+@@ -49,10 +51,10 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 	}, nil
+ }
+ 
+-func (c *char) summonBirgitta() {
++func (c *char) summonBirgitta(firstTick int) {
+ 	c.birgittaSrc = c.Core.F
+ 	c.AddStatus(birgittaKey, 20*60, false)
+-	c.Core.Tasks.Add(c.birgittaDischarge(c.birgittaSrc), 42)
++	c.Core.Tasks.Add(c.birgittaDischarge(c.birgittaSrc), firstTick)
+ }
+ 
+ func (c *char) birgittaDischarge(src int) func() {
+@@ -80,7 +82,7 @@ func (c *char) birgittaDischarge(src int) func() {
+ 
+ 		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 4), 0, 0, c.baseParticleCB)
+ 		c.a1OnDischarge()
+-		c.Core.Tasks.Add(c.birgittaDischarge(src), 119)
++		c.Core.Tasks.Add(c.birgittaDischarge(src), 118)
+ 	}
+ }
+ 
 diff --git a/internal/characters/kachina/asc.go b/internal/characters/kachina/asc.go
 new file mode 100644
 index 000000000..f346d33f3
@@ -7345,7 +7428,7 @@ index 000000000..aefa93a5a
 +}
 diff --git a/internal/characters/mitya/skill.go b/internal/characters/mitya/skill.go
 new file mode 100644
-index 000000000..241fb99e9
+index 000000000..1c2484dc5
 --- /dev/null
 +++ b/internal/characters/mitya/skill.go
 @@ -0,0 +1,258 @@
@@ -7375,7 +7458,7 @@ index 000000000..241fb99e9
 +	skillHoldHitmark = 36
 +	skillHoldCDStart = 35
 +	skillDur         = 25 * 60
-+	skillInterval    = 1.5 * 60
++	skillInterval    = 88 // 1.5s in the text
 +	skillRecastDur   = 6 * 60
 +	detonateDelay    = 0.25 * 60
 +	coreKey          = "mitya-core"
@@ -11762,6 +11845,19 @@ index 000000000..7a7263d6a
 +		6.251,
 +	}
 +)
+diff --git a/internal/weapons/spear/sacrificersstaff/sacrificersstaff.go b/internal/weapons/spear/sacrificersstaff/sacrificersstaff.go
+index 9405e7887..6c32736b3 100644
+--- a/internal/weapons/spear/sacrificersstaff/sacrificersstaff.go
++++ b/internal/weapons/spear/sacrificersstaff/sacrificersstaff.go
+@@ -50,7 +50,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 		w.buff[attributes.ER] = erBuff * float64(w.stacks)
+ 
+ 		char.AddStatMod(character.StatMod{
+-			Base: modifier.NewBaseWithHitlag(buffKey, 300),
++			Base: modifier.NewBaseWithHitlag(buffKey, 360),
+ 			Amount: func() []float64 {
+ 				return w.buff
+ 			},
 diff --git a/pkg/catalog/character.dm.go b/pkg/catalog/character.dm.go
 index d48463a98..64813ac24 100644
 --- a/pkg/catalog/character.dm.go

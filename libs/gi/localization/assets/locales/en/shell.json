@@ -185,6 +185,78 @@
         "noMembers": "Add members to the team first."
       },
       "failed": "The search stopped because of an error. Try again."
+    },
+    "auto": {
+      "title": "Effects in this combo",
+      "button": "Auto-tick the effects",
+      "desc": "Auto plays your combo in a simulation and ticks the effects of characters, weapons, artifacts, constellations and passives that are active for at least half of the damage they can boost. It unticks the others. These are the same boxes as under Members.",
+      "failed": "Auto can't judge this combo, because META can't simulate one of its moves. Nothing was changed.",
+      "changed_zero": "All effects were already set right for this combo.",
+      "changed_one": "Auto changed 1 effect.",
+      "changed_other": "Auto changed {{count}} effects.",
+      "undo": "Undo",
+      "stale": "The combo or the team changed since. Press \"Auto-tick the effects\" again.",
+      "withoutPlunges": "META can't simulate a Plunging Attack in this combo, so Auto judged it without the plunges.",
+      "warnings": "Warnings",
+      "warning": {
+        "receiver": "The buff of <strong>{{owner}}'s <name/></strong> goes to {{to}}, not to {{main}}, who does the most damage on the field. Switch from {{owner}} straight to {{main}}.",
+        "timing": "<strong>{{owner}}'s <name/></strong> (<condition/>) is active for only {{percent}}% of the damage it can boost, so it is off. It ends too early, starts too late, or isn't used in every rotation.",
+        "never": "<strong>{{owner}}'s <name/></strong> (<condition/>) does nothing in this combo.",
+        "twice": "{{owner}} and {{others}} both wear <strong><name/></strong>, but its buff for the team counts only once.",
+        "swirl": "{{owner}} doesn't Swirl {{element}} in time, so {{main}} loses the lower Resistance from <strong><name/></strong>."
+      },
+      "elements": {
+        "anemo": "Anemo",
+        "geo": "Geo",
+        "electro": "Electro",
+        "hydro": "Hydro",
+        "pyro": "Pyro",
+        "cryo": "Cryo",
+        "dendro": "Dendro"
+      },
+      "groups": {
+        "ask": "You decide ({{count}})",
+        "on": "On ({{count}})",
+        "off": "Off ({{count}})",
+        "sets": "Artifact sets nobody wears yet ({{on}} of {{count}} on)"
+      },
+      "groupsDesc": {
+        "ask": "The combo doesn't tell whether these are active. Auto left them as they were.",
+        "sets": "\"Optimize\" may still pick these sets, so their effects are set for this combo too."
+      },
+      "wholeTeam": "Whole team",
+      "quests": "Some effects are rewards for finished quests, which a combo can't show: {{names}}. Auto left them as they were. You find them under Members.",
+      "why": {
+        "always": "Active for all the damage it can boost.",
+        "active": "Active for {{percent}}% of the damage it can boost.",
+        "average": "The number is the average over the combo.",
+        "partly": "Active for only {{percent}}% of the damage it can boost.",
+        "elsewhere": "Goes to {{name}} instead of your main damage dealer.",
+        "never": "Doesn't happen in this combo.",
+        "unused": "This combo has no damage that it could boost."
+      },
+      "ask": {
+        "hp": "Depends on the character's HP.",
+        "enemyHp": "Depends on the enemy's HP.",
+        "enemy": "Depends on what the enemy does.",
+        "enemies": "Depends on how many enemies there are.",
+        "defeat": "Needs a defeated enemy.",
+        "damage": "Depends on the hits the character takes.",
+        "crit": "Depends on luck with CRIT Hits.",
+        "random": "Changes at random or by itself.",
+        "energy": "Depends on the character's Energy.",
+        "position": "Depends on where the character stands.",
+        "weakspot": "Needs hits on a weak spot.",
+        "distance": "Depends on the distance to the enemy.",
+        "order": "Depends on the order of the hits.",
+        "moving": "Depends on how much the character moves.",
+        "part": "Applies to only some of the hits.",
+        "amount": "Depends on how much is healed or gathered.",
+        "choice": "This is your choice.",
+        "team": "Count the team members that fit its description.",
+        "heal": "Depends on whether the character needs healing.",
+        "unknown": "META has no rule for this one yet."
+      }
     }
   },
   "theme": {

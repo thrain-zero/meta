@@ -4,7 +4,8 @@
 // Copyright (c) 2021 The gcsim contributors. Licensed under the GNU Affero
 // General Public License, version 3 or later; see LICENSE.
 
-// Counts the elemental reactions of a team's rotation, for the META website.
+// Counts the elemental reactions of a team's rotation, and tells what happened
+// when, for the META website.
 // Everything it simulates is gcsim's work.
 package main
 
@@ -26,10 +27,21 @@ func main() {
 			return marshal(count(args[0].String(), args[1].Int(), args[2].Int()))
 		},
 	))
+	js.Global().Set("comboTimeline", js.FuncOf(
+		// comboTimeline(config: string, rotations: number, watched: string): string
+		func(_ js.Value, args []js.Value) (out any) {
+			defer func() {
+				if r := recover(); r != nil {
+					out = marshal(timeline{Error: fmt.Sprint(r)})
+				}
+			}()
+			return marshal(record(args[0].String(), args[1].Int(), args[2].String()))
+		},
+	))
 	<-make(chan struct{})
 }
 
-func marshal(res result) string {
+func marshal(res any) string {
 	b, err := json.Marshal(res)
 	if err != nil {
 		return `{"error":"no result"}`

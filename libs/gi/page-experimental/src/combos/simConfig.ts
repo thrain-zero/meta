@@ -250,7 +250,7 @@ export function simConfig(
   const first = simNames[played[0].character!]
   const lines = [
     'options swap_delay=12 ignore_burst_energy=true duration=3600;',
-    'target lvl=100 resist=0.1 radius=1 pos=0,2.4 hp=1000000000000000;',
+    'target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=1000000000000000;',
   ]
   for (const { key, constellation } of members) {
     const name = simNames[key]

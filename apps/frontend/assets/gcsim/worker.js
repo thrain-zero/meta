@@ -1,4 +1,4 @@
-// Counts elemental reactions with gcsim, see libs/gi/page-experimental/gcsim.
+// Counts elemental reactions and follows buffs with gcsim, see libs/gi/page-experimental/gcsim.
 // A plain script, because Go's own loader is one as well.
 importScripts('wasm_exec.js')
 
@@ -17,10 +17,14 @@ async function load() {
 }
 const loaded = load()
 
-onmessage = async ({ data: { id, config, rotations, runs } }) => {
+onmessage = async ({ data: { id, config, rotations, runs, watched } }) => {
   try {
     await loaded
-    const result = JSON.parse(self.countReactions(config, rotations, runs))
+    const result = JSON.parse(
+      watched === undefined
+        ? self.countReactions(config, rotations, runs)
+        : self.comboTimeline(config, rotations, watched)
+    )
     postMessage({ id, result })
   } catch (e) {
     postMessage({ id, broken: String(e) })

@@ -8,7 +8,8 @@ here.
 Changed by META since 2026-12-29:
 
 - `cmd/reactions` is new. It plays a rotation a few times and reports the
-  reactions and the hits.
+  reactions and the hits, or a timeline of everything that happened
+  (`timeline.go`).
 - `pkg/simulation/imports*.go` leave out artifacts, statistics and most weapons.
 - `internal/characters/linnea/aimed.go`: Linnea can do aimed shots. Their frames
   are the ones most bows share, not measured ones.
@@ -21,7 +22,16 @@ Changed by META since 2026-12-29:
   their weapons and artifact sets. They also change `pkg/catalog`,
   `pkg/core/{attacks,construct,keys,player}`, `pkg/enemy`, `pkg/gcs/eval`,
   `pkg/reactable`, `pkg/shortcut` and `pkg/simulation/imports.character.dm.go`.
-  Nobody has checked the animation frames of the first six against a recording.
+  The animation frames of the first six are estimates, apart from the ones below.
+- Corrected after gameplay recordings at 60 FPS: when Ineffa's Birgitta attacks
+  (`internal/characters/ineffa/{skill,burst}.go`), how fast Columbina gathers
+  Gravity (`internal/characters/columbina/skill.go`), Anastasya's held Skill,
+  her Burst after it and her first three attacks in the Blessing of Honor
+  (`internal/characters/anastasya/{attack,burst,skill}.go`), and the pulses of
+  Mitya's Skill (`internal/characters/mitya/skill.go`).
+- Corrected after the game's text: Flins's Charged Attack in his Skill uses the
+  Skill's level (`internal/characters/flins/charge.go`), and the buff of
+  Sacrificer's Staff lasts 6 s.
 - `internal/characters/anastasya/anastasya.go`: `.anastasya.sealed` and
   `.anastasya.doom` tell a rotation whom she has sealed and can free.
 - `internal/characters/lohen/charge.go`: his Charged Attack hits an enemy right in

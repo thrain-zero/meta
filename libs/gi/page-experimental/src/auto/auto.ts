@@ -1,0 +1,261 @@
+import {
+  deepClone,
+  deletePropPath,
+  layeredAssignment,
+} from '@genshin-optimizer/common/util'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
+import type { TypedTurn } from '../combos/notation'
+import { comboTimeline } from '../combos/reactions'
+import type { SimMember } from '../combos/simConfig'
+import { simConfig } from '../combos/simConfig'
+import type { Condition } from './conditions'
+import { teamConditions } from './conditions'
+import type { Timeline, Verdict } from './rules'
+import { Combo, judge, ruleOf, watchedFor } from './rules'
+
+export interface Judged extends Condition {
+  verdict: Verdict
+  /** Who gets a buff that the main damage dealer should have */
+  goesTo?: CharacterKey
+}
+export interface AutoResult {
+  judged: Judged[]
+  warnings: Warning[]
+  /** Who does the most damage on the field */
+  main: CharacterKey
+  /** The simulator can't do someone's plunge, so it left them out */
+  withoutPlunges: boolean
+}
+
+/** What the simulator has to follow for these conditions */
+export const watchedIn = (conditions: Condition[]): string[] => [
+  ...new Set(
+    conditions.flatMap(({ path, place }) =>
+      place < 0
+        ? watchedFor(ruleOf(...path) ?? 'ask:unknown').map(
+            (line) => `0 ${line}`
+          )
+        : watchedFor(ruleOf(...path) ?? 'ask:unknown').map(
+            (line) => `${place} ${line}`
+          )
+    )
+  ),
+]
+
+export function judgeAll(
+  conditions: Condition[],
+  members: CharacterKey[],
+  timeline: Timeline,
+  watched: string[]
+): Omit<AutoResult, 'withoutPlunges'> {
+  const combo = new Combo(
+    timeline,
+    members.length,
+    watched,
+    members.map((key) => getCharEle(key))
+  )
+  const judged = conditions.map((condition): Judged => {
+    const { path, place, states, forTeam, boosts } = condition
+    const verdict = judge(
+      combo,
+      ruleOf(...path) ?? 'ask:unknown',
+      Math.max(0, place),
+      states,
+      { receiver: forTeam || place < 0 ? 'all' : 'own', boosts }
+    )
+    const to = 'to' in verdict ? verdict.to : undefined
+    return {
+      ...condition,
+      verdict,
+      ...(to !== undefined && to !== combo.main && { goesTo: members[to] }),
+    }
+  })
+  return {
+    judged,
+    warnings: warningsFor(judged, members, combo.main),
+    main: members[combo.main],
+  }
+}
+
+/** Plays the combo and decides every condition. Changes nothing yet. */
+export async function judgeCombo(
+  database: ArtCharDatabase,
+  teamId: string,
+  turns: TypedTurn[],
+  team: SimMember[],
+  seconds: number
+): Promise<AutoResult | undefined> {
+  const members = team.map(({ key }) => key)
+  const conditions = teamConditions(database, teamId, members)
+  const watched = watchedIn(conditions)
+  const play = async (turns: TypedTurn[]) => {
+    const config = simConfig(turns, team, seconds)
+    const timeline = config && (await comboTimeline(config, watched))
+    return timeline && !timeline.error ? timeline : undefined
+  }
+  let timeline = await play(turns)
+  const withoutPlunges = !timeline
+  timeline ??= await play(
+    turns.map((turn) => ({
+      ...turn,
+      moves: turn.moves.filter(({ key }) => !/P$/.test(key)),
+    }))
+  )
+  if (!timeline) return undefined
+  return { ...judgeAll(conditions, members, timeline, watched), withoutPlunges }
+}
+
+export type Warning =
+  | {
+      /** The buff goes to somebody else than the main damage dealer */
+      kind: 'receiver'
+      judged: Judged
+      to?: CharacterKey
+    }
+  /** It is over before most of the damage, or comes after it */
+  | { kind: 'timing'; judged: Judged }
+  /** What somebody wears does nothing here */
+  | { kind: 'never'; judged: Judged }
+  /** Two members wear a set whose buff counts once */
+  | { kind: 'twice'; judged: Judged[] }
+  /** Viridescent Venerer without the element that matters */
+  | { kind: 'swirl'; judged: Judged; element: string }
+
+export function warningsFor(
+  judged: Judged[],
+  members: CharacterKey[],
+  main: number
+): Warning[] {
+  const warnings: Warning[] = []
+  const worn = judged.filter(
+    ({ from, set }) => from === 'weapon' || (from === 'set' && set?.worn)
+  )
+  const swirls = worn.filter(({ path }) => path[0] === 'ViridescentVenerer')
+  for (const one of worn) {
+    const { verdict, forTeam, place } = one
+    if (verdict.why === 'ask' || swirls.includes(one)) continue
+    if (verdict.to !== undefined && verdict.to !== main)
+      warnings.push({ kind: 'receiver', judged: one, to: members[verdict.to] })
+    else if (verdict.why === 'partly') {
+      if (forTeam || place === main)
+        warnings.push({ kind: 'timing', judged: one })
+    } else if (verdict.why === 'never') {
+      // One of several effects is enough
+      const others = worn.filter(
+        (other) =>
+          other !== one &&
+          other.place === place &&
+          other.path[0] === one.path[0]
+      )
+      if (!others.some(({ verdict }) => verdict.why !== 'never'))
+        if (
+          !warnings.some((w) => w.kind === 'never' && others.includes(w.judged))
+        )
+          warnings.push({ kind: 'never', judged: one })
+    }
+  }
+  // Their talents only when they are for the team, and not worth nothing
+  for (const one of judged) {
+    const { from, forTeam, verdict } = one
+    if (from === 'character' && forTeam && verdict.why === 'partly')
+      if (verdict.share >= 0.1) warnings.push({ kind: 'timing', judged: one })
+  }
+  const element = getCharEle(members[main])
+  const swirl = swirls.find(({ path }) => path[1] === `swirl${element}`)
+  if (swirl && swirl.verdict.why !== 'active')
+    warnings.push({ kind: 'swirl', judged: swirl, element })
+  // Party buffs of a set count once
+  const sets: Record<string, Judged[]> = {}
+  for (const one of worn)
+    if (one.from === 'set' && one.forTeam)
+      (sets[one.path.join('.')] ??= []).push(one)
+  for (const same of Object.values(sets))
+    if (
+      same.length > 1 &&
+      !warnings.some(
+        (w) => w.kind === 'twice' && w.judged[0].path[0] === same[0].path[0]
+      )
+    )
+      warnings.push({ kind: 'twice', judged: same })
+  return warnings
+}
+
+type Conditional = Record<string, Record<string, string>>
+/** How the boxes were before */
+export interface Before {
+  team: Conditional
+  members: Record<string, Conditional>
+}
+
+const teamCharIds = (database: ArtCharDatabase, teamId: string) =>
+  database.teams
+    .get(teamId)
+    ?.loadoutData.flatMap((datum) => datum?.teamCharId ?? []) ?? []
+
+/**
+ * Ticks what is met and unticks what isn't. Leaves what it can't decide.
+ * `changed` counts them without the sets that nobody wears.
+ */
+export function applyVerdicts(
+  database: ArtCharDatabase,
+  teamId: string,
+  judged: Judged[]
+): { before: Before; changed: number } {
+  const before: Before = {
+    team: deepClone(
+      database.teams.get(teamId)?.conditional ?? {}
+    ) as Conditional,
+    members: Object.fromEntries(
+      teamCharIds(database, teamId).map((id) => [
+        id,
+        deepClone(database.teamChars.get(id)?.conditional ?? {}) as Conditional,
+      ])
+    ),
+  }
+  let changed = 0
+  const change = (old: Conditional, mine: Judged[]) => {
+    const conditional = deepClone(old)
+    for (const { path, verdict, from, set } of mine) {
+      if (verdict.why === 'ask') continue
+      const matters = from !== 'set' || set?.worn
+      if (matters && old[path[0]]?.[path[1]] !== verdict.state) changed++
+      if (verdict.state) layeredAssignment(conditional, path, verdict.state)
+      else deletePropPath(conditional, path)
+    }
+    return conditional
+  }
+  restore(database, teamId, {
+    team: change(
+      before.team,
+      judged.filter(({ owner }) => !owner)
+    ),
+    members: Object.fromEntries(
+      Object.entries(before.members).map(([id, old]) => {
+        const key = database.teamChars.get(id)?.key
+        return [
+          id,
+          change(
+            old,
+            judged.filter(({ owner }) => owner && owner === key)
+          ),
+        ]
+      })
+    ),
+  })
+  return { before, changed }
+}
+
+/** Puts the boxes back */
+export function restore(
+  database: ArtCharDatabase,
+  teamId: string,
+  { team, members }: Before
+) {
+  for (const [id, conditional] of Object.entries(members))
+    database.teamChars.set(id, { conditional })
+  database.teams.set(teamId, (old) => {
+    old.conditional = team as typeof old.conditional
+  })
+}

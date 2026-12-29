@@ -152,7 +152,7 @@ func count(config string, rotations, runs int) result {
 		var failed error
 		for _, pause := range timings {
 			timed := strings.Replace(config, pauseMark, fmt.Sprintf("let pause = %v;", pause), 1)
-			played, err := play(timed, rotations, run)
+			played, err := play(timed, rotations, run, nil)
 			if err != nil {
 				failed = err
 				continue
@@ -210,7 +210,7 @@ func count(config string, rotations, runs int) result {
 }
 
 // Plays all rotations once, and returns them without the first one
-func play(config string, rotations, run int) (_ []rotation, failed error) {
+func play(config string, rotations, run int, watch func(c *core.Core)) (_ []rotation, failed error) {
 	defer func() {
 		if r := recover(); r != nil {
 			failed = fmt.Errorf("%v", r)
@@ -244,6 +244,9 @@ func play(config string, rotations, run int) (_ []rotation, failed error) {
 	}
 	shares := map[string][][]int{}
 	keepGoing(c)
+	if watch != nil {
+		watch(c)
+	}
 	c.Events.Subscribe(event.OnActionExec, func(args ...any) {
 		param := args[2].(map[string]int)
 		switch args[1].(action.Action) {
