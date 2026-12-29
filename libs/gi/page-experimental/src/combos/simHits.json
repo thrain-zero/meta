@@ -57,6 +57,19 @@
     "Normal 3": "normal.3",
     "Normal 4": "normal.4"
   },
+  "Anastasya": {
+    "Doom 1": "burst.doom1Dmg",
+    "Fully-Charged Aimed Shot": "charged.aimedCharged",
+    "Normal 0": "normal.0, skill.spear1Dmg",
+    "Normal 1": "normal.1, skill.spear2Dmg, skill.spear2RadianceDmg",
+    "Normal 2": "normal.2, skill.spear3Dmg",
+    "Normal 3": "normal.3, skill.spear4Dmg, skill.spear4RadianceDmg",
+    "Normal 4": "normal.4, skill.spear5Dmg, skill.spear5RadianceDmg",
+    "Palestar Crown": "skill.crownDmg, skill.crownRadianceDmg",
+    "Polestar's Divine Judgment (Hold)": "skill.holdDmg",
+    "Polestar's Divine Judgment (Tap)": "skill.tapDmg",
+    "To the New World": "burst.newWorldDmg"
+  },
   "AratakiItto": {
     "High Plunge": "plunging.high",
     "Low Plunge": "plunging.low",
@@ -278,6 +291,19 @@
     "Normal 2": "normal.2, normal.3",
     "Normal 3": "normal.4",
     "Radiant Psalter": "burst.skillDmg"
+  },
+  "Danica": {
+    "Burst": "burst.hit1Dmg, burst.hit234Dmg, burst.hit5Dmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3",
+    "Scouring Anchor": "skill.skillDmg",
+    "Storm Anchor (Coordinated)": "skill.coordinatedDmg",
+    "Storm Anchor Normal 0": "skill.anchor1Dmg",
+    "Storm Anchor Normal 1": "skill.anchor2Dmg",
+    "Storm Anchor Normal 2": "skill.anchor3Dmg",
+    "Storm Anchor Normal 3": "skill.anchor4Dmg"
   },
   "Dehya": {
     "Flame-Mane's Fist": "burst.fistDmg",
@@ -518,6 +544,13 @@
     "Normal 3": "normal.3",
     "Normal 4": "normal.4"
   },
+  "Kachina": {
+    "Charge": "charged.dmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1, normal.2",
+    "Normal 2": "normal.3",
+    "Normal 3": "normal.4"
+  },
   "KaedeharaKazuha": {
     "High Plunge": "plunging.high",
     "Kazuha Slash (Absorb DoT)": "burst.absorb",
@@ -707,6 +740,23 @@
     "Violet Arc (Hold)": "skill.stack0, skill.stack1, skill.stack2, skill.stack3",
     "Violet Arc (Press)": "skill.press"
   },
+  "Lohen": {
+    "Charge": "charged.dmg",
+    "Charge (Masterstroke)": "skill.chargedDmg",
+    "Etched Into Bone and Soul": "skill.etchDmg",
+    "Evilsbane Blade (C2)": "constellation2.dmg",
+    "Manifest Judgment": "burst.burstDmg",
+    "Normal 0": "normal.0",
+    "Normal 0 (Masterstroke)": "skill.0",
+    "Normal 1": "normal.1",
+    "Normal 1 (Masterstroke)": "skill.1",
+    "Normal 2": "normal.2",
+    "Normal 2 (Masterstroke)": "skill.2",
+    "Normal 3": "normal.3",
+    "Normal 3 (Masterstroke)": "skill.3",
+    "Normal 4": "normal.4, normal.5",
+    "Normal 4 (Masterstroke)": "skill.4, skill.5"
+  },
   "Lynette": {
     "Charge 0": "charged.dmg1",
     "Charge 1": "charged.dmg2",
@@ -762,6 +812,17 @@
     "Normal 4": "normal.4",
     "Rimestar Flare": "skill.flareDmg"
   },
+  "Mitya": {
+    "Burst": "burst.skillDmg",
+    "Charge": "charged.dmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Skill (Hold)": "skill.holdDmg",
+    "Skill (Press)": "skill.tapDmg",
+    "Skill Pulse": "skill.steadyDmg",
+    "Special Charge": "charged.detonationDmg"
+  },
   "Mona": {
     "Charge Attack": "charged.dmg",
     "Illusory Bubble (Explosion)": "burst.dmg",
@@ -794,6 +855,18 @@
     "Normal 3": "normal.3",
     "Tri-Karma Purification": "skill.karmaDmg",
     "Tri-Karma Purification: Karmic Oblivion": "constellation6.dmg"
+  },
+  "Nefer": {
+    "Charge Attack": "charged.dmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3",
+    "Phantasm Performance (Nefer 1)": "skill.nefer1Dmg",
+    "Phantasm Performance (Nefer 2)": "skill.nefer2Dmg",
+    "Sacred Vow: True Eye's Phantasm (Hit 1)": "burst.hit1",
+    "Sacred Vow: True Eye's Phantasm (Hit 2)": "burst.hit2",
+    "Senet Strategy: Dance of a Thousand Nights": "skill.skillDmg"
   },
   "Neuvillette": {
     "Charge Attack": "charged.dmg",
@@ -1114,6 +1187,16 @@
     "Plains Scorcher": "burst.dmg",
     "Scorching Threshold": "skill.scorchingDmg"
   },
+  "Valeriy": {
+    "Bastion Charge": "skill.skillDmg",
+    "Charge": "charged.dmg",
+    "Direct-Fire Mortar": "charged.mortarDmg",
+    "Lightning Salvo": "burst.skillDmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Thunderburst Shell": "burst.shellDmg"
+  },
   "Varesa": {
     "Charged Attack": "charged.dmg",
     "Charged Attack (Follow-Up Strike)": "charged.dmg",
@@ -1148,6 +1231,15 @@
     "Sturm und Drang Normal 2": "skill.na31, skill.na32",
     "Sturm und Drang Normal 3": "skill.na41, skill.na42",
     "Sturm und Drang Normal 4": "skill.na51, skill.na52"
+  },
+  "Vesna": {
+    "Charge Attack": "charged.dmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3",
+    "Normal 4": "normal.4",
+    "Normal 5": "normal.5"
   },
   "Vodyanitsa": {
     "Charge Attack": "charged.dmg",

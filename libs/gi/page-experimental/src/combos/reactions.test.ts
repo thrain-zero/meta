@@ -56,9 +56,20 @@ describe('reactionRequest', () => {
       request('Nahida E > Xingqiu E N1', 'Nahida', 'Xingqiu')?.config
     ).not.toContain('pause')
   })
+  it('lets the Tsaritsa free the others once she can', () => {
+    const config = request(
+      'Bennett EQ > Tsaritsa E hE Q N3 E',
+      'Bennett',
+      'Anastasya'
+    )?.config
+    expect(config).toContain('anastasya skill;\nanastasya skill[hold=1];')
+    expect(config).toMatch(
+      /attack:3;\s*while .anastasya.sealed.*\s*if .anastasya.doom > 0 { anastasya skill\[unseal=.anastasya.doom\]; }/
+    )
+  })
   it('needs two elements and characters the simulator knows', () => {
     expect(request('Bennett E', 'Bennett', 'Xiangling')).toBeUndefined()
-    expect(request('Nefer E', 'Nefer', 'Xingqiu')).toBeUndefined()
+    expect(request('Somnia E', 'Somnia', 'Xingqiu')).toBeUndefined()
   })
 })
 
@@ -206,13 +217,26 @@ describe('understandCombo', () => {
     expect(read(`${text} N1`).reactions.state).toBe('counting')
     expect(hyperblooms(read(`${text} N1`))).toBe(0)
   })
+  it('says whose speed is an estimate', () => {
+    expect(read(text).reactions).toEqual({ state: 'counted', characters: [] })
+    const typed = 'Bennett EQ > Tsaritsa hE Q N3D E'
+    const members = team('Bennett', 'Anastasya')
+    const id = request(typed, 'Bennett', 'Anastasya')?.id ?? ''
+    expect(
+      understandCombo(
+        { id: '1', text: typed, seconds: 20, reactions: { id, counted: [] } },
+        members,
+        find
+      ).reactions
+    ).toEqual({ state: 'counted', characters: ['Anastasya'] })
+  })
   it('says who it cannot simulate', () => {
     const { reactions } = understandCombo(
-      { id: '1', text: 'Nefer E > Xingqiu E', seconds: 20 },
-      team('Nefer', 'Xingqiu'),
+      { id: '1', text: 'Somnia E > Xingqiu E', seconds: 20 },
+      team('Somnia', 'Xingqiu'),
       find
     )
-    expect(reactions).toEqual({ state: 'unknown', characters: ['Nefer'] })
+    expect(reactions).toEqual({ state: 'unknown', characters: ['Somnia'] })
   })
 
   describe('with hits that react', () => {

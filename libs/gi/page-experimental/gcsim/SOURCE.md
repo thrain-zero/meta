@@ -12,6 +12,20 @@ Changed by META since 2026-12-29:
 - `pkg/simulation/imports*.go` leave out artifacts, statistics and most weapons.
 - `internal/characters/linnea/aimed.go`: Linnea can do aimed shots. Their frames
   are the ones most bows share, not measured ones.
+- Eight characters are new. Anastasya, Danica, Lohen, Mitya, Valeriy and Vesna
+  were written for [KeqingMains' simulator](https://github.com/KQM-git/kqmsim)
+  and reworked in [Aqru/gcsim](https://github.com/Aqru/gcsim), Kachina and Nefer
+  were written there. Both are gcsim under the same license. Taken from the
+  branch `lab` of Aqru/gcsim: a8fcb147e, 11424248b, a1c20b516, 1f5127d41,
+  96a0c87a7, b4ea04911, d817bfb7f, 9da9a3ba4, f58e55923 and efe6a9495, without
+  their weapons and artifact sets. They also change `pkg/catalog`,
+  `pkg/core/{attacks,construct,keys,player}`, `pkg/enemy`, `pkg/gcs/eval`,
+  `pkg/reactable`, `pkg/shortcut` and `pkg/simulation/imports.character.dm.go`.
+  Nobody has checked the animation frames of the first six against a recording.
+- `internal/characters/anastasya/anastasya.go`: `.anastasya.sealed` and
+  `.anastasya.doom` tell a rotation whom she has sealed and can free.
+- `internal/characters/lohen/charge.go`: his Charged Attack hits an enemy right in
+  front of him. The area was behind it.
 
 Build it with Go 1.27:
 

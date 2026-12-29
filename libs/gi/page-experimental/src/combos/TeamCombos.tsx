@@ -408,18 +408,21 @@ function ComboEditor({
   )
 }
 
-/** Says when the damage of reactions is not part of the total */
+/** Says when the damage of reactions is not part of the total, or a guess */
 function Reactions({ reactions }: { reactions: ReactionState }) {
   const { t } = useTranslation('shell')
   const nameOf = useCharacterName()
-  if (reactions.state === 'none' || reactions.state === 'counted') return null
+  if (reactions.state === 'none') return null
+  if (reactions.state === 'counted' && !reactions.characters.length) return null
   return (
     <Typography
       variant="body2"
       role="status"
       sx={{
         color:
-          reactions.state === 'counting' ? 'text.secondary' : 'warning.main',
+          reactions.state === 'counting' || reactions.state === 'counted'
+            ? 'text.secondary'
+            : 'warning.main',
         maxWidth: '80ch',
       }}
     >

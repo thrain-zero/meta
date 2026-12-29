@@ -15,6 +15,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   Aloy: 'aloy',
   Alyosha: 'alyosha',
   Amber: 'amber',
+  Anastasya: 'anastasya',
   AratakiItto: 'itto',
   Arlecchino: 'arlecchino',
   Baizhu: 'baizhu',
@@ -33,6 +34,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   Columbina: 'columbina',
   Cyno: 'cyno',
   Dahlia: 'dahlia',
+  Danica: 'danica',
   Dehya: 'dehya',
   Diluc: 'diluc',
   Diona: 'diona',
@@ -56,6 +58,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   Ineffa: 'ineffa',
   Jahoda: 'jahoda',
   Jean: 'jean',
+  Kachina: 'kachina',
   KaedeharaKazuha: 'kazuha',
   Kaeya: 'kaeya',
   KamisatoAyaka: 'ayaka',
@@ -72,14 +75,17 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   Layla: 'layla',
   Linnea: 'linnea',
   Lisa: 'lisa',
+  Lohen: 'lohen',
   Lynette: 'lynette',
   Lyney: 'lyney',
   Mavuika: 'mavuika',
   Mika: 'mika',
+  Mitya: 'mitya',
   Mona: 'mona',
   Mualani: 'mualani',
   Nahida: 'nahida',
   Navia: 'navia',
+  Nefer: 'nefer',
   Neuvillette: 'neuvillette',
   Nicole: 'nicole',
   Nilou: 'nilou',
@@ -111,9 +117,11 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   TravelerGeo: 'aethergeo',
   TravelerHydro: 'aetherhydro',
   TravelerPyro: 'luminepyro',
+  Valeriy: 'valeriy',
   Varesa: 'varesa',
   Varka: 'varka',
   Venti: 'venti',
+  Vesna: 'vesna',
   Vodyanitsa: 'vodyanitsa',
   Wanderer: 'wanderer',
   Wriothesley: 'wriothesley',
@@ -145,6 +153,7 @@ const weapons: Record<WeaponTypeKey, string> = {
 /** Moves that are not simply the action of the same name */
 const special: Partial<Record<CharacterKey, Record<string, string>>> = {
   Alyosha: { hE: 'skill[hold=1]' },
+  Anastasya: { hE: 'skill[hold=1]' },
   Beidou: { hE: 'skill[counter=2]' },
   Bennett: { hE: 'skill[hold=1]' },
   Candace: { hE: 'skill[hold=1]' },
@@ -154,6 +163,7 @@ const special: Partial<Record<CharacterKey, Record<string, string>>> = {
   Eula: { hE: 'skill[hold=1]' },
   Illuga: { hE: 'skill[hold=1]' },
   Jean: { hE: 'skill[hold=60]' },
+  Kachina: { hE: 'skill[hold=1]' },
   KaedeharaKazuha: { hE: 'skill[hold=1]' },
   Kirara: { hE: 'skill[hold=100]', shE: 'skill[short_hold=1]' },
   Klee: { E: 'skill[bounce=3]' },
@@ -163,6 +173,7 @@ const special: Partial<Record<CharacterKey, Record<string, string>>> = {
   Lynette: { hE: 'skill[hold=60]' },
   Mavuika: { hE: 'skill[hold=1]' },
   Mika: { hE: 'skill[hold=1]' },
+  Mitya: { hE: 'skill[hold=1]' },
   Mona: { hE: 'skill[hold=1]' },
   Nahida: { hE: 'skill[hold=30]' },
   Navia: { hE: 'skill[hold=30]' },
@@ -207,6 +218,16 @@ export interface SimMember {
 
 /** Whether the simulator knows this character */
 export const isSimulated = (key: CharacterKey) => !!simNames[key]
+
+/** Nobody has checked how fast these attack against a recording yet */
+export const estimatedTimings: ReadonlySet<CharacterKey> = new Set([
+  'Anastasya',
+  'Danica',
+  'Lohen',
+  'Mitya',
+  'Valeriy',
+  'Vesna',
+])
 
 /** How often the rotation is repeated. The first one doesn't count. */
 export const simRotations = 4
@@ -290,7 +311,7 @@ function turnActions(
       last,
       moves.slice(0, i)
     ).map((action) =>
-      /^(while|wait)/.test(action) ? action : `${name} ${action};`
+      /^(while|wait|if)/.test(action) ? action : `${name} ${action};`
     )
     if (i === firstAttack) lines.push('if pause > 0 { wait(pause); }')
     lines.push(
@@ -334,6 +355,33 @@ function moveActions(
       ...Array.from({ length: spins ?? 1 }, () => 'charge'),
       ...(final ? ['charge[final=1]'] : []),
     ]
+  if (character === 'Anastasya' && before.some(({ key }) => key === 'hE')) {
+    // Every Skill after her Burst frees one of the others with a strike. That
+    // takes some attacks first.
+    if (key === 'E' || key === 'tE')
+      return [
+        'while .anastasya.sealed > 0 && .anastasya.doom == 0 { wait(1); }',
+        'if .anastasya.doom > 0 { anastasya skill[unseal=.anastasya.doom]; }',
+      ]
+    // Her spear has no Charged Attack
+    if (key === 'C' || key === 'A') return []
+  }
+  // On her Turbo Twirly she can only attack
+  if (character === 'Kachina' && before.some(({ key }) => key === 'hE')) {
+    if (key === 'C') return ['attack']
+    if (key === 'D') return []
+  }
+  // She slithers until her dance can start
+  if (character === 'Nefer' && key === 'C' && skills)
+    return ['charge[hold=150]']
+  // His cannon fires with the first attack after the Skill or the Burst
+  if (character === 'Valeriy' && last && /[EQ]$/.test(last.key)) {
+    const cannon =
+      'if .valeriy.momentum >= 40 { valeriy charge; } else { valeriy attack; }'
+    if (key === 'C') return [cannon]
+    if (key === 'N')
+      return [cannon, ...((hits ?? 1) > 1 ? [`attack:${(hits ?? 1) - 1}`] : [])]
+  }
   if (own) return [own]
   if (key === 'N') {
     // Mualani bites with three stacks, which she gets by surfing
@@ -374,6 +422,7 @@ function moveActions(
 const heavySpins: ReadonlySet<CharacterKey> = new Set([
   'Aino',
   'Beidou',
+  'Danica',
   'Dehya',
   'Dori',
   'Eula',

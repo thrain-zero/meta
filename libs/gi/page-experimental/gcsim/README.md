@@ -33,6 +33,11 @@ rm pkg/simulation/imports.artifact.dm.go
 <here>/build.sh .
 ```
 
+`changes.patch` holds eight whole characters that gcsim lacks. `SOURCE.md` says
+where they come from. The ones in `estimatedTimings` (`simConfig.ts`) have
+animation frames that nobody has checked against a recording, and the page says
+so. Take a name out once a 60 FPS clip confirms the frames.
+
 It needs Go 1.27. `source.tar.gz` holds all of this ready to build as well.
 After a new build raise `simVersion` in `src/combos/reactions.ts`. After changes
 outside `cmd/reactions` write `changes.patch` again and name them in `SOURCE.md`.
@@ -44,9 +49,9 @@ every kind of attack, with its multiplier.
 ## Vaporize, Melt, Spread and Aggravate
 
 - gcsim marks every hit that reacts. `src/combos/simHits.json` says which hit of
-  META each of its attacks is. It was made by comparing the multipliers of both
- , and corrected by hand. A new character needs an
-  entry there. Without one, a hit gets the average of its talent.
+  META each of its attacks is. It was made by comparing the multipliers of
+  both, and corrected by hand. A new character needs an entry there. Without
+  one, a hit gets the average of its talent.
 - META uses the share of an attack that reacts, not the number, because it
   counts the hits itself.
 - A few frames can decide whether a hit Melts, and guides tell players to time

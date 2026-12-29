@@ -16,6 +16,7 @@ import {
 } from './reactions'
 import type { ReadyCombo } from './readyCombos'
 import { getReadyCombos } from './readyCombos'
+import { estimatedTimings } from './simConfig'
 
 export type HitReaction = NonNullable<CustomTarget['reaction']>
 
@@ -141,7 +142,9 @@ export interface ComboReading {
   reactions: ReactionState
 }
 export type ReactionState =
-  | { state: 'none' | 'counted' | 'counting' | 'broken' | 'impossible' }
+  | { state: 'none' | 'counting' | 'broken' | 'impossible' }
+  /** With the characters whose speed is an estimate */
+  | { state: 'counted'; characters: CharacterKey[] }
   | { state: 'unknown'; characters: CharacterKey[] }
 
 /** Whether the reactions of this combo are known */
@@ -166,7 +169,16 @@ function reactionState(
     case 'load':
       return { state: 'broken' }
   }
-  return { state: 'counted' }
+  return {
+    state: 'counted',
+    characters: team
+      .map(({ key }) => key)
+      .filter(
+        (key) =>
+          estimatedTimings.has(key) &&
+          turns.some(({ character }) => character === key)
+      ),
+  }
 }
 
 /** What META understands of a combo in this team */
