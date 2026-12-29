@@ -29,10 +29,12 @@ import type {
   WeaponCardPart,
 } from '@genshin-optimizer/gi/ui'
 import {
+  AscendedLegend,
   BuildEditContext,
   CharacterCardHeader,
   CharacterCardHeaderContent,
   DataContext,
+  LevelText,
   talentIconSx,
   WeaponFullCardObj,
   WeaponSelectionModal,
@@ -330,7 +332,7 @@ function Choices({
   columns: number
   options: {
     key: string | number
-    text: string
+    text: ReactNode
     selected: boolean
     onClick: () => void
   }[]
@@ -421,12 +423,13 @@ function LevelPicker({
         columns={4}
         options={milestones.map(([lv, asc]) => ({
           key: `${lv}/${asc}`,
-          text: lv >= maxLevels[asc] ? `${lv}` : `${lv}/${maxLevels[asc]}`,
+          text: <LevelText level={lv} ascension={asc} plain />,
           selected: lv === level && asc === ascension,
           onClick: () => onChange({ level: lv, ascension: asc }),
         }))}
         onClose={onClose}
       />
+      <AscendedLegend />
     </>
   )
 }

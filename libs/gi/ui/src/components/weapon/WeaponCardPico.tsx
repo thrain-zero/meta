@@ -11,7 +11,7 @@ import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Box, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { GetCalcDisplay, resolveInfo } from '../../util'
-import { TileLabel } from '../item/TileLabel'
+import { TileLabel, TileLevel } from '../item/TileLabel'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
 
 export function WeaponCardPico({
@@ -126,7 +126,9 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
           </Box>
         )}
       </Box>
-      <TileLabel>Lv.{weapon.level}</TileLabel>
+      <TileLabel>
+        <TileLevel level={weapon.level} ascension={weapon.ascension} />
+      </TileLabel>
     </CardThemed>
   )
 }

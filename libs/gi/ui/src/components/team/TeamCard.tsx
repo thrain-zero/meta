@@ -26,6 +26,7 @@ import {
   Typography,
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
+import { LevelText } from '../AscendedStar'
 import { CharacterAvatar } from '../character/CharacterAvatar'
 import { TeamDelModal } from './TeamDelModal'
 import { TeamLockButton } from './TeamLocks'
@@ -186,7 +187,10 @@ function Member({
               color: '#fff',
             }}
           >
-            {character.level}
+            <LevelText
+              level={character.level}
+              ascension={character.ascension}
+            />
           </SqBadge>
         )}
       </Box>

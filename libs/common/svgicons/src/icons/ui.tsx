@@ -633,6 +633,23 @@ export const StarRoundedIcon = createSvgIcon(
   'StarRounded'
 )
 
+/** Four points, so that it isn't taken for a rarity star */
+export const AscensionStarIcon = createSvgIcon(
+  <path d="M12 0.5 15.4 8.6 23.5 12 15.4 15.4 12 23.5 8.6 15.4 0.5 12 8.6 8.6Z" />,
+  'AscensionStar'
+)
+
+export const AscensionStarOutlineIcon = createSvgIcon(
+  <path
+    d="M12 2.5 14.8 9.2 21.5 12 14.8 14.8 12 21.5 9.2 14.8 2.5 12 9.2 9.2Z"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.6}
+    strokeLinejoin="round"
+  />,
+  'AscensionStarOutline'
+)
+
 export const SwapHorizIcon = createSvgIcon(
   <g transform="scale(0.09375)">
     <path d="M216.49,184.49l-32,32a12,12,0,0,1-17-17L179,188H48a12,12,0,0,1,0-24H179l-11.52-11.51a12,12,0,0,1,17-17l32,32A12,12,0,0,1,216.49,184.49Zm-145-64a12,12,0,0,0,17-17L77,92H208a12,12,0,0,0,0-24H77L88.49,56.49a12,12,0,0,0-17-17l-32,32a12,12,0,0,0,0,17Z" />

@@ -372,11 +372,6 @@ export const getCharMaxLevel = (
   ascension: AscensionKey
 ): number => (level > 90 ? level : ascensionMaxLevel[ascension])
 
-export const getCharLevelString = (
-  level: number,
-  ascension: AscensionKey
-): string => `${level}/${getCharMaxLevel(level, ascension)}`
-
 export function validateCharLevelAsc(
   inputLevel: number,
   inputAscension: AscensionKey

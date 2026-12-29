@@ -6,7 +6,6 @@ import {
 import { ImgIcon, SqBadgeButton, tokens } from '@genshin-optimizer/common/ui'
 import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { getCharMaxLevel } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import type { TeamCharacterContextObj } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -30,8 +29,10 @@ import type {
 } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactSetName,
+  AscendedStar,
   CharacterAvatar,
   DataContext,
+  useLevelLabel,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
@@ -274,6 +275,7 @@ function CharacterTile({
   onRemove: () => void
 }) {
   const { t } = useTranslation(['shell', 'page_team'])
+  const levelLabel = useLevelLabel()
   const name = useCharacterName()(characterKey)
   const character = useCharacter(characterKey)
   const tc = useBuildTc(loadoutDatum.buildTcId)
@@ -310,9 +312,10 @@ function CharacterTile({
                   part="level"
                   onEdit={edit}
                   value={`${level}`}
-                  label={`${level}/${getCharMaxLevel(level, ascension)}`}
+                  label={levelLabel({ level, ascension })}
                 >
                   {t('shell:experimental.quick.level', { level })}
+                  <AscendedStar level={level} ascension={ascension} />
                 </Part>
                 <Part
                   part="constellation"
@@ -425,6 +428,7 @@ function Part<P extends CharacterCardPart | WeaponCardPart>({
 
 function WeaponTile({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
   const { t } = useTranslation(['shell', 'page_team'])
+  const levelLabel = useLevelLabel()
   return (
     <MemberWeapon loadoutDatum={loadoutDatum}>
       {(weapon, edit) => (
@@ -465,11 +469,15 @@ function WeaponTile({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
                   <Part
                     part="weaponLevel"
                     onEdit={edit}
-                    value={`${weapon.level}`}
+                    value={levelLabel(weapon)}
                   >
                     {t('shell:experimental.quick.level', {
                       level: weapon.level,
                     })}
+                    <AscendedStar
+                      level={weapon.level}
+                      ascension={weapon.ascension}
+                    />
                   </Part>
                   {weaponHasRefinement(weapon.key) && (
                     <Part

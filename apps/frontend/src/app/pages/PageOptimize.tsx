@@ -16,6 +16,7 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import {
   AddEverythingButton,
+  AscendedStar,
   CharacterAvatar,
   CharacterTile,
   ElementSymbol,
@@ -292,7 +293,17 @@ function PickTile({
       <CharacterTile
         characterKey={characterKey}
         label={name}
-        detail={t('common.level', { level: character?.level ?? 1 })}
+        detail={
+          <>
+            {t('common.level', { level: character?.level ?? 1 })}
+            {character && (
+              <AscendedStar
+                level={character.level}
+                ascension={character.ascension}
+              />
+            )}
+          </>
+        }
       />
     </ButtonBase>
   )

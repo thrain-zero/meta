@@ -26,6 +26,7 @@ import {
 import type { FormEvent } from 'react'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AscendedStar } from '../AscendedStar'
 import { CharacterAvatar } from '../character'
 import { UidScopeNotice } from './UidScopeNotice'
 
@@ -252,8 +253,13 @@ export function UidImportCard({
                       component="div"
                       sx={{ color: 'text.secondary' }}
                     >
-                      {t('shell:common.level', { level: character.level })}, C
-                      {character.constellation},{' '}
+                      {t('shell:common.level', { level: character.level })}
+                      <AscendedStar
+                        level={character.level}
+                        ascension={character.ascension}
+                        plain
+                      />
+                      , C{character.constellation},{' '}
                       {t('shell:uid.gear', { count: artifacts.length })}
                     </Typography>
                   </Box>

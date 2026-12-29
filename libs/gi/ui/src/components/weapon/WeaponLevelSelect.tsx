@@ -6,14 +6,17 @@ import {
   ambiguousLevelLow,
   ascensionMaxLevel,
   ascensionMaxLevelLow,
+  isAscendedAtCap,
   maxLevel,
   maxLevelLow,
   milestoneLevels,
   milestoneLevelsLow,
 } from '@genshin-optimizer/gi/consts'
-import { Box, Button, InputAdornment, MenuItem } from '@mui/material'
+import { Box, InputAdornment, MenuItem } from '@mui/material'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LevelText } from '../AscendedStar'
+import { AscensionToggle } from '../AscensionToggle'
 
 export function WeaponLevelSelect({
   level,
@@ -69,20 +72,16 @@ export function WeaponLevelSelect({
           input: {
             endAdornment: (
               <InputAdornment position="end" sx={{ width: '100%' }}>
-                <Button
-                  sx={{ ml: 'auto' }}
-                  disabled={
-                    !(
-                      useLow
-                        ? ambiguousLevelLow
-                        : (l: number) => ambiguousLevel(l, maxLevel)
-                    )(level) || disabled
-                  }
-                  onClick={setAscension}
-                  color={warning ? 'warning' : undefined}
-                >
-                  <strong>/ {ascensionMaxLevel[ascension]}</strong>
-                </Button>
+                {(useLow
+                  ? ambiguousLevelLow(level)
+                  : ambiguousLevel(level, maxLevel)) && (
+                  <AscensionToggle
+                    ascended={isAscendedAtCap(level, ascension)}
+                    onClick={setAscension}
+                    disabled={disabled}
+                    warning={warning}
+                  />
+                )}
               </InputAdornment>
             ),
           },
@@ -108,9 +107,9 @@ export function WeaponLevelSelect({
                 disabled={selected}
                 onClick={() => setBoth({ level: lv, ascension: as })}
               >
-                {lv === ascensionMaxLevels[as]
-                  ? `Lv. ${lv}`
-                  : `Lv. ${lv}/${ascensionMaxLevels[as]}`}
+                <span>
+                  Lv. <LevelText level={lv} ascension={as} plain />
+                </span>
               </MenuItem>
             )
           }

@@ -5,7 +5,6 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { WeaponTypeKey } from '@genshin-optimizer/gi/consts'
-import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
 import type { WeaponSheet } from '@genshin-optimizer/gi/sheets'
@@ -18,6 +17,7 @@ import { Box, CardActionArea, Chip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useMemo } from 'react'
 import { GetCalcDisplay, resolveInfo } from '../../util'
+import { LevelText } from '../AscendedStar'
 import { CharIconSide } from '../character'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
 
@@ -138,7 +138,10 @@ export function WeaponCardNanoObj({
               size="small"
               label={
                 <strong>
-                  {getWeaponLevelString(weapon.level, weapon.ascension)}
+                  <LevelText
+                    level={weapon.level}
+                    ascension={weapon.ascension}
+                  />
                 </strong>
               }
               color="primary"

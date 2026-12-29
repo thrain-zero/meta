@@ -10,7 +10,6 @@ import type {
   CharacterKey,
   ElementKey,
 } from '@genshin-optimizer/gi/consts'
-import { getCharMaxLevel } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { input } from '@genshin-optimizer/gi/wr'
@@ -22,6 +21,7 @@ import { useCallback, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../../context'
 import { iconAsset } from '../../../util'
+import { AscendedStar, useLevelLabel } from '../../AscendedStar'
 import { ElementSymbol, WeaponTypeSymbol } from '../../item/Symbols'
 import { CharacterName } from '../Trans'
 
@@ -113,13 +113,11 @@ export function CharacterCardHeaderContent({
     { key: 'skill', value: tSkill, boosted: !!skillBoost },
     { key: 'burst', value: tBurst, boosted: !!burstBoost },
   ] as const
-  const maxLevel = getCharMaxLevel(characterLevel, ascension)
+  const levelLabel = useLevelLabel()
   const level = (
     <>
       Lv. <strong>{characterLevel}</strong>
-      <Box component="span" sx={{ opacity: 0.75 }}>
-        /{maxLevel}
-      </Box>
+      <AscendedStar level={characterLevel} ascension={ascension} />
     </>
   )
   const badge = (
@@ -153,7 +151,7 @@ export function CharacterCardHeaderContent({
         {onEdit ? (
           badge(
             'level',
-            `${characterLevel}/${maxLevel}`,
+            levelLabel({ level: characterLevel, ascension }),
             { color: valueColor ?? 'text.primary', fontWeight: 400 },
             <span>{level}</span>
           )

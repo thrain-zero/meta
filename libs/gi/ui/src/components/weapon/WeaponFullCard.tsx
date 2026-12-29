@@ -5,7 +5,6 @@ import {
   SqBadgeButton,
 } from '@genshin-optimizer/common/ui'
 import { weaponAsset } from '@genshin-optimizer/gi/assets'
-import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useWeapon } from '@genshin-optimizer/gi/db-ui'
 import type { IWeapon } from '@genshin-optimizer/gi/good'
@@ -15,9 +14,10 @@ import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { computeUIData } from '@genshin-optimizer/gi/uidata'
 import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Box, CardActionArea, Typography } from '@mui/material'
-import { useMemo } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GetCalcDisplay, resolveInfo } from '../../util'
+import { LevelText, useLevelLabel } from '../AscendedStar'
 import { WeaponName } from './WeaponTrans'
 export function WeaponFullCard({ weaponId }: { weaponId: string }) {
   const weapon = useWeapon(weaponId)
@@ -48,13 +48,13 @@ export function WeaponFullCardObj({
       ]),
     [weaponSheet, weapon]
   )
+  const levelLabel = useLevelLabel()
   if (!weapon || !weaponSheet || !UIData) return null
-  const level = getWeaponLevelString(weapon.level, weapon.ascension)
   const badge = (
     part: WeaponCardPart,
     color: 'primary' | 'info',
     label: string,
-    text: string
+    text: ReactNode
   ) =>
     onEdit ? (
       <SqBadgeButton
@@ -125,7 +125,15 @@ export function WeaponFullCardObj({
             sx={{ display: 'flex', gap: 1 }}
             gutterBottom
           >
-            {badge('weaponLevel', 'primary', level, `Lv. ${level}`)}
+            {badge(
+              'weaponLevel',
+              'primary',
+              levelLabel(weapon),
+              <span>
+                Lv.{' '}
+                <LevelText level={weapon.level} ascension={weapon.ascension} />
+              </span>
+            )}
             {weaponHasRefinement(weapon.key) &&
               badge(
                 'refinement',

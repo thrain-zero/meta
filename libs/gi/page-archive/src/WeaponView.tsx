@@ -5,11 +5,11 @@ import {
   StarsDisplay,
 } from '@genshin-optimizer/common/ui'
 import { weaponAsset } from '@genshin-optimizer/gi/assets'
-import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { IWeapon } from '@genshin-optimizer/gi/good'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import {
   FieldDisplayList,
+  LevelText,
   NodeFieldDisplay,
   WeaponDesc,
   WeaponName,
@@ -118,7 +118,8 @@ export function WeaponView({
                   )}
                 </Box>
                 <Typography>
-                  Lv. {getWeaponLevelString(level, ascension)} R{refinement}
+                  Lv. <LevelText level={level} ascension={ascension} /> R
+                  {refinement}
                 </Typography>
                 <StarsDisplay stars={weaponStat.rarity} />
                 <Typography variant="subtitle1">

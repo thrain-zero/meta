@@ -44,6 +44,10 @@ export const ambiguousLevelLow = (level: number) =>
   level !== maxLevelLow &&
   ascensionMaxLevelLow.includes(level as (typeof ascensionMaxLevelLow)[number])
 
+/** Whether 80 stands for 80/90 and not for 80/80 */
+export const isAscendedAtCap = (level: number, ascension: AscensionKey) =>
+  ambiguousLevel(level, maxLevel) && ascensionMaxLevel[ascension] > level
+
 export function validateLevelAsc(
   inputLevel: number,
   inputAscension: AscensionKey,
@@ -65,8 +69,3 @@ export function validateLevelAsc(
     ) as AscensionKey
   return { level, ascension }
 }
-
-export const getLevelString = (
-  level: number,
-  ascension: AscensionKey
-): string => `${level}/${ascensionMaxLevel[ascension]}`

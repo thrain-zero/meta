@@ -15,7 +15,6 @@ import type {
   LocationCharacterKey,
   WeaponTypeKey,
 } from '@genshin-optimizer/gi/consts'
-import { ascensionMaxLevel } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
@@ -35,6 +34,7 @@ import type { ReactNode } from 'react'
 import { Suspense, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GetCalcDisplay, resolveInfo } from '../../util'
+import { LevelText } from '../AscendedStar'
 import { LocationAutocomplete, LocationName } from '../character'
 import { BannerStat, EquippedStrip, ItemBanner, LevelTag } from '../item'
 import { WeaponName } from './WeaponTrans'
@@ -192,7 +192,7 @@ export function WeaponCardObj({
             }}
           >
             <LevelTag>
-              Lv. {level}/{ascensionMaxLevel[ascension]}
+              Lv. <LevelText level={level} ascension={ascension} />
             </LevelTag>
             <LevelTag>R{refinement}</LevelTag>
             <Box sx={{ flexGrow: 1 }} />

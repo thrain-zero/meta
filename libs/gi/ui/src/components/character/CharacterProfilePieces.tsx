@@ -10,7 +10,6 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import type { AscensionKey } from '@genshin-optimizer/gi/consts'
-import { getCharLevelString } from '@genshin-optimizer/gi/consts'
 import {
   CharacterContext,
   useCharMeta,
@@ -34,6 +33,7 @@ import {
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../context'
+import { LevelText } from '../AscendedStar'
 import { elementBackdrop } from '../item/elementBackdrop'
 import { SplashArt } from '../item/SplashArt'
 import { talentIconSx } from '../item/Symbols'
@@ -214,7 +214,7 @@ function LevelBadge({
       sx={{ p: 1, position: 'absolute', right: 0, top: 0 }}
     >
       <SqBadge sx={{ bgcolor: shade(0.78), color: '#fff' }}>
-        {getCharLevelString(level, ascension)}
+        <LevelText level={level} ascension={ascension} />
       </SqBadge>
     </Typography>
   )

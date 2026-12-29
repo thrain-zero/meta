@@ -29,7 +29,6 @@ import type {
 import {
   allElementKeys,
   allWeaponTypeKeys,
-  getCharMaxLevel,
   selectableCharacterKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
@@ -70,6 +69,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { DataContext, SillyContext } from '../../context'
 import { commandSearchInputProps } from '../../util/commandPaletteSearch'
+import { LevelText } from '../AscendedStar'
 import { ElementSymbol, WeaponTypeSymbol } from '../item/Symbols'
 import { OptionChips } from '../page/OptionChips'
 import { CharacterCard } from './CharacterCard'
@@ -829,16 +829,7 @@ const SelectionCard = memo(function SelectionCard({
                   whiteSpace: 'nowrap',
                 }}
               >
-                Lv. {level}
-              </Typography>
-              <Typography
-                variant="body2"
-                component="span"
-                sx={{
-                  color: 'text.secondary',
-                }}
-              >
-                /{getCharMaxLevel(level, ascension)}
+                Lv. <LevelText level={level} ascension={ascension} />
               </Typography>
             </Box>
             <Typography variant="body2">C{constellation}</Typography>

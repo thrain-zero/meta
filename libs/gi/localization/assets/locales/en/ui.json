@@ -49,6 +49,8 @@
   "included": "Included",
   "refinement": "Refinement {{value}}",
   "selectlevel": "Select Level",
+  "ascended": "Ascended",
+  "notAscended": "Not ascended",
   "gender": {
     "F": "Female",
     "M": "Male"

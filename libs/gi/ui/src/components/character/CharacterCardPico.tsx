@@ -23,7 +23,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import { useCallback, useContext } from 'react'
 import { SillyContext } from '../../context'
 import { iconAsset } from '../../util/iconAsset'
-import { TileLabel } from '../item/TileLabel'
+import { TileLabel, TileLevel } from '../item/TileLabel'
 
 export function CharacterCardPico({
   characterKey,
@@ -120,7 +120,14 @@ export function CharacterCardPico({
             )}
           </Box>
           <TileLabel>
-            {character ? `Lv.${character.level}` : '\u00a0'}
+            {character ? (
+              <TileLevel
+                level={character.level}
+                ascension={character.ascension}
+              />
+            ) : (
+              '\u00a0'
+            )}
           </TileLabel>
           {!hideFav && (
             <Box

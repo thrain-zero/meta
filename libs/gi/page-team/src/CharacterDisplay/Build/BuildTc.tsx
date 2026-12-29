@@ -9,7 +9,6 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { getUnitStr } from '@genshin-optimizer/common/util'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
-import { getCharLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import {
   TeamCharacterContext,
@@ -22,6 +21,7 @@ import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   ArtifactSetName,
   BuildCard,
+  LevelText,
   StatWithUnit,
   WeaponCardNanoObj,
 } from '@genshin-optimizer/gi/ui'
@@ -123,10 +123,15 @@ function TcEquip({ buildTcId }: { buildTcId: string }) {
           <CardContent sx={{ display: 'flex', gap: 1 }}>
             <Chip
               size="small"
-              label={`Lv. ${getCharLevelString(
-                character.level,
-                character.ascension
-              )}`}
+              label={
+                <>
+                  Lv.{' '}
+                  <LevelText
+                    level={character.level}
+                    ascension={character.ascension}
+                  />
+                </>
+              }
               sx={{ color: 'warning.main' }}
             />
 
