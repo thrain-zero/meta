@@ -3,9 +3,10 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TypedTurn } from './notation'
 import type { SimMember } from './simConfig'
 import { isSimulated, simConfig, simRotations } from './simConfig'
+import simHits from './simHits.json'
 
 /** Raise it when a new `reactions.wasm.gz` counts differently */
-const simVersion = 1
+const simVersion = 2
 /** Critical hits and the like are different in every run */
 const simRuns = 5
 
@@ -22,9 +23,20 @@ export interface ReactionCounts {
   /** The combo, team and rotation it is for */
   id: string
   counted: CountedReaction[]
+  amplified?: Amplified
   /** `combo`: it can't be simulated, `load`: the simulator didn't start */
   failed?: 'combo' | 'load'
 }
+
+/** Reactions that make the hit itself stronger and that META finds by itself */
+export type Amplifier = 'vaporize' | 'melt'
+/** Which part of the hits reacts, from 0 to 1 */
+type Shares = Partial<Record<Amplifier, number>>
+/**
+ * By character, then by META's name of the hit (`skill.press`). Whole sections
+ * (`skill`) stand for the hits that the simulator doesn't know apart.
+ */
+export type Amplified = Partial<Record<CharacterKey, Record<string, Shares>>>
 
 export interface ReactionRequest {
   id: string
@@ -132,9 +144,91 @@ export function possibleReactions(
     .map(([name]) => name)
 }
 
+/** The simulator's name of an attack, and the hits it is in META */
+const hitNames: Partial<Record<string, Partial<Record<string, string>>>> =
+  simHits
+/** Nicole lets others do these */
+const everyonesHits: Partial<Record<string, string>> = {
+  'Arcane Projection': 'nicole.burstArcaneProjectionDmg',
+  'Arcane Projection: Unity': 'nicole.c1ArcaneProjectionUnityDmg',
+}
+const sections: Partial<Record<string, string>> = {
+  auto: 'normal',
+  charged: 'charged',
+  plunging: 'plunging',
+  skill: 'skill',
+  burst: 'burst',
+}
+const capitalized = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1)
+
+/** Which hits Vaporize and Melt, in META's names */
+export function amplifiedHits(hits: SimHit[], team: CharacterKey[]): Amplified {
+  type Sum = { count: number } & Record<Amplifier, number>
+  const sums: Partial<Record<CharacterKey, Record<string, Sum>>> = {}
+  for (const { by, name, element, talent, count, reacted } of hits) {
+    // Anemo and Geo never do, also when a part of the same attack does
+    if (element === 'anemo' || element === 'geo') continue
+    const character = team[by]
+    const own = (sums[character] ??= {})
+    const known = hitNames[character]?.[name] ?? everyonesHits[name]
+    const names = (known?.split(', ') ?? []).map((name) =>
+      name.replace('{ele}', element).replace('{Ele}', capitalized(element))
+    )
+    const section = sections[talent ?? '']
+    for (const name of section ? [...names, section] : names) {
+      const sum = (own[name] ??= { count: 0, vaporize: 0, melt: 0 })
+      sum.count += count
+      sum.vaporize += reacted?.vaporize ?? 0
+      sum.melt += reacted?.melt ?? 0
+    }
+  }
+  const share = (part: number, { count }: Sum) =>
+    Math.round((part / count) * 1000) / 1000
+  return Object.fromEntries(
+    Object.entries(sums)
+      // Most characters never do
+      .filter(([, own]) =>
+        Object.values(own).some(({ vaporize, melt }) => vaporize || melt)
+      )
+      .map(([character, own]) => [
+        character,
+        Object.fromEntries(
+          Object.entries(own).map(([name, sum]) => [
+            name,
+            {
+              ...(sum.vaporize && { vaporize: share(sum.vaporize, sum) }),
+              ...(sum.melt && { melt: share(sum.melt, sum) }),
+            },
+          ])
+        ),
+      ])
+  )
+}
+
+/** The part of a hit that reacts, or its whole section if it isn't known */
+export function amplifiedShares(
+  amplified: Amplified | undefined,
+  character: CharacterKey,
+  [section, name]: [string, string]
+): Shares {
+  const own = amplified?.[character]
+  return own?.[`${section}.${name}`] ?? own?.[section] ?? {}
+}
+
+export interface SimHit {
+  /** Position in the team */
+  by: number
+  name: string
+  element: string
+  talent?: string
+  count: number
+  reacted?: Partial<Record<string, number>>
+}
 interface SimResult {
   error?: string
   reactions: { name: string; by: number[]; count: number }[] | null
+  hits: SimHit[] | null
 }
 interface SimReply {
   id: number
@@ -152,7 +246,7 @@ export function countReactions(
   const known = running.get(request.id)
   if (known) return known
   const counts = simulate(request.config)
-    .then(({ error, reactions }): ReactionCounts => {
+    .then(({ error, reactions, hits }): ReactionCounts => {
       if (error) return { id: request.id, counted: [], failed: 'combo' }
       return {
         id: request.id,
@@ -161,6 +255,7 @@ export function countReactions(
           by: by.map((place) => request.team[place]),
           count: Math.round(count * 100) / 100,
         })),
+        amplified: amplifiedHits(hits ?? [], request.team),
       }
     })
     .catch((e): ReactionCounts => {

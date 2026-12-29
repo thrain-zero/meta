@@ -26,13 +26,13 @@ import {
   Button,
   Chip,
   IconButton,
-  MenuItem,
+  Link,
   TextField,
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useDeferredValue, useMemo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import {
   addToTeam,
@@ -388,6 +388,18 @@ function ComboEditor({
             >
               {t('experimental.typed.estimates')}
             </Typography>
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', maxWidth: '80ch', mt: 0.5 }}
+            >
+              <Trans t={t} i18nKey="experimental.typed.simulator">
+                Changed version of gcsim, under the
+                <Link href="assets/gcsim/LICENSE.txt" target="_blank">
+                  GNU AGPL
+                </Link>
+                .<Link href="assets/gcsim/source.tar.gz">Source code</Link>
+              </Trans>
+            </Typography>
           </Box>
         </>
       )}
@@ -509,7 +521,7 @@ function hitDamage(
   return hits.map((hit) => {
     const node = objPathValue(display, hit.path) as NumNode | undefined
     const info = node && resolveInfo(data.get(node).info)
-    const [one] = hitTargets([{ ...hit, count: 1, reaction: undefined }])
+    const [one] = hitTargets([{ ...hit, count: 1, reacted: {} }])
     return {
       ...hit,
       name: (
@@ -557,6 +569,13 @@ function MemberCombo({
   const isActive = ({ works, count, read }: HitDamage) =>
     works && (count > 0 || read > 0)
   const active = hits.filter(isActive)
+  const triggers = member.stronger.flatMap((reaction) => {
+    const count = active
+      .filter(({ element }) => hitReactions(element).includes(reaction))
+      .reduce((sum, { reacted }) => sum + (reacted[reaction] ?? 0), 0)
+    const name = t(`experimental.typed.reactions.${reaction}`)
+    return count ? [`${name} ${Math.round(count * 10) / 10}×`] : []
+  })
   const rest = hits.filter((hit) => !isActive(hit))
   // Moves that should do damage, but none of their hits does
   const working = new Set(
@@ -564,6 +583,14 @@ function MemberCombo({
   )
   const dead = [...new Set(hits.flatMap(({ moves }) => moves))].filter(
     (move) => !working.has(move)
+  )
+
+  // Hu Tao's attacks are Physical here until her Skill's effect is ticked
+  const otherElement = active.filter(({ element, reacted }) =>
+    member.stronger.some(
+      (reaction) =>
+        reacted[reaction] && !hitReactions(element).includes(reaction)
+    )
   )
 
   return (
@@ -613,6 +640,11 @@ function MemberCombo({
           {t('experimental.typed.optimize')}
         </Button>
       </Box>
+      {!!triggers.length && (
+        <Typography variant="body2">
+          {t('experimental.typed.triggers', { reactions: triggers.join(', ') })}
+        </Typography>
+      )}
       {!!noHits.length && (
         <Typography variant="body2" sx={{ color: 'warning.main' }}>
           {t('experimental.typed.noHits', { moves: noHits.join(', ') })}
@@ -621,6 +653,15 @@ function MemberCombo({
       {!!dead.length && (
         <Typography variant="body2" sx={{ color: 'warning.main' }}>
           {t('experimental.typed.dead', { moves: dead.join(', ') })}
+        </Typography>
+      )}
+      {!!otherElement.length && (
+        <Typography variant="body2" sx={{ color: 'warning.main' }}>
+          {t('experimental.typed.otherElement', {
+            moves: [
+              ...new Set(otherElement.flatMap(({ moves }) => moves)),
+            ].join(', '),
+          })}
         </Typography>
       )}
       {!!guessed.length && (
@@ -638,6 +679,7 @@ function MemberCombo({
         <HitRow
           key={hit.path.join()}
           hit={hit}
+          stronger={member.stronger}
           onEdit={(edit) => onEdit(hitId(key, hit.path), edit)}
         />
       ))}
@@ -660,21 +702,27 @@ function MemberCombo({
 
 function HitRow({
   hit,
+  stronger,
   onEdit,
 }: {
   hit: HitDamage
+  /** Reactions this team can cause */
+  stronger: HitReaction[]
   onEdit: (edit: HitEdit) => void
 }) {
   const { t } = useTranslation('shell')
-  const { name, element, count, read, moves, reaction, reacted, value } = hit
-  const options = hitReactions(element)
+  const { name, element, count, read, moves, reacted, ownReacted, value } = hit
+  const reactions = hitReactions(element).filter(
+    (reaction) => stronger.includes(reaction) || reacted[reaction]
+  )
   const [, kind, number] =
     hit.path[0].match(/^(passive|lockedPassive|constellation)(\d?)$/) ?? []
   const source = kind && t(`experimental.typed.sources.${kind}`, { number })
+  // Only what the player changed is kept, the rest still follows the simulation
   const edited: HitEdit = {
-    ...(count !== read && { count, read }),
-    reaction,
-    ...(reaction && reacted !== count && { reacted }),
+    read,
+    ...(count !== read && { count }),
+    ...(ownReacted && { reacted: ownReacted }),
   }
   return (
     <Box
@@ -713,56 +761,36 @@ function HitRow({
       <Box
         sx={{
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'flex-end',
           flexGrow: 1,
           gap: 1,
         }}
       >
-        {!!options.length && (
-          <TextField
-            select
-            size="small"
-            label={t('experimental.typed.reaction')}
-            value={reaction ?? ''}
-            onChange={(e) =>
-              onEdit({
-                ...edited,
-                reaction: (e.target.value || undefined) as HitReaction,
-                reacted: undefined,
-              })
-            }
-            slotProps={{
-              inputLabel: { shrink: true },
-              select: { displayEmpty: true },
-            }}
-            sx={{ width: 122 }}
-          >
-            <MenuItem value="">{t('experimental.typed.noReaction')}</MenuItem>
-            {options.map((key) => (
-              <MenuItem key={key} value={key}>
-                {t(`experimental.typed.reactions.${key}`)}
-              </MenuItem>
-            ))}
-          </TextField>
-        )}
-        {reaction && (
+        {reactions.map((reaction) => (
           <NumberInputLazy
+            key={reaction}
             float
             size="small"
-            label={t('experimental.typed.reacted')}
-            value={reacted}
-            onChange={(reacted) => onEdit({ ...edited, reacted })}
+            label={t(`experimental.typed.reactions.${reaction}`)}
+            value={reacted[reaction] ?? 0}
+            onChange={(hits) =>
+              onEdit({
+                ...edited,
+                reacted: { ...reacted, [reaction]: hits },
+              })
+            }
             slotProps={{ htmlInput: { min: 0, max: count } }}
-            sx={{ width: 76 }}
+            sx={{ width: 96 }}
           />
-        )}
+        ))}
         <NumberInputLazy
           float
           size="small"
           label={t('experimental.typed.count')}
           value={count}
-          onChange={(count) => onEdit({ ...edited, count, read })}
+          onChange={(count) => onEdit({ ...edited, count })}
           slotProps={{ htmlInput: { min: 0, max: 999 } }}
           sx={{ width: 76 }}
         />

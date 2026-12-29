@@ -1,11 +1,13 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { CustomTarget } from '@genshin-optimizer/gi/db'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { ComboHit, TurnReading } from './moves'
 import { readTurns } from './moves'
 import type { FindCharacter, TypedTurn } from './notation'
 import { readCombo } from './notation'
 import type { ReactionCounts, ReactionPower } from './reactions'
 import {
+  amplifiedShares,
   notSimulated,
   ownReactions,
   possibleReactions,
@@ -24,10 +26,12 @@ export interface HitEdit {
    * combo the count is another one, and the player's no longer counts.
    */
   read?: number
+  /** How many of the hits react, instead of what META found */
+  reacted?: HitReactions | number
+  /** @deprecated Combos of before 2026-12-29: one reaction, `reacted` times */
   reaction?: HitReaction
-  /** How many of the hits react. All of them when left out. */
-  reacted?: number
 }
+export type HitReactions = Partial<Record<HitReaction, number>>
 
 /** A combo of the whole team, as the player typed it */
 export interface TypedCombo {
@@ -116,13 +120,17 @@ export interface ReadHit {
   read: number
   count: number
   moves: string[]
-  reaction?: HitReaction
-  reacted: number
+  /** How many of the hits react. The rest doesn't. */
+  reacted: HitReactions
+  /** The numbers the player gave for it, if any */
+  ownReacted?: HitReactions
 }
 export interface MemberReading extends Omit<TurnReading, 'hits'> {
   key: CharacterKey
   turns: TypedTurn[]
   hits: ReadHit[]
+  /** What can make hits stronger in this team */
+  stronger: HitReaction[]
 }
 export interface ComboReading {
   turns: TypedTurn[]
@@ -174,6 +182,8 @@ export function understandCombo(
   const reactions = reactionState(turns, combo, team)
   const counted =
     reactions.state === 'counted' ? (combo.reactions?.counted ?? []) : []
+  const amplified =
+    reactions.state === 'counted' ? combo.reactions?.amplified : undefined
   const reactionHits = (key: CharacterKey): ComboHit[] => {
     const own = ownReactions(
       counted,
@@ -213,16 +223,25 @@ export function understandCombo(
           ...reading,
           key,
           turns: own,
+          stronger: strongerReactions(teamKeys),
           hits: hits.map(({ path, count: read, moves }) => {
             const edit = edits?.[hitId(key, path)]
             const count = edit?.read === read ? (edit.count ?? read) : read
+            const ownReacted = ownReactedHits(edit, read, count)
+            const { vaporize, melt } = amplifiedShares(amplified, key, path)
             return {
               path,
               read,
               count,
               moves,
-              reaction: edit?.reaction,
-              reacted: Math.min(edit?.reacted ?? count, count),
+              reacted: limitReacted(
+                count,
+                ownReacted ?? {
+                  vaporize: (vaporize ?? 0) * count,
+                  melt: (melt ?? 0) * count,
+                }
+              ),
+              ownReacted,
             }
           }),
         }
@@ -267,25 +286,62 @@ function nicoleHits(turns: TypedTurn[], team: ComboMember[]) {
     })
   return { by, hits }
 }
+/** The player's numbers, as long as they are for the same number of hits */
+function ownReactedHits(
+  edit: HitEdit | undefined,
+  read: number,
+  count: number
+): HitReactions | undefined {
+  if (!edit) return undefined
+  const { reaction, reacted } = edit
+  if (reaction)
+    return { [reaction]: typeof reacted === 'number' ? reacted : count }
+  return typeof reacted === 'object' && edit.read === read ? reacted : undefined
+}
+/** No hit can react twice */
+function limitReacted(count: number, wanted: HitReactions): HitReactions {
+  const reacted: HitReactions = {}
+  let left = count
+  for (const reaction of allReactions) {
+    const hits = Math.round(Math.min(wanted[reaction] ?? 0, left) * 100) / 100
+    if (hits <= 0) continue
+    reacted[reaction] = hits
+    left -= hits
+  }
+  return reacted
+}
 export const hitId = (key: CharacterKey, path: string[]) =>
   [key, ...path].join('.')
 
-const reactions: Record<string, HitReaction[] | undefined> = {
-  pyro: ['vaporize', 'melt'],
-  hydro: ['vaporize'],
-  cryo: ['melt'],
-  electro: ['aggravate'],
-  dendro: ['spread'],
+const allReactions = ['vaporize', 'melt', 'spread', 'aggravate'] as const
+const reactionPairs: Record<HitReaction, [string, string]> = {
+  vaporize: ['pyro', 'hydro'],
+  melt: ['pyro', 'cryo'],
+  spread: ['dendro', 'electro'],
+  aggravate: ['electro', 'dendro'],
+}
+/** The reactions that can make hits stronger in this team */
+function strongerReactions(team: CharacterKey[]): HitReaction[] {
+  const elements = new Set<string>(team.map((key) => getCharEle(key)))
+  return allReactions.filter((reaction) =>
+    reactionPairs[reaction].every((element) => elements.has(element))
+  )
 }
 /** The reactions that make a hit of this element stronger */
 export const hitReactions = (element: string | undefined): HitReaction[] =>
-  reactions[element ?? ''] ?? []
+  allReactions.filter((reaction) => {
+    const [first, second] = reactionPairs[reaction]
+    // Dendro spreads and Electro aggravates, the others work both ways
+    return element === first || (element === second && first === 'pyro')
+  })
 
 /** The hits of one character, the way the optimizer takes them */
-export function hitTargets(hits: ReadHit[]): CustomTarget[] {
-  return hits.flatMap(({ path, count, reaction, reacted }) => {
+export function hitTargets(
+  hits: Pick<ReadHit, 'path' | 'count' | 'reacted'>[]
+): CustomTarget[] {
+  return hits.flatMap(({ path, count, reacted }) => {
     const target = (weight: number, reaction?: HitReaction): CustomTarget[] =>
-      weight > 0
+      weight >= 0.005
         ? [
             {
               weight: Math.round(weight * 100) / 100,
@@ -298,9 +354,14 @@ export function hitTargets(hits: ReadHit[]): CustomTarget[] {
             },
           ]
         : []
-    return reaction
-      ? [...target(reacted, reaction), ...target(count - reacted)]
-      : target(count)
+    const reacting = allReactions.map(
+      (reaction) => [reaction, reacted[reaction] ?? 0] as const
+    )
+    const rest = reacting.reduce((rest, [, hits]) => rest - hits, count)
+    return [
+      ...reacting.flatMap(([reaction, hits]) => target(hits, reaction)),
+      ...target(rest),
+    ]
   })
 }
 

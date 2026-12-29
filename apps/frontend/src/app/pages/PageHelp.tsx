@@ -84,7 +84,14 @@ export default function PageHelp() {
             </Link>
             .
           </Trans>{' '}
-          {t('help.aboutModel')} {t('help.aboutSim')}
+          {t('help.aboutModel')}{' '}
+          <Trans t={t} i18nKey="help.aboutSim">
+            Counted with gcsim, under the
+            <Link href="assets/gcsim/LICENSE.txt" target="_blank">
+              GNU AGPL
+            </Link>
+            .<Link href="assets/gcsim/source.tar.gz">Source code</Link>
+          </Trans>
         </Typography>
       </Box>
     </Box>

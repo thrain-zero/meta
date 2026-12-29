@@ -123,10 +123,8 @@ export function useComboMembers(
               const [target] = hitTargets([
                 {
                   path: ['reaction', name],
-                  read: 1,
                   count: 1,
-                  reacted: 0,
-                  moves: [],
+                  reacted: {},
                 },
               ])
               const node = customTargetNode(display, target, 'avgHit')

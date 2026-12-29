@@ -1,5 +1,9 @@
 //go:build js && wasm
 
+// Part of META's reaction counter, Copyright (c) 2026 META. Based on gcsim,
+// Copyright (c) 2021 The gcsim contributors. Licensed under the GNU Affero
+// General Public License, version 3 or later; see LICENSE.
+
 // Counts the elemental reactions of a team's rotation, for the META website.
 // Everything it simulates is gcsim's work.
 package main

@@ -85,12 +85,14 @@ describe('typedGoals', () => {
     }
     const short = (hits: Parameters<typeof hitTargets>[0]) =>
       hitTargets(hits).map(({ weight, reaction }) => [weight, reaction])
-    expect(short([{ ...hit, reacted: 5 }])).toEqual([[5, undefined]])
-    expect(short([{ ...hit, reaction: 'melt', reacted: 2 }])).toEqual([
+    expect(short([{ ...hit, reacted: {} }])).toEqual([[5, undefined]])
+    expect(short([{ ...hit, reacted: { melt: 2, vaporize: 1 } }])).toEqual([
+      [1, 'vaporize'],
       [2, 'melt'],
-      [3, undefined],
+      [2, undefined],
     ])
-    expect(short([{ ...hit, count: 0, reacted: 0 }])).toEqual([])
+    expect(short([{ ...hit, reacted: { melt: 5 } }])).toEqual([[5, 'melt']])
+    expect(short([{ ...hit, count: 0, reacted: {} }])).toEqual([])
   })
   it('only has the combos the character is in', () => {
     const goals = typedGoals(

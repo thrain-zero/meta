@@ -1,5 +1,5 @@
 import type { CharacterKey, WeaponTypeKey } from '@genshin-optimizer/gi/consts'
-import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import type { TypedMove, TypedTurn } from './notation'
 
 /**
@@ -13,6 +13,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   Albedo: 'albedo',
   Alhaitham: 'alhaitham',
   Aloy: 'aloy',
+  Alyosha: 'alyosha',
   Amber: 'amber',
   AratakiItto: 'itto',
   Arlecchino: 'arlecchino',
@@ -51,6 +52,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   HuTao: 'hutao',
   Iansan: 'iansan',
   Ifa: 'ifa',
+  Illuga: 'illuga',
   Ineffa: 'ineffa',
   Jahoda: 'jahoda',
   Jean: 'jean',
@@ -68,6 +70,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   LanYan: 'lanyan',
   Lauma: 'lauma',
   Layla: 'layla',
+  Linnea: 'linnea',
   Lisa: 'lisa',
   Lynette: 'lynette',
   Lyney: 'lyney',
@@ -90,6 +93,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   Razor: 'razor',
   Rosaria: 'rosaria',
   SangonomiyaKokomi: 'kokomi',
+  Sandrone: 'sandrone',
   Sayu: 'sayu',
   Sethos: 'sethos',
   Shenhe: 'shenhe',
@@ -101,15 +105,16 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   Thoma: 'thoma',
   Tighnari: 'tighnari',
   TravelerAnemo: 'aetheranemo',
-  TravelerCryo: 'aethercryo',
+  TravelerCryo: 'luminecryo',
   TravelerDendro: 'aetherdendro',
   TravelerElectro: 'aetherelectro',
   TravelerGeo: 'aethergeo',
   TravelerHydro: 'aetherhydro',
-  TravelerPyro: 'aetherpyro',
+  TravelerPyro: 'luminepyro',
   Varesa: 'varesa',
   Varka: 'varka',
   Venti: 'venti',
+  Vodyanitsa: 'vodyanitsa',
   Wanderer: 'wanderer',
   Wriothesley: 'wriothesley',
   Xiangling: 'xiangling',
@@ -126,6 +131,7 @@ const simNames: Partial<Record<CharacterKey, string>> = {
   YumemizukiMizuki: 'mizuki',
   YunJin: 'yunjin',
   Zhongli: 'zhongli',
+  Zibai: 'zibai',
 }
 
 const weapons: Record<WeaponTypeKey, string> = {
@@ -138,6 +144,7 @@ const weapons: Record<WeaponTypeKey, string> = {
 
 /** Moves that are not simply the action of the same name */
 const special: Partial<Record<CharacterKey, Record<string, string>>> = {
+  Alyosha: { hE: 'skill[hold=1]' },
   Beidou: { hE: 'skill[counter=2]' },
   Bennett: { hE: 'skill[hold=1]' },
   Candace: { hE: 'skill[hold=1]' },
@@ -145,6 +152,7 @@ const special: Partial<Record<CharacterKey, Record<string, string>>> = {
   Chevreuse: { hE: 'skill[hold=30]' },
   Diona: { hE: 'skill[hold=1]' },
   Eula: { hE: 'skill[hold=1]' },
+  Illuga: { hE: 'skill[hold=1]' },
   Jean: { hE: 'skill[hold=60]' },
   KaedeharaKazuha: { hE: 'skill[hold=1]' },
   Kirara: { hE: 'skill[hold=100]', shE: 'skill[short_hold=1]' },
@@ -234,12 +242,14 @@ export function simConfig(
   lines.push(
     `active ${first};`,
     'let r = 0;',
+    // The simulator tries other numbers here, see `pauses` in `count.go`
+    ...(amplifies(members) ? ['let pause = 0;'] : []),
     `while r < ${simRotations} {`,
     'let start = f();',
     // Ends the attack string of the rotation before
     `${first} walk[rotation=1];`,
     ...played.map(({ character, moves }) =>
-      turnActions(character!, moves).join('\n')
+      turnActions(character!, moves, amplifies(members)).join('\n')
     ),
     // His stance doesn't end when he starts the next rotation himself
     ...(played[0].character === 'Tartaglia' &&
@@ -254,11 +264,24 @@ export function simConfig(
   return lines.join('\n')
 }
 
-function turnActions(character: CharacterKey, moves: TypedMove[]): string[] {
+/** Whether the team can Vaporize or Melt */
+function amplifies(team: SimMember[]): boolean {
+  const elements = new Set<string>(team.map(({ key }) => getCharEle(key)))
+  return elements.has('pyro') && (elements.has('hydro') || elements.has('cryo'))
+}
+
+function turnActions(
+  character: CharacterKey,
+  moves: TypedMove[],
+  timed: boolean
+): string[] {
   const { weaponType } = getCharStat(character)
   const name = simNames[character]
   const lines: string[] = []
   let last: TypedMove | undefined
+  const firstAttack = timed
+    ? moves.findIndex(({ key }) => /^(N|C|A)$/.test(key))
+    : -1
   for (const [i, move] of moves.entries()) {
     const actions = moveActions(
       character,
@@ -269,6 +292,7 @@ function turnActions(character: CharacterKey, moves: TypedMove[]): string[] {
     ).map((action) =>
       /^(while|wait)/.test(action) ? action : `${name} ${action};`
     )
+    if (i === firstAttack) lines.push('if pause > 0 { wait(pause); }')
     lines.push(
       ...(move.weight < 1 ? ['if is_even(r) {', ...actions, '}'] : actions)
     )

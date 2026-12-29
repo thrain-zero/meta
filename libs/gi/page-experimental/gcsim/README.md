@@ -1,37 +1,63 @@
 # Reaction counter
 
-Counts how often a typed team combo causes elemental reactions. It plays the
-combo a few times in [gcsim](https://github.com/genshinsim/gcsim) and reports
-the reactions and who owns them. META works out the damage with its own
-formulas.
+Counts how often a typed team combo causes elemental reactions, and which hits
+Vaporize or Melt. It plays the combo a few times in
+[gcsim](https://github.com/genshinsim/gcsim) and reports what happened. META
+works out the damage with its own formulas.
 
 The result is `apps/frontend/assets/gcsim/reactions.wasm.gz`. `src/combos/simConfig.ts`
 writes the combo in gcsim's language, `src/combos/reactions.ts` runs it.
 
-**Use gcsim v2.47.2 only.** It is the last release under the MIT licence. Later
-versions are under the AGPL.
+## License
+
+gcsim is under the GNU Affero General Public License since 2026-09-19, and so
+are this folder and the files in `apps/frontend/assets/gcsim` (`worker.js`, which
+only starts it, is MIT like the rest of META). The license asks to offer the
+source to everyone who uses it. So `source.tar.gz` lies next to the program,
+and the Experimental page and Help link to it. **Never publish one without the
+other:** `build.sh` makes both, from the same files.
+
+The counter runs in its own worker and only gets a text and gives one back, so
+META counts it as a separate program and keeps its MIT license.
 
 ## Build it again
 
 ```sh
-git clone --branch v2.47.2 --depth 1 https://github.com/genshinsim/gcsim && cd gcsim
+git clone https://github.com/genshinsim/gcsim && cd gcsim
+git checkout f9fe5f2da
 mkdir cmd/reactions && cp <here>/*.go cmd/reactions/
-git apply <here>/stellar-swirl.patch
-GOOS=js GOARCH=wasm go build -trimpath -gcflags=all=-l -ldflags="-s -w" -o reactions.wasm ./cmd/reactions
-gzip -9 -n reactions.wasm
+git apply <here>/changes.patch
+rm pkg/simulation/imports.artifact.dm.go
+# leave only the weapons of simConfig.ts in pkg/simulation/imports.weapon.dm.go
+# and nothing in pkg/simulation/imports.go, which makes the file smaller
+<here>/build.sh .
 ```
 
-`wasm_exec.js` has to come from the same Go version (`$(go env GOROOT)/lib/wasm`,
-1.27 now). To make the file smaller, `pkg/simulation/imports*.go` only import
-the characters and the weapons in `simConfig.ts`, and no artifacts. After a new
-build raise `simVersion` in `src/combos/reactions.ts`.
+It needs Go 1.27. `source.tar.gz` holds all of this ready to build as well.
+After a new build raise `simVersion` in `src/combos/reactions.ts`. After changes
+outside `cmd/reactions` write `changes.patch` again and name them in `SOURCE.md`.
 
 `go build ./cmd/reactions` makes a command line version:
-`reactions <rotations> <runs> < config`.
+`reactions <rotations> <runs> < config`. With a third argument it also lists
+every kind of attack, with its multiplier.
+
+## Vaporize and Melt
+
+- gcsim marks every hit that reacts. `src/combos/simHits.json` says which hit of
+  META each of its attacks is. It was made by comparing the multipliers of both
+ , and corrected by hand. A new character needs an
+  entry there. Without one, a hit gets the average of its talent.
+- META uses the share of an attack that reacts, not the number, because it
+  counts the hits itself.
+- A few frames can decide whether a hit Melts, and guides tell players to time
+  them. So when the team can do either (`let pause` in the config), every
+  rotation is played with seven different pauses of up to 0.8 s before the first
+  attack of a turn, and the best one counts. For Mavuika with Citlali this gives
+  the numbers in KeqingMains' guide.
+- Spread and Aggravate are reported as well, but META doesn't use them yet.
 
 ## What differs from gcsim
 
 - Cooldowns and stamina never stop a move, because the player typed it, and
   everyone stays healthy (`count.go`).
-- Each Stellar Swirl adds one stack to the vortex. v2.47.2 adds more by mistake
-  (`stellar-swirl.patch`).
+- The changes in `SOURCE.md`.
