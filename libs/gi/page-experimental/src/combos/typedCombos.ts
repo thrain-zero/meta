@@ -44,6 +44,8 @@ export interface TypedCombo {
   edits?: Record<string, HitEdit | undefined>
   /** The simulated reactions. They only count for the combo they are for. */
   reactions?: ReactionCounts
+  /** What META wrote here for the player, to tell it from their own */
+  picked?: string
 }
 
 export const exampleCombo =

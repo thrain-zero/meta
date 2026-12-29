@@ -35,6 +35,7 @@ import {
   IconButton,
   Typography,
 } from '@mui/material'
+import type { ReactNode } from 'react'
 import { Suspense, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import ArtifactSetConfig, {
@@ -54,7 +55,12 @@ const setKeys = Object.values(setKeysByRarities)
  * Chooses the sets that Optimize may use for a team member. It is the set
  * filter of the Optimize tab, in a simpler form.
  */
-export function ArtifactSetPicker() {
+export function ArtifactSetPicker({
+  children,
+}: {
+  /** Another way to open it */
+  children?: (choice: SetChoice[] | undefined, open: () => void) => ReactNode
+} = {}) {
   const { t } = useTranslation(['shell', 'artifactNames_gen'])
   const {
     teamChar: { optConfigId },
@@ -64,11 +70,15 @@ export function ArtifactSetPicker() {
   const choice = useMemo(() => getSetChoice(artSetExclusion), [artSetExclusion])
   return (
     <>
-      <OptionRow
-        title={t('setPicker.row')}
-        value={<ChoiceSummary choice={choice} />}
-        onClick={() => setOpen(true)}
-      />
+      {children ? (
+        children(choice, () => setOpen(true))
+      ) : (
+        <OptionRow
+          title={t('setPicker.row')}
+          value={<ChoiceSummary choice={choice} />}
+          onClick={() => setOpen(true)}
+        />
+      )}
       <ModalWrapper
         open={open}
         onClose={() => setOpen(false)}

@@ -50,7 +50,16 @@ type Opened<Part> = { part: Part; anchor: HTMLElement }
 type LevelAsc = { level: number; ascension: AscensionKey }
 
 /** Portrait, level, constellation and talents. The last three can be changed. */
-export function MemberHeader({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
+export function MemberHeader({
+  loadoutDatum,
+  children,
+}: {
+  loadoutDatum: LoadoutDatum
+  /** Another look. It gets what opens the editor of a part. */
+  children?: (
+    edit: (part: CharacterCardPart, anchor: HTMLElement) => void
+  ) => ReactNode
+}) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -88,13 +97,17 @@ export function MemberHeader({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
 
   return (
     <>
-      <CharacterCardHeader characterKey={characterKey}>
-        <CharacterCardHeaderContent
-          characterKey={characterKey}
-          tcOverride={!!override}
-          onEdit={(part, anchor) => setOpened({ part, anchor })}
-        />
-      </CharacterCardHeader>
+      {children ? (
+        children((part, anchor) => setOpened({ part, anchor }))
+      ) : (
+        <CharacterCardHeader characterKey={characterKey}>
+          <CharacterCardHeaderContent
+            characterKey={characterKey}
+            tcOverride={!!override}
+            onEdit={(part, anchor) => setOpened({ part, anchor })}
+          />
+        </CharacterCardHeader>
+      )}
       <EditPopover
         opened={opened}
         onClose={close}
@@ -156,7 +169,17 @@ export function MemberHeader({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
 }
 
 /** The weapon in use. A click swaps it, its level and refinement can be changed. */
-export function MemberWeapon({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
+export function MemberWeapon({
+  loadoutDatum,
+  children,
+}: {
+  loadoutDatum: LoadoutDatum
+  /** Another look. Without a weapon, there is only one to choose. */
+  children?: (
+    weapon: IWeapon | undefined,
+    edit: (part: WeaponCardPart, anchor: HTMLElement) => void
+  ) => ReactNode
+}) {
   const database = useDatabase()
   const { data } = useContext(DataContext)
   const {
@@ -197,7 +220,9 @@ export function MemberWeapon({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
     <BuildEditContext.Provider
       value={buildType === 'real' ? buildId : 'equipped'}
     >
-      {weapon ? (
+      {children ? (
+        children(weapon, (part, anchor) => setOpened({ part, anchor }))
+      ) : weapon ? (
         <WeaponFullCardObj
           weapon={weapon}
           bgt="light"
@@ -210,9 +235,9 @@ export function MemberWeapon({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
           onChangeId={swapTo}
         />
       )}
-      {weapon && swapping && (
+      {(weapon || children) && swapping && (
         <Suspense fallback={null}>
-          {isTc ? (
+          {isTc && weapon ? (
             <WeaponSelectionModal
               ascension={weapon.ascension}
               show
@@ -222,7 +247,7 @@ export function MemberWeapon({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
             />
           ) : (
             <WeaponSwapModal
-              weaponId={weapon.id}
+              weaponId={weapon?.id ?? ''}
               weaponTypeKey={weaponTypeKey}
               onChangeId={swapTo}
               show

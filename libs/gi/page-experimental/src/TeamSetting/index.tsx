@@ -28,6 +28,7 @@ import { Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { TeamCombos } from '../combos/TeamCombos'
+import { QuickTeam } from '../quick/QuickTeam'
 import { TeamOptimize } from '../teamOptimize/TeamOptimize'
 import { OptimizeLinks } from './OptimizeLinks'
 import { ResonanceDisplay } from './ResonanceDisplay'
@@ -183,6 +184,7 @@ function TeamEditor({
     onSelect(cKey, charSelectIndex)
   }
 
+  const [showQuick, setShowQuick] = useState(false)
   const [showMultiSelect, setShowMultiSelect] = useState(false)
   const onMultiSelect = (cKeys: (CharacterKey | '')[]) => {
     // Condense character key list so there are no empty team slots between characters
@@ -243,6 +245,11 @@ function TeamEditor({
           loadoutData={loadoutData}
         />
       </Suspense>
+      {showQuick && (
+        <Suspense fallback={null}>
+          <QuickTeam teamId={teamId} onClose={() => setShowQuick(false)} />
+        </Suspense>
+      )}
       {!!characterKeys.length && (
         <TeamOptimize key={teamId} teamId={teamId} teamData={teamData} />
       )}
@@ -265,6 +272,9 @@ function TeamEditor({
               {ts('team.membersHelp')}
             </Typography>
           </Box>
+          <Button color="accent" onClick={() => setShowQuick(true)}>
+            {ts('experimental.quick.open')}
+          </Button>
           <Button
             startIcon={<GroupAddIcon />}
             onClick={() => setShowMultiSelect(true)}

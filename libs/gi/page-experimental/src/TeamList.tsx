@@ -4,10 +4,11 @@ import {
 } from '@genshin-optimizer/common/database-ui'
 import {
   AddIcon,
+  ExpandMoreIcon,
   GroupsIcon,
   UploadIcon,
 } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, useTitle } from '@genshin-optimizer/common/ui'
+import { tokens, useTitle } from '@genshin-optimizer/common/ui'
 import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
 import {
   teamSortKeys,
@@ -25,6 +26,9 @@ import {
   TeamCard,
 } from '@genshin-optimizer/gi/ui'
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Box,
   Button,
@@ -35,7 +39,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -46,6 +50,7 @@ import {
 } from './combos/hooks'
 import { readCombo } from './combos/notation'
 import { exampleCombo } from './combos/typedCombos'
+import { QuickTeam } from './quick/QuickTeam'
 import { teamFilterConfigs, teamSortConfigs, teamSortMap } from './TeamSort'
 
 export function TeamList() {
@@ -58,7 +63,6 @@ export function TeamList() {
     'charNames_gen',
   ])
   const database = useDatabase()
-  const navigate = useNavigate()
   const location = useLocation()
   useTitle()
 
@@ -100,7 +104,9 @@ export function TeamList() {
       {t('shell:teams.import')}
     </Button>
   )
-  const addTeam = () => navigate(`/experimental/${database.teams.new()}`)
+  // A small window for a new team (without `teamId`) or an existing one
+  const [quick, setQuick] = useState<{ teamId?: string }>()
+  const addTeam = () => setQuick({})
   useForgetOldCombos()
 
   return (
@@ -116,12 +122,20 @@ export function TeamList() {
         actions={
           <>
             {importButton}
-            <Button startIcon={<AddIcon />} onClick={addTeam}>
+            <Button color="accent" startIcon={<AddIcon />} onClick={addTeam}>
               {t('shell:teams.add')}
             </Button>
           </>
         }
       />
+      {quick && (
+        <Suspense fallback={null}>
+          <QuickTeam
+            teamId={quick.teamId}
+            onClose={() => setQuick(undefined)}
+          />
+        </Suspense>
+      )}
       <TeamFromCombo />
       {teams.length ? (
         <>
@@ -173,11 +187,7 @@ export function TeamList() {
               renderItem={(teamId) => (
                 <TeamCard
                   teamId={teamId}
-                  onClick={(characterKey) =>
-                    navigate(
-                      `/experimental/${teamId}${characterKey ? `/${characterKey}` : ''}`
-                    )
-                  }
+                  onClick={() => setQuick({ teamId })}
                 />
               )}
             />
@@ -229,61 +239,78 @@ function TeamFromCombo() {
     navigate(`/experimental/${teamId}`)
   }
   return (
-    <CardThemed sx={{ p: 2 }}>
-      <Typography variant="h5" component="h2">
-        {t('experimental.typed.title')}
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
-      >
-        {t('experimental.typed.listDesc')}
-      </Typography>
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-start',
-          gap: 1.5,
-        }}
-      >
-        <TextField
-          multiline
-          label={t('experimental.typed.combo')}
-          placeholder={exampleCombo}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          slotProps={{
-            inputLabel: { shrink: true },
-            htmlInput: { spellCheck: false, autoCapitalize: 'off' },
-          }}
-          sx={{ flex: '1 1 320px', minWidth: 0 }}
-        />
-        <Button color="accent" disabled={!characters.length} onClick={makeTeam}>
-          {t('experimental.typed.makeTeam')}
-        </Button>
-      </Box>
-      {!!text.trim() && (
+    <Accordion
+      disableGutters
+      elevation={0}
+      sx={{
+        bgcolor: 'background.paper',
+        borderRadius: 1.5,
+        border: `1px solid ${tokens.line}`,
+        '&::before': { display: 'none' },
+      }}
+    >
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <Typography variant="h6" component="h2">
+          {t('experimental.typed.title')}
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
+        >
+          {t('experimental.typed.listDesc')}
+        </Typography>
         <Box
           sx={{
             display: 'flex',
             flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: 1,
-            mt: 1.5,
+            alignItems: 'flex-start',
+            gap: 1.5,
           }}
         >
-          {characters.map((key) => (
-            <CharacterAvatar key={key} characterKey={key} size={40} />
-          ))}
-          {!characters.length && (
-            <Typography variant="body2" sx={{ color: 'warning.main' }}>
-              {t('experimental.typed.nobody')}
-            </Typography>
-          )}
+          <TextField
+            multiline
+            label={t('experimental.typed.combo')}
+            placeholder={exampleCombo}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            slotProps={{
+              inputLabel: { shrink: true },
+              htmlInput: { spellCheck: false, autoCapitalize: 'off' },
+            }}
+            sx={{ flex: '1 1 320px', minWidth: 0 }}
+          />
+          <Button
+            color="accent"
+            disabled={!characters.length}
+            onClick={makeTeam}
+          >
+            {t('experimental.typed.makeTeam')}
+          </Button>
         </Box>
-      )}
-    </CardThemed>
+        {!!text.trim() && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 1,
+              mt: 1.5,
+            }}
+          >
+            {characters.map((key) => (
+              <CharacterAvatar key={key} characterKey={key} size={40} />
+            ))}
+            {!characters.length && (
+              <Typography variant="body2" sx={{ color: 'warning.main' }}>
+                {t('experimental.typed.nobody')}
+              </Typography>
+            )}
+          </Box>
+        )}
+      </AccordionDetails>
+    </Accordion>
   )
 }
 

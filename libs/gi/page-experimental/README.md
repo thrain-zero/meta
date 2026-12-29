@@ -71,3 +71,14 @@ combo, everyone's own goal from the Optimize tab counts by percent.
 ## Auto
 
 `src/auto` ticks the conditions that a typed combo fulfils. `conditions.ts` finds everything the team can tick, the simulator plays the combo (see `gcsim/README.md`), and `rules.ts` decides with one line per condition from `characterRules.ts` and `gearRules.ts`. A condition is on when it covers at least half of the damage it can boost. What a combo can't show, such as someone's HP, has an `ask:` rule and stays with the player. `auto.ts` ticks the boxes and makes the warnings. A new condition needs a rule, or a test fails.
+
+## Quick team
+
+`src/quick` is the small window behind "New team", the team cards and "Edit in
+one window": four members with their weapon and sets, and "Auto optimize".
+`pickCombo.ts` chooses the combo: a popular one for exactly this team, or a
+simple one made of what its members do in the popular combos of other teams.
+The player's own combo comes first. `quickTeam.ts` then plays it, ticks the
+conditions (Auto) and runs the team optimize. Nothing is equipped until the
+player says so. The one who attacks the most is the on-field DPS, has the golden
+slot, and moves to the first place, because active character buffs go there.

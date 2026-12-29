@@ -50,11 +50,12 @@ import type {
   TeamResult,
 } from './optimizeTeam'
 import { optimizeTeam } from './optimizeTeam'
+import { isWorn, takenFrom } from './takenFrom'
 
 const round = (value: number) => Math.round(value).toLocaleString('en-US')
 const percent = (gain: number) => Math.abs(gain * 100).toFixed(1)
 
-type Outcome = {
+export type Outcome = {
   result: TeamResult | TeamProblem | 'failed'
   combo: boolean
   /** For whoever has to find out why it failed */
@@ -236,7 +237,7 @@ export function TeamOptimize({
   )
 }
 
-function Progress({ progress }: { progress: TeamProgress }) {
+export function Progress({ progress }: { progress: TeamProgress }) {
   const { t } = useTranslation('shell')
   const nameOf = useCharacterName()
   const { step, done, checking, gain } = progress
@@ -265,19 +266,28 @@ function Progress({ progress }: { progress: TeamProgress }) {
   )
 }
 
-function Result({
+export function Result({
   teamId,
   teamData,
   outcome: { result, combo, error },
+  brief = false,
 }: {
   teamId: string
   teamData?: TeamData
   outcome: Outcome
+  /** Without how the search works */
+  brief?: boolean
 }) {
   const { t } = useTranslation('shell')
   const database = useDatabase()
   const nameOf = useCharacterName()
-  const [equipped, setEquipped] = useState(false)
+  const [equipped, setEquipped] = useState(
+    () => typeof result !== 'string' && isWorn(database, teamId, result)
+  )
+  // As it was before they were equipped
+  const [taken] = useState(() =>
+    typeof result === 'string' ? [] : takenFrom(database, result)
+  )
   if (typeof result === 'string')
     return (
       <Alert severity={result === 'failed' ? 'error' : 'info'}>
@@ -360,7 +370,12 @@ function Result({
               )}
             </Button>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {t('experimental.team.equipHelp')}
+              {taken.length
+                ? t('experimental.team.taken', {
+                    count: taken.reduce((sum, [, count]) => sum + count, 0),
+                    names: names(taken.map(([key]) => key)),
+                  })
+                : t('experimental.team.takenNone')}
             </Typography>
           </Box>
         )}
@@ -380,8 +395,10 @@ function Result({
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns:
-              'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
+            // Two and two in the small window
+            gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${
+              brief ? 440 : 320
+            }px), 1fr))`,
             gap: 1.5,
           }}
         >
@@ -395,14 +412,18 @@ function Result({
           ))}
         </Box>
       )}
-      <Typography
-        variant="body2"
-        sx={{ color: 'text.secondary', maxWidth: '80ch' }}
-      >
-        {t(
-          checked ? 'experimental.team.checked' : 'experimental.team.unchecked'
-        )}
-      </Typography>
+      {!brief && (
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.secondary', maxWidth: '80ch' }}
+        >
+          {t(
+            checked
+              ? 'experimental.team.checked'
+              : 'experimental.team.unchecked'
+          )}
+        </Typography>
+      )}
     </>
   )
 }

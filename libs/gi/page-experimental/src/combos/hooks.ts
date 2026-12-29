@@ -97,45 +97,48 @@ export function useComboMembers(
   const { loadoutData } = useTeam(teamId) ?? { loadoutData: [] }
   // Constellations can change
   useDataManagerValues(database.chars)
-  const members = JSON.stringify(
-    loadoutData.flatMap((loadoutDatum): ComboMember[] => {
-      const teamChar = database.teamChars.get(loadoutDatum?.teamCharId)
-      if (!teamChar) return []
-      const { key, conditional } = teamChar
-      const data = teamData?.[key]?.target
-      const isActive = (name: string) => {
-        if (!name.includes('.')) return !!conditional[key]?.[name]
-        const node: NumNode | undefined = objPathValue(
-          data?.data[0]?.display,
-          name.split('.')
-        )
-        return !!node && !!data && data.get(node).value > 0
-      }
-      return [
-        {
-          key,
-          constellation: database.chars.get(key)?.constellation ?? 0,
-          active: watchedBy(key).filter(isActive),
-          power: Object.fromEntries(
-            sharedReactions.flatMap((name) => {
-              const display = data?.data[0]?.display
-              if (!data || !display?.['reaction']?.[name]) return []
-              const [target] = hitTargets([
-                {
-                  path: ['reaction', name],
-                  count: 1,
-                  reacted: {},
-                },
-              ])
-              const node = customTargetNode(display, target, 'avgHit')
-              return [[name, Math.round(data.get(node).value)]]
-            })
-          ),
-        },
-      ]
-    })
-  )
+  const members = JSON.stringify(comboMembers(database, loadoutData, teamData))
   return useMemo(() => JSON.parse(members), [members])
+}
+
+/** The same without waiting for React, for work in several steps */
+export function comboMembers(
+  database: ArtCharDatabase,
+  loadoutData: (LoadoutDatum | undefined)[],
+  teamData: TeamData | undefined
+): ComboMember[] {
+  return loadoutData.flatMap((loadoutDatum): ComboMember[] => {
+    const teamChar = database.teamChars.get(loadoutDatum?.teamCharId)
+    if (!teamChar) return []
+    const { key, conditional } = teamChar
+    const data = teamData?.[key]?.target
+    const isActive = (name: string) => {
+      if (!name.includes('.')) return !!conditional[key]?.[name]
+      const node: NumNode | undefined = objPathValue(
+        data?.data[0]?.display,
+        name.split('.')
+      )
+      return !!node && !!data && data.get(node).value > 0
+    }
+    return [
+      {
+        key,
+        constellation: database.chars.get(key)?.constellation ?? 0,
+        active: watchedBy(key).filter(isActive),
+        power: Object.fromEntries(
+          sharedReactions.flatMap((name) => {
+            const display = data?.data[0]?.display
+            if (!data || !display?.['reaction']?.[name]) return []
+            const [target] = hitTargets([
+              { path: ['reaction', name], count: 1, reacted: {} },
+            ])
+            const node = customTargetNode(display, target, 'avgHit')
+            return [[name, Math.round(data.get(node).value)]]
+          })
+        ),
+      },
+    ]
+  })
 }
 
 /** Puts characters in the free places of a team */

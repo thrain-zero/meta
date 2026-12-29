@@ -191,7 +191,7 @@ export function AutoConditions({
 /** For a gap in a sentence. `Trans` would drop children. */
 const Show = ({ what }: { what: ReactNode }) => <>{what}</>
 
-function Warnings({ result }: { result: AutoResult }) {
+export function Warnings({ result }: { result: AutoResult }) {
   const { t } = useTranslation('shell')
   const nameOf = useCharacterName()
   const titleOf = useTitle()

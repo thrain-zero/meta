@@ -171,8 +171,7 @@
       "new": "New",
       "equip": "Equip on everyone",
       "equipped": "Equipped",
-      "equipHelp": "Artifacts worn by others are taken from them.",
-      "wrongSets": "You don't have enough artifacts for the sets chosen for {{names}}. Allow more sets under Members and try again.",
+      "wrongSets": "You don't have enough artifacts for the sets chosen for {{names}}. Allow more sets and try again.",
       "missed": "Your artifacts can't reach everything you asked for. This is the closest META found:",
       "missedLimit": "{{reached}} instead of {{minimum}}",
       "missedHelp": "Lower the value under Constraints, or allow more sets and main stats.",
@@ -184,7 +183,10 @@
         "noArtifacts": "No artifact fits the sets and main stats chosen for this team.",
         "noMembers": "Add members to the team first."
       },
-      "failed": "META couldn't finish this search, and your artifacts are unchanged. Untick the effect you changed last, or choose another goal under \"What to raise\". If you report it, send this too: {{error}}"
+      "failed": "META couldn't finish this search, and your artifacts are unchanged. Untick the effect you changed last, or choose another goal under \"What to raise\". If you report it, send this too: {{error}}",
+      "taken_one": "Takes 1 artifact from {{names}}.",
+      "taken_other": "Takes {{count}} artifacts from {{names}}.",
+      "takenNone": "Nobody outside this team loses an artifact."
     },
     "auto": {
       "title": "Effects in this combo",
@@ -257,6 +259,64 @@
         "heal": "Depends on whether the character needs healing.",
         "unknown": "META has no rule for this one yet."
       }
+    },
+    "quick": {
+      "new": "New team",
+      "desc": "Choose characters, weapons and the artifact sets you want, and click any number to change it. Auto optimize does the rest and shows you the result before anything is equipped.",
+      "addCharacter": "Add character",
+      "changeCharacter": "Change character (now {{name}})",
+      "remove": "Remove {{name}}",
+      "weapon": "Weapon",
+      "addWeapon": "Choose a weapon",
+      "sets": "Artifact set",
+      "chooseSets": "Choose artifact sets",
+      "anySet": "Click to choose one",
+      "theory": "Artifacts of a theorycraft build",
+      "level": "Lv. {{level}}",
+      "talents": "Talent levels",
+      "main": "On-field DPS",
+      "mainHelp": "On the field most of the time in this combo",
+      "noArtifacts": "You have no artifacts in META yet. Record your inventory in the game, and META reads them from the video.",
+      "scan": "Scan artifacts",
+      "start": "Auto optimize",
+      "fullPage": "All options",
+      "playing": "Playing the combo to see which effects are active",
+      "effects_zero": "All effects of characters, weapons and artifacts were already set right for this combo.",
+      "effects_one": "META changed 1 effect of characters, weapons and artifacts to fit this combo.",
+      "effects_other": "META changed {{count}} effects of characters, weapons and artifacts to fit this combo.",
+      "noEffects": "META can't simulate this combo, so it left all effects as they were. Check them under \"All options\".",
+      "combo": {
+        "label": "Combo",
+        "title": "What to play",
+        "own": "Your combo {{number}}",
+        "popular": "Popular: {{name}}",
+        "simple": "Simple combo by META",
+        "ownHelp": "This is the combo you typed.",
+        "popularHelp": "A popular combo for this team, from {{source}}.",
+        "simpleHelp": "No guide META knows has a combo for exactly this team, so this one is made of what these characters usually do.",
+        "mainHelp": "{{name}} is on the field the most and comes first in the team, to get the buffs for the active character."
+      },
+      "moves": {
+        "normal_one": "1 Normal Attack",
+        "normal_other": "{{count}} Normal Attacks",
+        "charged": "Charged Attack",
+        "spins_one": "Charged Attack with 1 hit",
+        "spins_other": "Charged Attack with {{count}} hits",
+        "skill": "Skill",
+        "hold": "Skill (hold)",
+        "shortHold": "Skill (short hold)",
+        "otherSkill": "Special Skill",
+        "burst": "Burst",
+        "otherBurst": "Special Burst",
+        "plunge": "Plunge",
+        "dash": "Dash",
+        "sometimes": "{{what}} every other time",
+        "times": "{{what}} ({{times}} times)"
+      },
+      "open": "Edit in one window",
+      "talentsShort": "Talents",
+      "noWeapon_one": "{{names}} has no weapon yet, so the damage is lower than it could be.",
+      "noWeapon_other": "{{names}} have no weapon yet, so the damage is lower than it could be."
     }
   },
   "theme": {
