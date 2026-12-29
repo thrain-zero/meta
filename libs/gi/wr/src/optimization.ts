@@ -548,12 +548,11 @@ function transpose(br: AnyNode, fold: AnyNode, parent: AnyNode): AnyNode {
   }
 
   if (fold.operation === 'threshold') {
+    // Both can be branches themselves, when several members' sets are open
     const [v0, v1, v2, v3] = fold.operands
-    if (v2.operation === 'const' || v3.operation === 'const') {
-      return {
-        operation: 'threshold',
-        operands: [v0, v1, replace(v2) as any, replace(v3) as any],
-      }
+    return {
+      operation: 'threshold',
+      operands: [v0, v1, replace(v2) as any, replace(v3) as any],
     }
   }
   throw new Error(`Unsupported dynamic operand ${fold.operation}`)

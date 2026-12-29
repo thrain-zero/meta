@@ -54,7 +54,12 @@ import { optimizeTeam } from './optimizeTeam'
 const round = (value: number) => Math.round(value).toLocaleString('en-US')
 const percent = (gain: number) => Math.abs(gain * 100).toFixed(1)
 
-type Outcome = { result: TeamResult | TeamProblem | 'failed'; combo: boolean }
+type Outcome = {
+  result: TeamResult | TeamProblem | 'failed'
+  combo: boolean
+  /** For whoever has to find out why it failed */
+  error?: string
+}
 /** Results stay while the player looks at other pages */
 const outcomes: Record<string, Outcome | undefined> = {}
 
@@ -101,8 +106,8 @@ export function TeamOptimize({
     running.current = controller
     setProgress({ step: 'search', done: 0, gain: 0 })
     const databases: Partial<Record<CharacterKey, ArtCharDatabase>> = {}
-    const save = (result: Outcome['result']) => {
-      const outcome = { result, combo: !!goal }
+    const save = (result: Outcome['result'], error?: string) => {
+      const outcome = { result, combo: !!goal, error }
       outcomes[outcomeId] = outcome
       setOutcome(outcome)
     }
@@ -129,7 +134,7 @@ export function TeamOptimize({
       )
     } catch (e) {
       console.error(e)
-      save('failed')
+      save('failed', e instanceof Error ? e.message : String(e))
     } finally {
       if (running.current === controller) {
         running.current = undefined
@@ -263,7 +268,7 @@ function Progress({ progress }: { progress: TeamProgress }) {
 function Result({
   teamId,
   teamData,
-  outcome: { result, combo },
+  outcome: { result, combo, error },
 }: {
   teamId: string
   teamData?: TeamData
@@ -279,7 +284,8 @@ function Result({
         {t(
           result === 'failed'
             ? 'experimental.team.failed'
-            : `experimental.team.problems.${result}`
+            : `experimental.team.problems.${result}`,
+          { error }
         )}
       </Alert>
     )

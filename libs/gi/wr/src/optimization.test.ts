@@ -1,12 +1,14 @@
 import { forEachNodes } from './internal'
 import type { OptNode } from './optimization'
 import { precompute, testing } from './optimization'
-import type { AnyNode, ConstantNode, Data, Info } from './type'
+import type { AnyNode, ConstantNode, Data, Info, StrNode } from './type'
 import {
   constant,
   customRead,
   data,
   dynRead,
+  equal,
+  greaterEqStr,
   infoMut,
   max,
   min,
@@ -107,6 +109,34 @@ describe('optimization', () => {
         (f) => (info ||= f.info)
       )
       expect(info).toBeFalsy()
+    }
+  })
+  test('party buffs that count once, with the sets of several members open', () => {
+    // How many pieces everyone wears isn't known yet
+    const keys = ['a', 'b', 'c']
+    const wearers = inputs.slice(0, 3)
+    const tally = {
+      operation: 'small',
+      operands: wearers.map((worn, i) =>
+        greaterEqStr(worn, 4, constant(keys[i]))
+      ),
+    } as unknown as StrNode
+    const buffs = keys.map((key) => equal(tally, constant(key), 1))
+    const compute = precompute(
+      constantFold(buffs, {}),
+      {},
+      ({ path }) => path[1],
+      1
+    )
+    for (let worn = 0; worn < 8; worn++) {
+      const values = wearers.map((_, i) => (worn & (1 << i) ? 4 : 2))
+      // The first wearer gives the buff
+      const first = values.indexOf(4)
+      expect([
+        ...compute([
+          { values: values as unknown as Record<string, number> },
+        ]).slice(0, 3),
+      ]).toEqual(keys.map((_, i) => (i === first ? 1 : 0)))
     }
   })
   test('data unpacking', () => {

@@ -184,7 +184,7 @@
         "noArtifacts": "No artifact fits the sets and main stats chosen for this team.",
         "noMembers": "Add members to the team first."
       },
-      "failed": "The search stopped because of an error. Try again."
+      "failed": "META couldn't finish this search, and your artifacts are unchanged. Untick the effect you changed last, or choose another goal under \"What to raise\". If you report it, send this too: {{error}}"
     },
     "auto": {
       "title": "Effects in this combo",
