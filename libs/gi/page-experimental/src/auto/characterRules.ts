@@ -225,7 +225,7 @@ export const characterRules: Record<string, string> = {
     afterBurst status:keqing-a4
     afterReact react:electro 10s
     c6Stack hit:N 8s + hit:C 8s + hit:E 8s + hit:Q 8s`,
-  Kinich: `a4Stacks atE status:hunters-experience 2s ~skill
+  Kinich: `a4Stacks atE tag:hunters-experience 2s ~skill
     c2Hit hit:E 6s
     c2FirstHit ask:part`,
   Kirara: 'c6AfterSkillBurst E,Q 15s',
@@ -296,7 +296,7 @@ export const characterRules: Record<string, string> = {
     partyInBurst status:nahida-q
     condA1ActiveInBurst status:nahida-a1 >active`,
   Navia: `a1AfterSkill E 4s
-    skillCharges field:shrapnel peak ~skill
+    skillCharges atE field:shrapnel 3s ~skill
     shotsHit 5=E 3s ~skill
     c4AfterBurstHit hit:Q 8s`,
   Nefer: `burstVeilsAbsorbed atQ cond:veil 3s ~burst
@@ -327,7 +327,7 @@ export const characterRules: Record<string, string> = {
     c6Stacks 1=status:ororon-c6 >active`,
   Prune: `a4Rally active:prune-tolling-rally >active
     lockHomework quest
-    lockRallyReaction swirl=status:prune-tolling-rally & team.react:swirl,team.react:stellarswirl 5s | nonSwirl=status:prune-tolling-rally & team.react 5s
+    lockRallyReaction swirl=active:prune-hex-team-buff + own:prune-hex-self-buff & team.react:stellarswirl 5s >anemo | nonSwirl=own:prune-hex-self-buff >own
     c2Stack status:prune-burst every2s x6
     c6RallyReaction status:prune-c6-active-buff >active`,
   Qiqi: `QiqiA1 status:qiqi-a1 >active
@@ -356,7 +356,7 @@ export const characterRules: Record<string, string> = {
   Sandrone: `a1Decoding atE field:decode:>=501 2s ~skill
     a1Tactics field:a1RefinedTactics ~burst
     a0StellarRadianceSc ${radiance('on')}
-    c1Decoding C 3s,E 3s
+    c1Decoding field:currFagio:=1
     c2Stacks field:c2stacks ~charged`,
   SangonomiyaKokomi: `burst status:kokomiburst
     c6 status:kokomi-c6
@@ -439,8 +439,8 @@ export const characterRules: Record<string, string> = {
   Wriothesley: `a4EdictStacks field:a4Stack
     lockRevelation quest
     lockStellarRadianceSc polestar
-    c1Luster hit:C 5s ~stellarconduct
-    c15Hit hit:stellarconduct 5s ~stellarconduct`,
+    c1Luster hit:C,named:luster 5s ~stellarconduct
+    c15Hit named:normal-5-enhanced 5s ~stellarconduct`,
   Xiangling: `afterChili ask:position
     afterGuobaHit hit:E 6s
     afterPyronado status:xianglingburst`,

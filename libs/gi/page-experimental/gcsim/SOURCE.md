@@ -32,6 +32,8 @@ Changed by META since 2026-12-29:
 - Corrected after the game's text: Flins's Charged Attack in his Skill uses the
   Skill's level (`internal/characters/flins/charge.go`), and the buff of
   Sacrificer's Staff lasts 6 s.
+- `internal/characters/{albedo,klee,venti}`: they count as Hexerei characters for
+  the others. What the Hexerei upgrade changes about themselves is not in here.
 - `internal/characters/anastasya/anastasya.go`: `.anastasya.sealed` and
   `.anastasya.doom` tell a rotation whom she has sealed and can free.
 - `internal/characters/lohen/charge.go`: his Charged Attack hits an enemy right in

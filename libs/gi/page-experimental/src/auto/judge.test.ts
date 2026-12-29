@@ -176,6 +176,22 @@ describe('Auto', () => {
     ).toMatchObject({ state: '1' })
   })
 
+  it('looks at the other state when the first is for nobody here', () => {
+    const rule = 'one=E 20s >geo | other=Q 20s >all'
+    expect(decide(rule, 1, { states: ['one', 'other'] })).toMatchObject({
+      why: 'active',
+      state: 'other',
+    })
+    expect(decide('one=E 20s >geo', 1)).toMatchObject({ why: 'unused' })
+  })
+
+  it('knows hits by their name', () => {
+    expect(decide('named:burst 15s', 1, { receiver: 'all' }).why).toBe('active')
+    expect(decide('named:burst-2 15s', 1, { receiver: 'all' }).why).toBe(
+      'never'
+    )
+  })
+
   it('leaves what it cannot know to the player', () => {
     expect(decide('ask:hp', 0)).toEqual({ why: 'ask', ask: 'hp' })
   })

@@ -1,3 +1,17 @@
+diff --git a/internal/characters/albedo/albedo.go b/internal/characters/albedo/albedo.go
+index 390a15da2..e36e55a26 100644
+--- a/internal/characters/albedo/albedo.go
++++ b/internal/characters/albedo/albedo.go
+@@ -29,6 +29,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 	c.SkillCon = 3
+ 	c.BurstCon = 5
+ 
++	// for the others who count them, what it changes about Albedo is not in here
++	c.IsHexerei = true
++
+ 	w.Character = &c
+ 
+ 	return nil
 diff --git a/internal/characters/anastasya/aimed.go b/internal/characters/anastasya/aimed.go
 new file mode 100644
 index 000000000..e7ecab070
@@ -5186,6 +5200,20 @@ index 000000000..c372bf8f8
 +		9.139,
 +	}
 +)
+diff --git a/internal/characters/klee/klee.go b/internal/characters/klee/klee.go
+index 4d76e8792..fab36005a 100644
+--- a/internal/characters/klee/klee.go
++++ b/internal/characters/klee/klee.go
+@@ -24,6 +24,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 
+ 	c.SetNumCharges(action.ActionSkill, 2)
+ 
++	// for the others who count them, what it changes about Klee is not in here
++	c.IsHexerei = true
++
+ 	w.Character = &c
+ 
+ 	return nil
 diff --git a/internal/characters/linnea/aimed.go b/internal/characters/linnea/aimed.go
 index 7c00a48f1..6b313a8bf 100644
 --- a/internal/characters/linnea/aimed.go
@@ -10469,6 +10497,20 @@ index 000000000..f98c054aa
 +		0.7486,
 +	}
 +)
+diff --git a/internal/characters/venti/venti.go b/internal/characters/venti/venti.go
+index 1154d3419..00a16b123 100644
+--- a/internal/characters/venti/venti.go
++++ b/internal/characters/venti/venti.go
+@@ -27,6 +27,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 	c.BurstCon = 3
+ 	c.SkillCon = 5
+ 
++	// for the others who count them, what it changes about Venti is not in here
++	c.IsHexerei = true
++
+ 	w.Character = &c
+ 
+ 	return nil
 diff --git a/internal/characters/vesna/asc.go b/internal/characters/vesna/asc.go
 new file mode 100644
 index 000000000..3fa449173

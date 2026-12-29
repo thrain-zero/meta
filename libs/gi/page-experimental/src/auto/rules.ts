@@ -8,6 +8,7 @@
  * What happens (needs a time after it):
  *   E Q N C P D, hE and tE (hold and tap)
  *   hit, hit:N+C, hit:E.hydro, hit:any.ele, hit:lunarcharged
+ *   named:normal-5, hits by the start of the simulator's name for them
  *   react, react:vaporize, react:electro, react:swirl-pyro, react:lunar
  *   heal healed hp drain bond shieldmade nsburst points moondrift particle
  *   construct, in and out (coming in and leaving)
@@ -119,7 +120,7 @@ interface Option {
 
 const receivers = new Set(['own', 'active', 'both', 'others', 'all', 'next'])
 const happenings = new Set(
-  'E Q N C P D hE tE hit react heal healed hp drain bond shieldmade nsburst points moondrift particle construct in out'.split(
+  'E Q N C P D hE tE hit named react heal healed hp drain bond shieldmade nsburst points moondrift particle construct in out'.split(
     ' '
   )
 )
@@ -419,6 +420,13 @@ export class Combo {
         return ([, k, , , element, talent]) =>
           k === 'd' && hits(String(element), String(talent))
       }
+      case 'named':
+        return ([, k, , name]) =>
+          k === 'd' &&
+          String(name)
+            .toLowerCase()
+            .replace(/[^a-z\d]+/g, '-')
+            .startsWith(arg)
       case 'react': {
         const names = reactionGroups[arg] ?? [arg]
         return ([, k, , name]) =>
@@ -893,8 +901,8 @@ export function judge(
   let best: Verdict = { why: 'never', share: 0 }
   for (const option of readRule(rule)) {
     if (option.ask) {
-      if (best.why !== 'active') return { why: 'ask', ask: option.ask }
-      continue
+      if (best.why === 'unused') return best
+      return { why: 'ask', ask: option.ask }
     }
     if (option.absorb) {
       const state = combo.absorbed(owner, option.absorb, states)
@@ -910,14 +918,18 @@ export function judge(
       atHit
     )
     const found = { share, ...(to !== undefined && { to }) }
-    if (unused) return { ...found, why: 'unused' }
+    if (unused) {
+      // Another state may be for somebody else
+      if (best.why === 'never') best = { ...found, why: 'unused' }
+      continue
+    }
     if (share >= option.from)
       return {
         ...found,
         why: 'active',
         state: option.state ?? nearest(states, value, option.nth),
       }
-    if (best.why !== 'active' && share >= ('share' in best ? best.share : 0))
+    if (share >= ('share' in best ? best.share : 0))
       best = { ...found, why: share >= 0.005 ? 'partly' : 'never' }
   }
   return best
