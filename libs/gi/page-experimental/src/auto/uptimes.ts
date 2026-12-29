@@ -64,6 +64,7 @@ function scaleOf(states: string[]): ((state: string) => number) | undefined {
     : undefined
 }
 type Scale = ReturnType<typeof scaleOf>
+const isState = (state?: string): state is string => !!state
 /** How different the hits of a group are, times their damage */
 function mixed(states: Map<string, number>, scale: Scale): number {
   if (states.size < 2) return 0
@@ -123,13 +124,15 @@ export function uptimesOf(
         of[i] !== undefined && of[i] !== box ? sum + damage : sum,
       0
     )
+    // Which ones there are can depend on another box, as with Navia's shots
+    const every = [...new Set([...states, box, ...of])].filter(isState)
     return different > allDamage * negligible
       ? [
           {
             condition: { owner, path: [...path] as [string, string], box },
             of,
-            scale: scaleOf(states),
-            choices: ['', ...states],
+            scale: scaleOf(every),
+            choices: ['', ...every],
             weight: one.from === 'set' && !one.set?.worn ? unwornWeight : 1,
           },
         ]

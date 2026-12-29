@@ -66,6 +66,9 @@ describe('the rules of Auto', () => {
   })
 
   it('can read them all, and only picks states that exist', () => {
+    // Every shard gives two more shots to choose from
+    for (const shots of ['7', '9', '11'])
+      conditions.get('Navia.shotsHit')?.add(shots)
     const wrong = Object.entries(everyRule).flatMap(([owner, rules]) =>
       Object.entries(rules).flatMap(([name, rule]) => {
         watchedFor(rule)

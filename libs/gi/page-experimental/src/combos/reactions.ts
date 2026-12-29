@@ -184,12 +184,11 @@ export function metaHits(
   const known = hitNames[character]?.[name] ?? everyonesHits[name]
   if (!known && talent.startsWith('reaction-'))
     return { names: [talent.replace('-', '.')], section: 'reaction' }
-  return {
-    names: (known?.split(', ') ?? []).map((name) =>
-      name.replace('{ele}', element).replace('{Ele}', capitalized(element))
-    ),
-    section: sections[talent],
-  }
+  const names = (known?.split(', ') ?? []).map((name) =>
+    name.replace('{ele}', element).replace('{Ele}', capitalized(element))
+  )
+  // An attack whose damage is a Lunar or Stellar reaction
+  return { names, section: sections[talent] ?? names[0]?.split('.')[0] }
 }
 
 /** Which hits Vaporize, Melt, Spread or Aggravate, in META's names */
@@ -199,6 +198,8 @@ export function amplifiedHits(hits: SimHit[], team: CharacterKey[]): Amplified {
   for (const { by, name, element, talent, count, reacted } of hits) {
     // Anemo and Geo never do, also when a part of the same attack does
     if (element === 'anemo' || element === 'geo') continue
+    // Neither does damage that is a Lunar or Stellar reaction itself
+    if (/^reaction-(lunar|stellar)/.test(talent ?? '')) continue
     const character = team[by]
     const own = (sums[character] ??= {})
     const { names, section } = metaHits(character, { name, element, talent })

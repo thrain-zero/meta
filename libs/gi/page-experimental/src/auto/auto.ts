@@ -57,7 +57,9 @@ export function judgeAll(
   watched: string[],
   id = '',
   /** Asks for the damage with the boxes as decided */
-  fieldBuffs?: (judged: Judged[]) => FieldBuffs | undefined
+  fieldBuffs?: (judged: Judged[]) => FieldBuffs | undefined,
+  /** The boxes that show when the others are as decided */
+  shown?: (judged: Judged[]) => Set<string>
 ): Omit<AutoResult, 'withoutPlunges'> {
   const combo = new Combo(
     timeline,
@@ -65,7 +67,7 @@ export function judgeAll(
     watched,
     members.map((key) => getCharEle(key))
   )
-  const judged = conditions.map((condition): Judged => {
+  let judged = conditions.map((condition): Judged => {
     const { path, place, states, forTeam, boosts, atHit } = condition
     const rule = ruleOf(...path) ?? 'ask:unknown'
     const verdict: Verdict =
@@ -83,6 +85,19 @@ export function judgeAll(
       ...(to !== undefined && to !== combo.main && { goesTo: members[to] }),
     }
   })
+  // An effect can need another one that is active too rarely for a tick. Then
+  // it counts for the hits that have both, but its own box doesn't stay ticked.
+  while (shown) {
+    const boxes = shown(judged)
+    const behind = (one: Judged) =>
+      one.verdict.why === 'active' && !boxes.has(one.id)
+    if (!judged.some(behind)) break
+    judged = judged.map((one) => {
+      if (!behind(one)) return one
+      const { state: _, ...verdict } = one.verdict as { state?: string }
+      return { ...one, verdict: { ...verdict, why: 'behind' } as Verdict }
+    })
+  }
   return {
     judged,
     warnings: warningsFor(judged, members, combo.main),
@@ -124,6 +139,9 @@ const stateOf = ({ verdict }: Judged) =>
 
 const settled = (one: Judged) =>
   one.verdict.why === 'ask' ? [] : { ...one, state: stateOf(one) }
+/** The same, with everything ticked that is active at least now and then */
+const everActive = (one: Judged) =>
+  one.verdict.why === 'partly' ? { ...one, state: one.states[0] } : settled(one)
 
 /** Plays the combo and decides every condition. Changes nothing yet. */
 export async function judgeCombo(
@@ -171,15 +189,25 @@ export async function judgeCombo(
   const id = comboId(turns, team, seconds)
   const field = (judged: Judged[]) =>
     fieldBuffs(decided(database, teamId, judged.flatMap(settled)), teamId)
-  let result = judgeAll(conditions, members, timeline, watched, id, field)
+  const shown = (judged: Judged[]) =>
+    new Set(
+      teamConditions(
+        decided(database, teamId, judged.flatMap(settled)),
+        teamId,
+        members
+      ).map(({ id }) => id)
+    )
+  const judgeIn = (timeline: Timeline) =>
+    judgeAll(conditions, members, timeline, watched, id, field, shown)
+  let result = judgeIn(timeline)
   const played = withoutPlunges ? turns.map(withoutPlunge) : turns
-  while (reveal(decided(database, teamId, result.judged.flatMap(settled)))) {
+  while (reveal(decided(database, teamId, result.judged.flatMap(everActive)))) {
     const wanted = watchedIn(conditions)
     if (wanted.length > watched.length) {
       watched = wanted
       timeline = (await play(played)) ?? timeline
     }
-    result = judgeAll(conditions, members, timeline, watched, id, field)
+    result = judgeIn(timeline)
   }
   return { ...result, withoutPlunges }
 }

@@ -5,6 +5,7 @@ import { characterFinder, readCombo } from './notation'
 import {
   amplifiedHits,
   amplifiedShares,
+  metaHits,
   ownReactions,
   possibleReactions,
   reactionRequest,
@@ -114,6 +115,19 @@ describe('amplifiedHits', () => {
       )
     })
     expect(wrong).toEqual([])
+  })
+  it('tells attacks that are a Stellar or Lunar reaction from the others', () => {
+    const talent = 'reaction-stellarconduct'
+    const fist = { name: 'Normal 5 (Enhanced) (Stellar-Conduct)', talent }
+    expect(metaHits('Wriothesley', { ...fist, element: 'cryo' })).toEqual({
+      names: ['passive1.hit5'],
+      section: 'passive1',
+    })
+    const reaction = { name: 'stellarconduct', element: 'cryo', talent }
+    expect(metaHits('Wriothesley', reaction)).toEqual({
+      names: ['reaction.stellarconduct'],
+      section: 'reaction',
+    })
   })
   it('gives the reactions of an attack to its hits', () => {
     const hit = { by: 0, element: 'pyro', talent: 'charged' }

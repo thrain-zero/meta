@@ -244,7 +244,8 @@
         "always": "Active for all the damage it can boost.",
         "active": "Active for {{percent}}% of the damage it can boost.",
         "average": "The number is the average over the combo.",
-        "partly": "Active for only {{percent}}% of the damage it can boost.",
+        "behind": "Active for {{percent}}% of the damage it can boost. Its box only shows while another effect has a tick, and that one is active too rarely for one.",
+          "partly": "Active for only {{percent}}% of the damage it can boost.",
         "elsewhere": "Goes to {{name}} instead of your main damage dealer.",
         "never": "Doesn't happen in this combo.",
         "unused": "This combo has no damage that it could boost."

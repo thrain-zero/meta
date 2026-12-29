@@ -1,5 +1,5 @@
 import type { Judged } from './auto'
-import { warningsFor } from './auto'
+import { judgeAll, warningsFor, watchedIn } from './auto'
 import type { Timeline, TimelineEvent } from './rules'
 import { Combo, everyRule, judge, watchedFor } from './rules'
 
@@ -183,6 +183,57 @@ describe('Auto', () => {
       state: 'other',
     })
     expect(decide('one=E 20s >geo', 1)).toMatchObject({ why: 'unused' })
+  })
+
+  it('counts an effect whose box hides behind one without a tick', () => {
+    // "After the Skill or Burst, for 15 seconds"
+    const condition = {
+      id: 'one',
+      owner: 'Kirara',
+      place: 0,
+      from: 'character',
+      path: ['Kirara', 'c6AfterSkillBurst'],
+      states: ['on'],
+      forTeam: true,
+      boosts: [],
+      atHit: false,
+    } as unknown as Judged
+    const play = (shown: string[]) =>
+      judgeAll(
+        [condition],
+        ['Kirara', 'Xiangling', 'Anastasya'],
+        timeline(),
+        watchedIn([condition]),
+        '',
+        undefined,
+        () => new Set(shown)
+      )
+    expect(play(['one']).judged[0].verdict).toMatchObject({
+      why: 'active',
+      state: 'on',
+    })
+    const { judged, uptimes } = play([])
+    expect(judged[0].verdict).toMatchObject({ why: 'behind' })
+    expect(judged[0].verdict).not.toHaveProperty('state')
+    // The combo still counts it
+    expect(uptimes?.conditions).toMatchObject([{ box: '' }])
+  })
+
+  it('knows how many there were just before the attack used them', () => {
+    const states = ['1', '2', '3', '4']
+    const more = [0, 20 * second].flatMap((start): TimelineEvent[] => [
+      [start + 5, 'w', 0, 0, 2],
+      // More while aiming, and none after the shot
+      [start + 15, 'w', 0, 0, 4],
+      [start + 20, 'w', 0, 0, 0],
+    ])
+    const state = (rule: string) => {
+      const verdict = decide(`${rule} ~skill`, 0, { states, more })
+      return 'state' in verdict ? verdict.state : undefined
+    }
+    expect(state('attaken field:shards')).toBe('4')
+    expect(state('atE field:shards 3s')).toBe('2')
+    expect(state('field:shards')).toBeUndefined()
   })
 
   it('knows hits by their name', () => {

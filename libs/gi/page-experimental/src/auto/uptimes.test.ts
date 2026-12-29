@@ -77,6 +77,42 @@ describe('The uptime of effects', () => {
     expect(part('constellation6', 'dmg')).toBeCloseTo(10 / 21, 2)
   })
 
+  it('knows states that only show with another box', () => {
+    const path = ['Navia', 'shotsHit'] as const
+    const watched = watchedFor(ruleOf(...path)!).map((line) => `0 ${line}`)
+    const field = watched.indexOf('0 field shrapnel')
+    const shot = (start: number, shards: number): TimelineEvent[] => [
+      [start, 'a', 0, 'skill', 0],
+      [start + 5, 'w', 0, field, shards],
+      [start + 10, 'd', 0, 'Rosula Shardshot', 'geo', 'skill', 1000, ''],
+      [start + 10, 'w', 0, field, 0],
+    ]
+    const played = new Combo(
+      {
+        starts: [0, 20 * second],
+        end: 40 * second,
+        costs: [60],
+        events: [0, 20 * second].flatMap((start): TimelineEvent[] => [
+          [start, 's', 0, 0],
+          ...shot(start + second, 6),
+          ...shot(start + 10 * second, 0),
+        ]),
+      },
+      1,
+      watched,
+      ['geo']
+    )
+    // Without shards in META, there are only 5 to choose from
+    const one = judged(played, path, {
+      states: ['1', '2', '3', '4', '5'],
+      boosts: ['skill'],
+      forTeam: false,
+    })
+    const { conditions, members } = uptimesOf(played, [one], ['Navia'], 'x')!
+    expect(conditions[0].box).toBe('11')
+    expect(members.Navia!.cases.flat().sort()).toEqual(['11', '5'])
+  })
+
   it('leaves out what is always or never active', () => {
     const played = combo(5)
     const always = judged(played, thrillingTales, { boosts: ['normal'] })

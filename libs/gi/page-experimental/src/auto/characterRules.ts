@@ -295,9 +295,9 @@ export const characterRules: Record<string, string> = {
     c4Count 1=status:nahida-e
     partyInBurst status:nahida-q
     condA1ActiveInBurst status:nahida-a1 >active`,
-  Navia: `a1AfterSkill E 4s
-    skillCharges atE field:shrapnel 3s ~skill
-    shotsHit 5=E 3s ~skill
+  Navia: `a1AfterSkill named:rosula 4s
+    skillCharges attaken field:shrapnel ~skill | atE field:shrapnel 3s ~skill
+    shotsHit 11=attaken field:shrapnel:>=3 ~skill | 9=attaken field:shrapnel:>=2 ~skill | 7=attaken field:shrapnel:>=1 ~skill | 5=E 3s ~skill
     c4AfterBurstHit hit:Q 8s`,
   Nefer: `burstVeilsAbsorbed atQ cond:veil 3s ~burst
     a1VeilStacks cond:veil

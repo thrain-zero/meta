@@ -22,7 +22,8 @@
  * More about time:
  *   6s how long, x3 at most 3 stacks, /1 once a second, n4 after 4 times,
  *   every2s a stack each 2 seconds, decay loses them as slowly, from5 only
- *   after 5 seconds, atQ the value when the Burst is used, over50 minus 50,
+ *   after 5 seconds, atQ the value when the Burst is used, attaken just before
+ *   the attack takes its stats, over50 minus 50,
  *   peak the most it reaches in a rotation, first the first stack at once, zero
  *   no stacks count as well, for conditions with a state "0"
  * Together: `a,b` either, `a & b` both, `a + b` added up,
@@ -463,7 +464,9 @@ export class Combo {
   private partAt(part: Part, owner: number, hit: Hit): number | undefined {
     const { sources, at } = part
     let value: number | undefined
-    if (at) {
+    if (at?.includes('taken'))
+      value = this.stateAt(sources[0], owner, { ...hit, frame: hit.frame - 1 })
+    else if (at) {
       const uses = this.changes(`at ${at} ${owner}`, () =>
         at
           .flatMap((kind) =>
@@ -876,7 +879,7 @@ export type Verdict =
   | {
       /** Undefined turns it off */
       state?: string
-      why: 'active' | 'partly' | 'never' | 'unused'
+      why: 'active' | 'partly' | 'never' | 'unused' | 'behind'
       share: number
       to?: number
     }

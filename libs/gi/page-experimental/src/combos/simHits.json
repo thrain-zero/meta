@@ -8,6 +8,12 @@
     "Normal 1": "normal.1",
     "Normal 2": "normal.2"
   },
+  "Albedo": {
+    "Abiogenesis: Solar Isotoma (Initial)": "skill.dmg",
+    "Abiogenesis: Solar Isotoma (Tick)": "skill.blossom",
+    "Rite of Progeniture: Tectonic Tide": "burst.dmg",
+    "Rite of Progeniture: Tectonic Tide (Blossom)": "burst.blossom"
+  },
   "Alhaitham": {
     "Charge 0": "charged.dmg",
     "Charge 1": "charged.dmg",
@@ -59,20 +65,51 @@
   },
   "Anastasya": {
     "Doom 1": "burst.doom1Dmg",
+    "Doom 1 (Stellar-Conduct)": "burst.doom1StellarconductDmg",
+    "Doom 1 (Stellar-Swirl)": "burst.doom1StellarswirlDmg",
+    "Doom 2 (Stellar-Conduct)": "burst.doom2StellarconductDmg",
+    "Doom 2 (Stellar-Swirl)": "burst.doom2StellarswirlDmg",
+    "Doom 3 (C6) (Stellar-Conduct)": "constellation6.doom3StellarconductDmg",
+    "Doom 3 (C6) (Stellar-Swirl)": "constellation6.doom3StellarswirlDmg",
+    "Doom 3 (Stellar-Conduct)": "burst.doom3StellarconductDmg",
+    "Doom 3 (Stellar-Swirl)": "burst.doom3StellarswirlDmg",
     "Fully-Charged Aimed Shot": "charged.aimedCharged",
     "Normal 0": "normal.0, skill.spear1Dmg",
+    "Normal 0 (Stellar-Conduct)": "skill.spear1StellarconductDmg",
+    "Normal 0 (Stellar-Swirl)": "skill.spear1StellarswirlDmg",
     "Normal 1": "normal.1, skill.spear2Dmg, skill.spear2RadianceDmg",
+    "Normal 1 (Stellar-Conduct)": "skill.spear2StellarconductDmg",
+    "Normal 1 (Stellar-Swirl)": "skill.spear2StellarswirlDmg",
     "Normal 2": "normal.2, skill.spear3Dmg",
+    "Normal 2 (Stellar-Conduct)": "skill.spear3StellarconductDmg",
+    "Normal 2 (Stellar-Swirl)": "skill.spear3StellarswirlDmg",
     "Normal 3": "normal.3, skill.spear4Dmg, skill.spear4RadianceDmg",
+    "Normal 3 (Stellar-Conduct)": "skill.spear4StellarconductDmg",
+    "Normal 3 (Stellar-Swirl)": "skill.spear4StellarswirlDmg",
     "Normal 4": "normal.4, skill.spear5Dmg, skill.spear5RadianceDmg",
+    "Normal 4 (Stellar-Conduct)": "skill.spear5StellarconductDmg",
+    "Normal 4 (Stellar-Swirl)": "skill.spear5StellarswirlDmg",
     "Palestar Crown": "skill.crownDmg, skill.crownRadianceDmg",
+    "Palestar Crown (Burst) (Stellar-Conduct)": "burst.crownExtraStellarconductDmg",
+    "Palestar Crown (Burst) (Stellar-Swirl)": "burst.crownExtraStellarswirlDmg",
+    "Palestar Crown (Stellar-Conduct)": "skill.crownStellarconductDmg",
+    "Palestar Crown (Stellar-Swirl)": "skill.crownStellarswirlDmg",
     "Polestar's Divine Judgment (Hold)": "skill.holdDmg",
     "Polestar's Divine Judgment (Tap)": "skill.tapDmg",
-    "To the New World": "burst.newWorldDmg"
+    "The Evernight Yields to Dawn (Stellar-Conduct)": "burst.evernightStellarconductDmg",
+    "The Evernight Yields to Dawn (Stellar-Swirl)": "burst.evernightStellarswirlDmg",
+    "To the New World": "burst.newWorldDmg",
+    "Triumph (C6) (Stellar-Conduct)": "constellation6.triumphStellarconductDmg",
+    "Triumph (C6) (Stellar-Swirl)": "constellation6.triumphStellarswirlDmg",
+    "Triumph (Stellar-Conduct)": "burst.triumphStellarconductDmg",
+    "Triumph (Stellar-Swirl)": "burst.triumphStellarswirlDmg"
   },
   "AratakiItto": {
+    "Arataki Kesagiri Combo Slash": "charged.akSlash",
+    "Arataki Kesagiri Final Slash": "charged.akFinal",
     "High Plunge": "plunging.high",
     "Low Plunge": "plunging.low",
+    "Masatsu Zetsugi: Akaushi Burst!": "skill.dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
@@ -175,6 +212,8 @@
     "Burning Shadowhunt Shell (electro)": "passive2.electro",
     "Burning Shadowhunt Shell (hydro)": "passive2.hydro",
     "Burning Shadowhunt Shell (pyro)": "passive2.pyro",
+    "Fully-Charged Aimed Shot": "charged.fullyAimed",
+    "Galesplitting Soulseeker Shell": "burst.galeSplittingDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
@@ -184,11 +223,14 @@
     "Radiant Soulseeker Shell (electro)": "burst.radiantDmg_electro",
     "Radiant Soulseeker Shell (hydro)": "burst.radiantDmg_hydro",
     "Radiant Soulseeker Shell (pyro)": "burst.radiantDmg_pyro",
+    "Shadowhunt Shell": "skill.shellDmg",
     "Shining Shadowhunt Shell (C2)": "constellation2.{ele}",
     "Shining Shadowhunt Shell (cryo)": "skill.shiningShellDmg_cryo",
     "Shining Shadowhunt Shell (electro)": "skill.shiningShellDmg_electro",
     "Shining Shadowhunt Shell (hydro)": "skill.shiningShellDmg_hydro",
-    "Shining Shadowhunt Shell (pyro)": "skill.shiningShellDmg_pyro"
+    "Shining Shadowhunt Shell (pyro)": "skill.shiningShellDmg_pyro",
+    "Soulseeker Shell": "burst.shellDmg",
+    "Spirit Reins, Shadow Hunt": "skill.activationDmg"
   },
   "Chevreuse": {
     "Explosive Grenade": "burst.grenadeDmg",
@@ -202,6 +244,18 @@
     "Short-Range Rapid Interdiction Fire [Overcharged]": "skill.ballDmg",
     "Sniper Induced Explosion (C2)": "constellation2.dmg",
     "Surging Blade (chevreuse)": "skill.bladeDmg"
+  },
+  "Chiori": {
+    "Fluttering Hasode (Kinu)": "constellation2.dollDmg",
+    "Fluttering Hasode (Seize the Moment)": "passive1.dollDmg",
+    "Fluttering Hasode (Tamato - Construct)": "skill.turretDmg",
+    "Fluttering Hasode (Tamato)": "skill.turretDmg",
+    "Fluttering Hasode (Upward Sweep)": "skill.sweepDmg",
+    "Hiyoku: Twin Blades": "burst.bloomDmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3"
   },
   "Chongyun": {
     "Chongyun C1": "constellation1.dmg",
@@ -227,10 +281,12 @@
     "Spiritvessel Skull DMG (C4)": "constellation4.dmg"
   },
   "Clorinde": {
+    "Charge": "charged.dmg",
     "Glimbright Shade (C6)": "constellation6.dmg",
     "Impale the Night (0% BoL)": "skill.thrust1Dmg",
     "Impale the Night (100%+ BoL)": "skill.thrust3Dmg",
     "Last Lightfall": "burst.skillDmg",
+    "Nightwatch Shade (C1)": "constellation1.dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
@@ -259,6 +315,10 @@
   "Columbina": {
     "Burst": "burst.skillDmg",
     "Charge Attack": "charged.dmg",
+    "Gravity Interference (Lunar-Bloom)": "skill.lunarbloomDmg",
+    "Gravity Interference (Lunar-Charged)": "skill.lunarchargedDmg",
+    "Gravity Interference (Lunar-Crystallize)": "skill.lunarcrystallizeDmg",
+    "Moondew Cleanse": "charged.dewDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
@@ -267,6 +327,7 @@
   },
   "Cyno": {
     "Duststalker Bolt": "passive1.boltDmg",
+    "Duststalker Bolt (Stellar-Conduct)": "passive1.boltStellarDmg",
     "High Plunge": "plunging.high, burst.plunging_high",
     "High Plunge (Pactsworn Pathclearer)": "plunging.high",
     "Low Plunge (Pactsworn Pathclearer)": "plunging.low",
@@ -282,6 +343,7 @@
     "Pactsworn Pathclearer 4": "burst.normal_4",
     "Pactsworn Pathclearer Charge": "burst.charged",
     "Raiment: Just Scales (C6)": "passive1.boltDmg",
+    "Raiment: Just Scales (C6) (Stellar-Conduct)": "passive1.boltStellarDmg",
     "Secret Rite: Chasmic Soulfarer": "skill.skillDmg"
   },
   "Dahlia": {
@@ -294,6 +356,7 @@
   },
   "Danica": {
     "Burst": "burst.hit1Dmg, burst.hit234Dmg, burst.hit5Dmg",
+    "Burst (Stellar-Conduct)": "burst.hit1StellarconductDmg, burst.hit5StellarconductDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
@@ -397,7 +460,9 @@
   },
   "Eula": {
     "Glacial Illumination (Initial)": "burst.dmg",
+    "Glacial Illumination (Lightfall)": "burst.lightFallSwordNew",
     "High Plunge": "plunging.high",
+    "Icetide (Lightfall)": "passive1.shatteredLightfallSword",
     "Icetide Vortex": "skill.press",
     "Icetide Vortex (Hold)": "skill.hold",
     "Icetide Vortex (Icewhirl)": "skill.icewhirl",
@@ -408,10 +473,19 @@
     "Normal 3": "normal.3",
     "Normal 4": "normal.4"
   },
+  "Faruzan": {
+    "Fully-Charged Aimed Shot": "charged.aimedCharged",
+    "Fully-Charged Aimed Shot (Hurricane Arrow)": "charged.aimedCharged",
+    "Pressurized Collapse": "skill.vortexDmg",
+    "The Wind's Secret Ways": "burst.dmg",
+    "Wind Realm of Nasamjnin": "skill.skillDmg"
+  },
   "Fischl": {
     "Evernight Raven (C6)": "constellation6.ozActiveCharDmg",
     "Fully-Charged Aimed Shot": "charged.aimedCharged",
+    "Gaze of the Deep (C1)": "constellation1.dmg",
     "Her Pilgrimage of Bleak (C4)": "constellation4.burstAdditionalDmg",
+    "Midnight Phantasmagoria": "burst.dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
@@ -424,7 +498,9 @@
   },
   "Flins": {
     "Charge": "charged.dmg, skill.ca",
+    "Cometh the Night (Final)": "burst.finalLunarDmg",
     "Cometh the Night (Initial)": "burst.skillDmg",
+    "Cometh the Night (Mid)": "burst.middleLunarDmg",
     "Normal 0": "normal.0",
     "Normal 0 (Skill)": "skill.na1",
     "Normal 1": "normal.1",
@@ -435,7 +511,9 @@
     "Normal 3 (Skill)": "skill.na4",
     "Normal 4": "normal.4",
     "Normal 4 (Skill)": "skill.na5",
-    "Northland Spearstorm": "skill.spearDmg"
+    "Northland Spearstorm": "skill.spearDmg",
+    "The Devil's Wall (C2)": "constellation2.dmg",
+    "Thunderous Symphony": "burst.thunderDmg, burst.thunderAddlDmg"
   },
   "Freminet": {
     "High Plunge": "plunging.high",
@@ -449,6 +527,10 @@
     "Pressurized Floe: Shattering Pressure (Cryo Lvl 1)": "skill.level1CryoDmg",
     "Pressurized Floe: Shattering Pressure (Cryo Lvl 2)": "skill.level2CryoDmg",
     "Pressurized Floe: Shattering Pressure (Cryo Lvl 3)": "skill.level3CryoDmg",
+    "Pressurized Floe: Shattering Pressure (Physical Lvl 1)": "skill.level1PhysDmg",
+    "Pressurized Floe: Shattering Pressure (Physical Lvl 2)": "skill.level2PhysDmg",
+    "Pressurized Floe: Shattering Pressure (Physical Lvl 3)": "skill.level3PhysDmg",
+    "Pressurized Floe: Shattering Pressure (Physical Lvl 4)": "skill.level4Dmg",
     "Pressurized Floe: Spiritbreath Thorn": "skill.thornDmg",
     "Pressurized Floe: Upward Thrust": "skill.thrustDmg",
     "Shadowhunter's Ambush": "burst.dmg"
@@ -491,6 +573,12 @@
     "Normal 3": "normal.3",
     "Normal 4": "normal.4"
   },
+  "Gorou": {
+    "Crystal Collapse": "burst.crystalCollapse",
+    "Fully-Charged Aimed Shot": "charged.fully",
+    "Inuzaka All-Round Defense": "skill.dmg",
+    "Juuga: Forward Unto Victory": "burst.dmg"
+  },
   "HuTao": {
     "Blood Blossom": "skill.dmg",
     "Charge Attack": "charged.dmg",
@@ -514,30 +602,54 @@
     "Thunderbolt Rush": "skill.skillDmg"
   },
   "Ifa": {
+    "Charge Attack": "charged.dmg",
+    "Compound Sedation Field": "burst.skillDmg",
     "Low Plunge Attack": "plunging.low",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
-    "Sedation Mark": "burst.{ele}"
+    "Sedation Mark": "burst.{ele}",
+    "Tonic Shot": "skill.tonicDmg",
+    "Tonic Shot C6": "constellation6.dmg"
+  },
+  "Illuga": {
+    "Aedon C2 Hit": "constellation2.dmg",
+    "Charge": "charged.dmg",
+    "Dawnbearing Songbird (Hold)": "skill.holdDmg",
+    "Dawnbearing Songbird (Tap)": "skill.pressDmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2, normal.3",
+    "Normal 3": "normal.4",
+    "Shadowless Reflection": "burst.skillDmg"
   },
   "Ineffa": {
+    "A Dawning Morn for You (C6)": "constellation6.dmg",
     "Birgitta": "skill.birgittaDmg",
+    "Birgitta (A1)": "passive1.dmg",
     "Cleaning Mode: Carrier Frequency": "skill.skillDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2, normal.3",
     "Normal 3": "normal.4",
+    "Punishment Edit (C2)": "constellation2.dmg",
     "Supreme Instruction: Cyclonic Exterminator": "burst.skillDmg"
   },
   "Jahoda": {
+    "Filled Treasure Flask": "skill.filledDmg",
+    "Hidden Aces: Seven Tools of the Hunter": "burst.dmg",
     "Meowball": "skill.meowDmg{Ele}",
     "Meowball (C1)": "skill.meowDmg{Ele}",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
-    "Purrsonal Coordinated Assistance Robot DMG": "burst.robotDmg{Ele}"
+    "Purrsonal Coordinated Assistance Robot DMG": "burst.robotDmg{Ele}",
+    "Unfilled Treasure Flask": "skill.unfilledDmg"
   },
   "Jean": {
+    "Dandelion Breeze": "burst.dmg",
+    "Dandelion Breeze (In/Out)": "burst.enterExitDmg",
+    "Gale Blade": "skill.dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
@@ -549,11 +661,19 @@
     "Normal 0": "normal.0",
     "Normal 1": "normal.1, normal.2",
     "Normal 2": "normal.3",
-    "Normal 3": "normal.4"
+    "Normal 3": "normal.4",
+    "This Time, I've Gotta Win": "constellation6.dmg",
+    "Time to Get Serious!": "burst.skillDmg",
+    "Turbo Twirly (Independent)": "skill.independentDmg",
+    "Turbo Twirly (Mounted)": "skill.rideDmg"
   },
   "KaedeharaKazuha": {
+    "Chihayaburu (Hold)": "skill.hold",
+    "Chihayaburu (Press)": "skill.press",
     "High Plunge": "plunging.high",
+    "Kazuha Slash": "burst.dmg",
     "Kazuha Slash (Absorb DoT)": "burst.absorb",
+    "Kazuha Slash (DoT)": "burst.dot",
     "Low Plunge": "plunging.low",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
@@ -695,6 +815,8 @@
     "Thundergrass Mark (C4)": "constellation4.markDmg"
   },
   "LanYan": {
+    "Feathermoon Ring": "skill.ringDmg",
+    "Feathermoon Ring (C1)": "skill.ringDmg",
     "Feathermoon Ring (C1) (cryo)": "passive1.cryo",
     "Feathermoon Ring (C1) (electro)": "passive1.electro",
     "Feathermoon Ring (C1) (hydro)": "passive1.hydro",
@@ -705,6 +827,7 @@
     "Feathermoon Ring (pyro)": "passive1.pyro",
     "High Plunge": "plunging.high",
     "Low Plunge": "plunging.low",
+    "Lustrous Moonrise": "burst.dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1, normal.2",
     "Normal 2": "normal.3, normal.4",
@@ -713,11 +836,14 @@
   "Lauma": {
     "Charge Attack": "charged.dmg",
     "Frostgrove Sanctuary": "skill.frostgroveDmg",
+    "Frostgrove Sanctuary C6": "constellation6.dmg1",
     "Hymn of Eternal Rest (Hold)": "skill.hold1Dmg",
+    "Hymn of Eternal Rest (Hold) (Lunar-Bloom)": "skill.hold2Dmg",
     "Hymn of Hunting (Press)": "skill.pressDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
-    "Normal 2": "normal.2"
+    "Normal 2": "normal.2",
+    "Normal C6 Pale Hymn": "constellation6.dmg2"
   },
   "Layla": {
     "Nights of Formal Focus": "skill.skillDmg",
@@ -726,6 +852,16 @@
     "Normal 2": "normal.2",
     "Shooting Star": "skill.starDmg",
     "Starlight Slug": "burst.slugDmg"
+  },
+  "Linnea": {
+    "Fully-Charged Aimed Shot": "charged.fullyAimed",
+    "Lumi Heavy Overdrive Hammer": "skill.hammerDmg",
+    "Lumi Million Ton Crush": "skill.crushDmg",
+    "Lumi Pound-Pound Pummeler 1": "skill.pummelerDmg",
+    "Lumi Pound-Pound Pummeler 2": "skill.pummelerDmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2"
   },
   "Lisa": {
     "Charge Attack": "charged.dmg",
@@ -758,14 +894,18 @@
     "Normal 4 (Masterstroke)": "skill.4, skill.5"
   },
   "Lynette": {
+    "Bogglecat Box": "burst.boxDmg",
     "Charge 0": "charged.dmg1",
     "Charge 1": "charged.dmg2",
+    "Enigmatic Feint": "skill.thrustDmg",
     "High Plunge": "plunging.high",
     "Low Plunge": "plunging.low",
+    "Magic Trick: Astonishing Shift": "burst.dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2, normal.3",
     "Normal 3": "normal.4",
+    "Surging Blade (lynette)": "skill.bladeDmg",
     "Vivid Shot": "burst.shotDmg"
   },
   "Lyney": {
@@ -821,7 +961,8 @@
     "Skill (Hold)": "skill.holdDmg",
     "Skill (Press)": "skill.tapDmg",
     "Skill Pulse": "skill.steadyDmg",
-    "Special Charge": "charged.detonationDmg"
+    "Special Charge": "charged.detonationDmg",
+    "Special Charge (Stellar-Conduct)": "charged.detonationStellarDmg"
   },
   "Mona": {
     "Charge Attack": "charged.dmg",
@@ -856,6 +997,17 @@
     "Tri-Karma Purification": "skill.karmaDmg",
     "Tri-Karma Purification: Karmic Oblivion": "constellation6.dmg"
   },
+  "Navia": {
+    "As the Sunlit Sky's Singing Salute": "burst.skillDmg",
+    "Cannon Fire Support": "burst.supportDmg",
+    "Cannon Fire Support (C2)": "burst.supportDmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3",
+    "Rosula Shardshot": "skill.totalShardDmg",
+    "Surging Blade": "skill.bladeDmg"
+  },
   "Nefer": {
     "Charge Attack": "charged.dmg",
     "Normal 0": "normal.0",
@@ -864,6 +1016,10 @@
     "Normal 3": "normal.3",
     "Phantasm Performance (Nefer 1)": "skill.nefer1Dmg",
     "Phantasm Performance (Nefer 2)": "skill.nefer2Dmg",
+    "Phantasm Performance (Shade 1)": "skill.shade1Dmg",
+    "Phantasm Performance (Shade 2)": "skill.shade2Dmg",
+    "Phantasm Performance (Shade 3)": "skill.shade3Dmg",
+    "Phantasm Performance (Shade C6)": "constellation6.dmg",
     "Sacred Vow: True Eye's Phantasm (Hit 1)": "burst.hit1",
     "Sacred Vow: True Eye's Phantasm (Hit 2)": "burst.hit2",
     "Senet Strategy: Dance of a Thousand Nights": "skill.skillDmg"
@@ -902,16 +1058,47 @@
     "Whirling Steps 0": "skill.whirl1Dmg",
     "Whirling Steps 1": "skill.whirl2Dmg"
   },
+  "Ningguang": {
+    "Charge (Left)": "charged.baseDmg",
+    "Charge (Right)": "charged.baseDmg",
+    "Charge (Twirl)": "charged.baseDmg",
+    "Charge Gem (Left)": "charged.jadeDmg",
+    "Charge Gem (Right)": "charged.jadeDmg",
+    "Charge Gem (Twirl)": "charged.jadeDmg",
+    "Jade Screen": "skill.dmg",
+    "Normal (Left)": "normal.0",
+    "Normal (Right)": "normal.0",
+    "Normal (Twirl)": "normal.0",
+    "Normal 0": "normal.0",
+    "Starshatter": "burst.gemDmg",
+    "Starshatter (Jade Screen Gems)": "burst.gemDmg"
+  },
+  "Noelle": {
+    "Breastplate": "skill.dmg",
+    "Breastplate (C4)": "constellation4.dmg",
+    "Sweeping Time (Burst)": "burst.burstDmg",
+    "Sweeping Time (Skill)": "burst.skillDmg"
+  },
   "Odette": {
     "\"Plume\" Dance Move": "skill.plumeDmg",
+    "\"Plume\" Dance Move (Stellar Swirl)": "skill.plumeStellarswirlDmg",
+    "\"Plume\" Dance Move (Stellar-Conduct)": "skill.plumeStellarconductDmg",
     "\"Wing\" Dance Move": "skill.wingDmg",
+    "\"Wing\" Dance Move (Stellar Swirl)": "skill.wingStellarswirlDmg",
+    "\"Wing\" Dance Move (Stellar-Conduct)": "skill.wingStellarconductDmg",
     "Adagio: Phantom Night Dancers": "skill.skillDmg",
     "Coda at Dawn's Tolling": "skill.codaDotDmg",
+    "Coda at Dawn's Tolling (Stellar Swirl)": "skill.codaStellarswirlDmg",
+    "Coda at Dawn's Tolling (Stellar-Conduct)": "skill.codaStellarconductDmg",
+    "Daybreak Finale (C1) (Stellar Swirl)": "constellation1.stellarswirl_dmg",
+    "Daybreak Finale (C1) (Stellar-Conduct)": "constellation1.stellarconduct_dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2, normal.3",
     "Normal 3": "normal.4",
     "Normal 4": "normal.5",
+    "Odette C4 (Stellar Swirl)": "constellation4.stellarswirl_dmg",
+    "Odette C4 (Stellar-Conduct)": "constellation4.stellarconduct_dmg",
     "Presto: Bluebird Finale (Final)": "burst.finalDmg",
     "Presto: Bluebird Finale (Slash)": "burst.slashDmg"
   },
@@ -929,13 +1116,18 @@
   "Prune": {
     "Banehunter Oathhammer (A1)": "passive1.{ele}Dmg",
     "Banehunter Oathhammer Ricochet (C4)": "constellation4.{ele}Dmg",
+    "Charge Attack": "charged.dmg",
     "Clang Clang! Witch-tribution Comes! DMG": "skill.clang{ele}Dmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
-    "Normal 2": "normal.2"
+    "Normal 2": "normal.2",
+    "Ring-A-Ding-Ding! Hexhunter Chime DMG": "skill.ringDmg",
+    "The Bell Tolls! The Hunt Is On!": "burst.skillDmg",
+    "Witchlure Bell": "burst.bellDmg"
   },
   "Qiqi": {
     "Fortune-Preserving Talisman": "burst.dmg",
+    "Fortune-Preserving Talisman (Stellar-Conduct)": "burst.stellarDmg",
     "Herald of Frost: Coordinated Attack": "skill.frostCoordDmg",
     "Herald of Frost: Initial Damage": "skill.castDmg",
     "Herald of Frost: Skill Damage": "skill.tickDmg",
@@ -1000,13 +1192,23 @@
   "Sandrone": {
     "Bombardment": "burst.bombardDmg",
     "Condensed Beam": "charged.beamDmg",
+    "Condensed Beam (Stellar-Conduct)": "charged.beamStellarDmg",
+    "Condensed Beam (Stellar-Swirl)": "charged.beamSsDmg",
     "Condensed Cluster Beam (C6)": "constellation6.dmg",
+    "Condensed Cluster Beam (C6) (Stellar-Conduct)": "constellation6.dmg2",
+    "Condensed Cluster Beam (C6) (Stellar-Swirl)": "constellation6.ssDmg",
     "Convective Inhibition Ray": "burst.rayDmg",
+    "Convective Inhibition Ray (Stellar-Conduct)": "burst.rayStellarDmg",
+    "Convective Inhibition Ray (Stellar-Swirl)": "burst.raySsDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
+    "Power Overdrive": "charged.overdriveDmg",
     "Prism Shot": "skill.prismDmg1, skill.prismDmg2",
+    "Prism Shot (Stellar-Conduct)": "skill.prismStellarDmg",
+    "Prism Shot (Stellar-Swirl)": "skill.prismSsDmg",
     "Prismatic Resonance Cannon (C4)": "constellation4.dmg",
+    "Prismatic Resonance Cannon (C4) (Stellar-Swirl)": "constellation4.ssDmg",
     "Sweeping Fire": "charged.sweepDmg"
   },
   "SangonomiyaKokomi": {
@@ -1017,6 +1219,20 @@
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2"
+  },
+  "Sayu": {
+    "Fuufuu Whirlwind (Kick Hold)": "skill.kickHoldDmg",
+    "Fuufuu Whirlwind (Kick Press)": "skill.kickPressDmg",
+    "Fuufuu Whirlwind Elemental (Elemental Kick Hold)": "skill.eleKickDmg",
+    "Fuufuu Windwheel (DoT Hold)": "skill.wheelDmg",
+    "Fuufuu Windwheel (DoT Press)": "skill.wheelDmg",
+    "Fuufuu Windwheel Elemental (Elemental DoT Hold)": "skill.eleWheelDmg",
+    "Muji-Muji Daruma": "burst.darumaDmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3",
+    "Yoohoo Art: Mujina Flurry": "burst.pressDmg"
   },
   "Sethos": {
     "Ancient Rite: Thunderous Roar of Sand": "skill.dmg",
@@ -1040,6 +1256,10 @@
     "Spring Spirit Summoning (Press)": "skill.press"
   },
   "ShikanoinHeizou": {
+    "Charge Attack": "charged.dmg",
+    "Fudou Style Vacuum Slugger": "burst.slugger_dmg",
+    "Heartstopper Strike": "skill.dmg",
+    "Heartstopper Strike (Max Stacks)": "skill.dmg",
     "High Plunge": "plunging.high",
     "Low Plunge": "plunging.low",
     "Normal 0": "normal.0",
@@ -1080,6 +1300,12 @@
     "Normal 3": "normal.3",
     "Normal 4": "normal.4"
   },
+  "Sucrose": {
+    "Astable Anemohypostasis Creation-6308": "skill.press",
+    "Charge Attack": "charged.dmg",
+    "Forbidden Creation-Isomer 75/Type II": "burst.dot",
+    "Forbidden Creation-Isomer 75/Type II (Absorb)": "burst.{ele}"
+  },
   "Tartaglia": {
     "Charged Attack 0": "skill.charged1",
     "Charged Attack 1": "skill.charged2",
@@ -1119,10 +1345,25 @@
     "Tanglevine Shaft": "burst.primaryDmg",
     "Vijnana-Phala Mine": "skill.dmg"
   },
+  "TravelerAnemo": {
+    "Gust Surge": "burst.dmg",
+    "Gust Surge (Absorbed)": "burst.absorb",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3",
+    "Normal 4": "normal.4"
+  },
   "TravelerCryo": {
     "Charge 0": "charged.dmg1",
+    "Charge 0 (Stellar Swirl)": "lockedPassive.stellarswirlDmg1",
+    "Charge 0 (Stellar-Conduct)": "lockedPassive.stellarconductDmg1",
     "Charge 1": "charged.dmg2",
+    "Charge 1 (Stellar Swirl)": "lockedPassive.stellarswirlDmg2",
+    "Charge 1 (Stellar-Conduct)": "lockedPassive.stellarconductDmg2",
     "Frostbound Javelin": "burst.javelinDmg",
+    "Frostbound Javelin (Stellar Swirl)": "burst.javelinStellarswirlDmg",
+    "Frostbound Javelin (Stellar-Conduct)": "burst.javelinStellarconductDmg",
     "Frostpierce Star": "skill.crystalDmg",
     "High Plunge": "plunging.high",
     "Ice Fog Piercer": "skill.skillDmg",
@@ -1159,9 +1400,14 @@
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
     "Normal 3": "normal.3",
-    "Normal 4": "normal.4"
+    "Normal 4": "normal.4",
+    "Rockcore Meltdown": "constellation2.dmg",
+    "Starfell Sword": "skill.dmg",
+    "Wake of Earth": "burst.dmg"
   },
   "TravelerHydro": {
+    "Charge 0": "charged.dmg1",
+    "Charge 1": "charged.dmg2",
     "Dewdrop (Hold)": "skill.dewdropDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
@@ -1219,27 +1465,59 @@
   },
   "Varka": {
     "Azure Devour": "skill.azure1, skill.azure2, constellation1.azure1, constellation1.azure2",
+    "Charge": "charged.dmg1, charged.dmg2",
     "Four Winds' Ascension": "skill.fourWind1, skill.fourWind2, constellation1.fourWind1, constellation1.fourWind2",
     "Normal 0": "normal.na1",
     "Normal 1": "normal.na21, normal.na22",
     "Normal 2": "normal.na31, normal.na32",
     "Normal 3": "normal.na41, normal.na42",
     "Normal 4": "normal.na51, normal.na52",
+    "Northwind Avatar": "burst.dmg1, burst.dmg2",
     "Sturm und Drang Charge": "skill.ca1, skill.ca2",
     "Sturm und Drang Normal 0": "skill.na1",
     "Sturm und Drang Normal 1": "skill.na21, skill.na22",
     "Sturm und Drang Normal 2": "skill.na31, skill.na32",
     "Sturm und Drang Normal 3": "skill.na41, skill.na42",
-    "Sturm und Drang Normal 4": "skill.na51, skill.na52"
+    "Sturm und Drang Normal 4": "skill.na51, skill.na52",
+    "Varka C2": "constellation2.dmg",
+    "Windbound Execution": "skill.skillDmg"
+  },
+  "Venti": {
+    "Fully-Charged Aimed Shot": "charged.fully",
+    "Fully-Charged Aimed Shot (C1)": "constellation1.fully",
+    "Normal 0": "normal.0, normal.hex0",
+    "Normal 1": "normal.1, normal.hex1",
+    "Normal 2": "normal.2, normal.hex2",
+    "Normal 3": "normal.3, normal.hex3",
+    "Normal 4": "normal.4, normal.hex4",
+    "Normal 5": "normal.5, normal.hex5",
+    "Skyward Sonnett (Hold)": "skill.hold",
+    "Skyward Sonnett (Press)": "skill.press, constellation2.dmg",
+    "Wind's Grand Ode": "burst.base",
+    "Wind's Grand Ode (Absorbed)": "burst.absorb"
   },
   "Vesna": {
     "Charge Attack": "charged.dmg",
+    "For the Tsaritsa! Spirit Blade": "burst.spiritDmg",
+    "For the Tsaritsa! Spirit Blade (Stellar-Swirl)": "burst.spiritStellarswirlDmg",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
     "Normal 3": "normal.3",
     "Normal 4": "normal.4",
-    "Normal 5": "normal.5"
+    "Normal 5": "normal.5",
+    "Wind Pinion": "skill.windPinionDmg",
+    "Windborne Sword Lv. 1": "skill.sword1Dmg",
+    "Windborne Sword Lv. 2": "skill.sword2Dmg",
+    "Windborne Sword Lv. 2 Spirit Blade": "skill.sword2SpiritDmg",
+    "Windborne Sword Lv. 2 Spirit Blade (Stellar-Swirl)": "skill.sword2SpiritStellarswirlDmg",
+    "Windborne Sword Lv. 3 Spirit Blade": "skill.sword3SpiritDmg",
+    "Windborne Sword Lv. 3 Spirit Blade (Stellar-Swirl)": "skill.sword3SpiritStellarswirlDmg",
+    "Windborne Sword Lv. 3 Spirit Blade Final Hit": "skill.sword3SpiritFinalDmg",
+    "Windborne Sword Lv. 3 Spirit Blade Final Hit (Stellar-Swirl)": "skill.sword3SpiritFinalStellarswirlDmg",
+    "Windborne Sword: Transpose (C6)": "constellation6.transposeDmg",
+    "Windborne Sword: Transpose Spirit Blade (C6)": "constellation6.swordDmg",
+    "Windborne Sword: Transpose Spirit Blade (C6) (Stellar-Swirl)": "constellation6.swordStellarswirlDmg"
   },
   "Vodyanitsa": {
     "Charge Attack": "charged.dmg",
@@ -1251,21 +1529,41 @@
     "Rechitativ: Sonorous Dawn": "skill.skillDmg",
     "Sink With Thee": "burst.skillDmg"
   },
-  "Wriothesley": {
+  "Wanderer": {
     "Charge Attack": "charged.dmg",
+    "Charge Attack (Windfavored)": "charged.dmg",
+    "Hanega: Song of the Wind": "skill.dmg",
+    "Kyougen: Five Ceremonial Plays": "burst.dmg",
+    "Kyougen: Five Ceremonial Plays (Windfavored)": "burst.dmg",
+    "Normal 0": "normal.0",
+    "Normal 0 (Windfavored)": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 1 (Windfavored)": "normal.1",
+    "Normal 2": "normal.2",
+    "Normal 2 (Windfavored)": "normal.2",
+    "Shugen: The Curtains’ Melancholic Sway": "constellation6.0, constellation6.1, constellation6.2"
+  },
+  "Wriothesley": {
+    "Charge Attack": "charged.dmg, charged.rebukeDmg, passive1.lusterDmg",
     "Darkgold Wolfbite": "burst.skillDmg",
     "High Plunge": "plunging.high",
     "Low Plunge": "plunging.low",
+    "Luster: Vaulting Fist (C6) (Stellar-Conduct)": "constellation6.lusterDmg",
+    "Luster: Vaulting Fist (Stellar-Conduct)": "passive1.lusterDmg",
+    "Normal 0": "normal.0",
     "Normal 1": "normal.0",
     "Normal 1 (Enhanced)": "skill.enhanced_0",
     "Normal 2": "normal.1",
     "Normal 2 (Enhanced)": "skill.enhanced_1",
     "Normal 3": "normal.2",
     "Normal 3 (Enhanced)": "skill.enhanced_2, passive1.hit3",
+    "Normal 3 (Enhanced) (Stellar-Conduct)": "passive1.hit3",
     "Normal 4": "normal.3",
     "Normal 4 (Enhanced)": "skill.enhanced_3",
     "Normal 5": "normal.4",
     "Normal 5 (Enhanced)": "skill.enhanced_4, passive1.hit5, constellation6.hit5",
+    "Normal 5 (Enhanced) (C6) (Stellar-Conduct)": "constellation6.hit5",
+    "Normal 5 (Enhanced) (Stellar-Conduct)": "passive1.hit5",
     "Rebuke: Vaulting Fist": "charged.rebukeDmg, passive1.lusterDmg",
     "Rebuke: Vaulting Fist (C6)": "constellation6.icicleDmg, constellation6.lusterDmg",
     "Surging Blade": "burst.bladeDmg"
@@ -1285,11 +1583,40 @@
     "Pyronado Hit 2": "burst.dmg2",
     "Pyronado Hit 3": "burst.dmg3"
   },
-  "Xilonen": {
+  "Xianyun": {
+    "Charge Attack": "charged.dmg",
+    "Driftcloud Wave (1 Leaps)": "skill.firstLeapDmg",
+    "Driftcloud Wave (2 Leaps)": "skill.secondLeapDmg",
+    "Driftcloud Wave (3 Leaps)": "skill.thirdLeapDmg",
+    "Skyladder": "skill.trailDmg",
+    "Stars Gather at Dusk (Initial)": "burst.instantDmg",
+    "Starwicker": "burst.coordinatedDmg"
+  },
+  "Xiao": {
     "High Plunge": "plunging.high",
+    "Lemniscatic Wind Cycling": "skill.press",
+    "Low Plunge": "plunging.low",
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
-    "Normal 2": "normal.2"
+    "Normal 2": "normal.2",
+    "Normal 3": "normal.3",
+    "Normal 4": "normal.4",
+    "Normal 5": "normal.5"
+  },
+  "Xilonen": {
+    "Blade Roller 0": "normal.ns0",
+    "Blade Roller 1": "normal.ns1",
+    "Blade Roller 2": "normal.ns2",
+    "Blade Roller 3": "normal.ns3",
+    "Charge": "charged.dmg",
+    "Follow-Up Beat": "burst.beatDmg",
+    "High Plunge": "plunging.high, plunging.ns_high",
+    "Low Plunge": "plunging.low, plunging.ns_low",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2",
+    "Ocelotlicue Point!": "burst.skillDmg",
+    "Yohual's Scratch": "skill.rushDmg"
   },
   "Xingqiu": {
     "Guhua Sword: Fatal Rainscreen 0": "skill.press1",
@@ -1320,9 +1647,11 @@
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
-    "Sesshou Sakura Tick": "skill.dmg1, skill.dmg2, skill.dmg3, skill.dmg4",
+    "Sesshou Sakura (Stellar-Conduct)": "lockedPassive.dmg",
+    "Sesshou Sakura Tick": "skill.dmg1, skill.dmg2, skill.dmg3, skill.dmg4, lockedPassive.dmg1, lockedPassive.dmg2, lockedPassive.dmg3, lockedPassive.dmg4",
     "Tenko Thunderbolt": "burst.tenkoDmg",
-    "Yae A1": "passive1.dmg"
+    "Yae A1": "passive1.dmg",
+    "Yae A1 (Stellar-Conduct)": "passive1.stellarDmg"
   },
   "Yanfei": {
     "Blazing Eye (A4)": "passive2.dmg, passive2.probabilistic_dmg",
@@ -1375,11 +1704,49 @@
     "Normal 3": "normal.3",
     "Normal 4": "normal.4"
   },
+  "YumemizukiMizuki": {
+    "Aisa Utamakura Pilgrimage": "skill.skillDmg",
+    "Anraku Secret Spring Therapy": "burst.skillDmg",
+    "Dreamdrifter (Stellar Swirl)": "lockedPassive.skillContSsDmg",
+    "Dreamdrifter Continuous Attack": "skill.contDmg, lockedPassive.skillContDmg",
+    "Mizuki C1 (Anemo)": "constellation1.dmg",
+    "Mizuki C1 (Stellar Swirl)": "constellation1.ssDmg",
+    "Munen Shockwave": "burst.shockwaveDmg"
+  },
+  "YunJin": {
+    "Charge": "charged.dmg",
+    "Cliffbreaker's Banner": "burst.dmg",
+    "Normal 0": "normal.0",
+    "Normal 1": "normal.1",
+    "Normal 2": "normal.2, normal.3",
+    "Normal 3": "normal.4, normal.5",
+    "Normal 4": "normal.6",
+    "Opening Flourish (Level 1)": "skill.dmg1",
+    "Opening Flourish (Level 2)": "skill.dmg2",
+    "Opening Flourish (Press)": "skill.dmg"
+  },
   "Zhongli": {
     "Normal 0": "normal.0",
     "Normal 1": "normal.1",
     "Normal 2": "normal.2",
     "Normal 3": "normal.3",
-    "Normal 4": "normal.4"
+    "Normal 4": "normal.4",
+    "Normal 5": "normal.5",
+    "Planet Befall": "burst.dmg",
+    "Stone Stele (Hold)": "skill.holdDMG",
+    "Stone Stele (Initial)": "skill.stele",
+    "Stone Stele (Tick)": "skill.resonance"
+  },
+  "Zibai": {
+    "Burst": "burst.skill1Dmg",
+    "Burst (Lunar-Crystallize)": "burst.skill2Dmg",
+    "Charge": "charged.dmg, skill.shiftCaDmg",
+    "Normal 0": "normal.0, skill.shift1Dmg",
+    "Normal 1": "normal.1, skill.shift2Dmg",
+    "Normal 2": "normal.2, skill.shift3Dmg",
+    "Normal 3": "normal.3, skill.shift4Dmg",
+    "Normal 4 (Lunar-Crystallize)": "skill.shift4GleamDmg",
+    "Spirit Steed's Stride": "skill.stride1Dmg",
+    "Spirit Steed's Stride (Lunar-Crystallize)": "skill.stride2Dmg"
   }
 }

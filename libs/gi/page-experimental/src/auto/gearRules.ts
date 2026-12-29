@@ -305,8 +305,8 @@ export const gearRules: Record<string, string> = {
   VourukashasGlow: 'set4 ask:damage',
 
   resonance: `ShatteringIce on=aura:cryo+frozen @75 | half=aura:cryo+frozen @25
-    EnduringRock shielded >active
-    EnduringRockHit shielded 15s >all
+    EnduringRock flag:geo-res:=1 >active
+    EnduringRockHit flag:geo-res:=1 15s >all
     SprawlingCanopy2ele team.react:burning,team.react:quicken,team.react:bloom,team.react:lunarbloom 6s >all
     SprawlingCanopy3ele team.react:aggravate,team.react:spread,team.react:hyperbloom,team.react:burgeon 6s >all`,
   reaction: `superconduct team.react:superconduct 12s >all
