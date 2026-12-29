@@ -54,7 +54,7 @@ export function useCountReactions(
         const counts = await countReactions(request)
         const failedAgain =
           reactions?.id === request.id && counts.failed === 'load'
-        if (!failedAgain) store.setReactions(teamId, id, counts)
+        if (!failedAgain) store.setSimulated(teamId, id, { reactions: counts })
       }
     }, 500)
     return () => clearTimeout(timer)

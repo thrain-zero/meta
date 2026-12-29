@@ -67,6 +67,18 @@ export function reactionRequest(
   }
 }
 
+/** For what depends on nothing but the combo and who plays it */
+export function comboId(
+  turns: TypedTurn[],
+  team: SimMember[],
+  seconds: number
+): string | undefined {
+  // Places in the team don't matter
+  const members = [...team].sort((a, b) => (a.key < b.key ? -1 : 1))
+  const config = simConfig(turns, members, seconds)
+  return config && `${simVersion}.${hash(config)}`
+}
+
 function hash(text: string): string {
   let hash = 0x811c9dc5
   for (let i = 0; i < text.length; i++)
@@ -164,6 +176,22 @@ const sections: Partial<Record<string, string>> = {
 const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1)
 
+/** The hits in META that an attack of the simulator is, and their section */
+export function metaHits(
+  character: CharacterKey,
+  { name, element, talent = '' }: Pick<SimHit, 'name' | 'element' | 'talent'>
+): { names: string[]; section?: string } {
+  const known = hitNames[character]?.[name] ?? everyonesHits[name]
+  if (!known && talent.startsWith('reaction-'))
+    return { names: [talent.replace('-', '.')], section: 'reaction' }
+  return {
+    names: (known?.split(', ') ?? []).map((name) =>
+      name.replace('{ele}', element).replace('{Ele}', capitalized(element))
+    ),
+    section: sections[talent],
+  }
+}
+
 /** Which hits Vaporize, Melt, Spread or Aggravate, in META's names */
 export function amplifiedHits(hits: SimHit[], team: CharacterKey[]): Amplified {
   type Sum = { count: number } & Shares
@@ -173,11 +201,7 @@ export function amplifiedHits(hits: SimHit[], team: CharacterKey[]): Amplified {
     if (element === 'anemo' || element === 'geo') continue
     const character = team[by]
     const own = (sums[character] ??= {})
-    const known = hitNames[character]?.[name] ?? everyonesHits[name]
-    const names = (known?.split(', ') ?? []).map((name) =>
-      name.replace('{ele}', element).replace('{Ele}', capitalized(element))
-    )
-    const section = sections[talent ?? '']
+    const { names, section } = metaHits(character, { name, element, talent })
     for (const name of section ? [...names, section] : names) {
       const sum = (own[name] ??= { count: 0 })
       sum.count += count

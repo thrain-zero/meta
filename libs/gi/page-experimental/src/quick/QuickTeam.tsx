@@ -40,6 +40,7 @@ import { readCombo } from '../combos/notation'
 import type { TeamCombo } from '../combos/teamCombos'
 import { loadTeamCombos, popularCombos } from '../combos/teamCombos'
 import { useCharacterName } from '../combos/useCharacterName'
+import { GoalNotice } from '../teamOptimize/GoalNotice'
 import type { Outcome } from '../teamOptimize/TeamOptimize'
 import { Progress, Result } from '../teamOptimize/TeamOptimize'
 import { isWorn } from '../teamOptimize/takenFrom'
@@ -371,6 +372,15 @@ function Content({
             )
           )}
         </Box>
+        {!step && (
+          <Box sx={{ mt: 2, '&:empty': { display: 'none' } }}>
+            <GoalNotice
+              teamId={teamId}
+              teamData={teamData}
+              main={choice?.main}
+            />
+          </Box>
+        )}
         <BringInventory />
         {hasArtifacts && !!unarmed.length && (
           <Alert severity="info" sx={{ mt: 2 }}>

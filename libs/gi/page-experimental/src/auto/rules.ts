@@ -250,7 +250,7 @@ const talents: Record<string, string> = {
   Q: 'burst',
 }
 
-interface Hit {
+export interface Hit {
   frame: number
   who: number
   name: string
@@ -617,6 +617,52 @@ export class Combo {
     return this.active(last)
   }
 
+  private gets(hit: Hit, owner: number, receiver: Receiver): boolean {
+    return (
+      receiver === 'all' ||
+      (receiver === 'own' && hit.who === owner) ||
+      (receiver === 'others' && hit.who !== owner) ||
+      (receiver === 'active' && hit.who === this.active(hit.frame)) ||
+      (receiver === 'next' && hit.who === this.main) ||
+      (hit.who !== owner && this.elements[hit.who] === receiver)
+    )
+  }
+
+  /**
+   * The state of a condition for one hit, '' when it is off. undefined when
+   * it doesn't matter to this hit.
+   */
+  stateFor(
+    hit: Hit,
+    options: Option[],
+    owner: number,
+    states: string[],
+    more: { receiver: Receiver; boosts: string[] }
+  ): string | undefined {
+    let matters = false
+    for (const option of options) {
+      const receiver = option.receiver ?? more.receiver
+      const boosts = option.boosts ?? more.boosts
+      if (boosts.length && !boosts.some((what) => isBoosted(hit, what)))
+        continue
+      if (!this.gets(hit, owner, receiver)) {
+        // The buff stays on the field when the main damage dealer leaves it
+        if (receiver === 'active' && hit.who === this.main) matters = true
+        continue
+      }
+      matters = true
+      const value = this.valueAt(option, owner, hit)
+      if (value === undefined) continue
+      if (
+        receiver === 'next' &&
+        this.next(option.sum[0][0][0], owner, hit.frame) !== this.main
+      )
+        continue
+      return option.state ?? nearest(states, value, option.nth)
+    }
+    return matters ? '' : undefined
+  }
+
   /** What an option comes to, over the damage it could make stronger */
   measure(
     option: Option,
@@ -625,14 +671,7 @@ export class Combo {
     boosts: string[]
   ): Measured {
     const all = this.hits.filter(({ frame }) => frame >= this.from)
-    const gets = (hit: Hit) =>
-      receiver === 'all' ||
-      (receiver === 'own' && hit.who === owner) ||
-      (receiver === 'others' && hit.who !== owner) ||
-      (receiver === 'active' && hit.who === this.active(hit.frame)) ||
-      (receiver === 'next' && hit.who === this.main) ||
-      (hit.who !== owner && this.elements[hit.who] === receiver)
-    const theirs = all.filter(gets)
+    const theirs = all.filter((hit) => this.gets(hit, owner, receiver))
     let relevant = theirs.filter(
       (hit) => !boosts.length || boosts.some((what) => isBoosted(hit, what))
     )

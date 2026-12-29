@@ -1,7 +1,9 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { getConstraints, setConstraints } from '../combos/trialDatabase'
 import type { TypedCombo } from '../combos/typedCombos'
+import { otherGoals } from '../teamOptimize/otherGoals'
 import { isOwn, placePicked, putFirst, setMember, setupOf } from './quickTeam'
 
 const newTeam = (database: ArtCharDatabase, ...keys: CharacterKey[]) => {
@@ -18,7 +20,13 @@ describe('members of a quick team', () => {
   let database: ArtCharDatabase
   beforeEach(() => {
     database = new ArtCharDatabase(1, new SandboxStorage())
+    const stored = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+    })
   })
+  afterEach(() => vi.unstubAllGlobals())
   it('come, go and change places', () => {
     const teamId = newTeam(database, 'Furina', 'Escoffier', 'Skirk')
     putFirst(database, teamId, 'Skirk')
@@ -55,6 +63,37 @@ describe('members of a quick team', () => {
     expect(setupOf(database, teamId)).toBe(before)
     database.chars.set('Skirk', { constellation: 2 })
     expect(setupOf(database, teamId)).not.toBe(before)
+  })
+  it('say when they are for a stat instead of damage', () => {
+    const teamId = newTeam(database, 'Anastasya', 'Vodyanitsa')
+    const before = setupOf(database, teamId)
+    expect(otherGoals(database, teamId)).toEqual([])
+    database.charMeta.set('Anastasya', { statsOnly: true })
+    expect(otherGoals(database, teamId)).toMatchObject([{ key: 'Anastasya' }])
+    expect(setupOf(database, teamId)).not.toBe(before)
+    database.charMeta.set('Anastasya', { statsOnly: false })
+    expect(setupOf(database, teamId)).toBe(before)
+
+    const { teamCharId } = database.teams.get(teamId)!.loadoutData[1]!
+    const max = ['basic', 'hp']
+    setConstraints(database, teamCharId, { statFilters: {}, max })
+    expect(otherGoals(database, teamId)).toMatchObject([
+      { key: 'Vodyanitsa', path: max },
+    ])
+  })
+  it('get nothing from a deleted loadout with the same id', () => {
+    const first = newTeam(database, 'Skirk')
+    const { teamCharId } = database.teams.get(first)!.loadoutData[0]!
+    setConstraints(database, teamCharId, {
+      statFilters: {},
+      max: ['basic', 'atk'],
+    })
+    database.teams.remove(first)
+    database.teamChars.remove(teamCharId)
+    const second = newTeam(database, 'Skirk')
+    const again = database.teams.get(second)!.loadoutData[0]!.teamCharId
+    expect(again).toBe(teamCharId)
+    expect(getConstraints(database, again).max).toBeUndefined()
   })
 })
 

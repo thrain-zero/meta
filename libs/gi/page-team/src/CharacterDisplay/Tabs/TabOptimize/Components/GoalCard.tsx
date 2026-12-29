@@ -186,6 +186,7 @@ export const GoalCard = memo(function GoalCard({
       )}
       <Box sx={{ borderRadius: 1, bgcolor: tokens.tint }}>
         <SwitchRow
+          careful
           title={
             <>
               <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>

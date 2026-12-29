@@ -42,6 +42,7 @@ import {
 import { getConstraints, trialDatabase } from '../combos/trialDatabase'
 import { hitTargets, memberGoals, understandCombo } from '../combos/typedCombos'
 import { useCharacterName } from '../combos/useCharacterName'
+import { GoalNotice } from './GoalNotice'
 import type {
   MemberResult,
   MissedLimit,
@@ -82,12 +83,12 @@ export function TeamOptimize({
     t('experimental.typed.name', { number: index + 1 })
 
   const options = combos.flatMap((combo, index) => {
-    const { members } = understandCombo(combo, team, find)
+    const { members, uptimes } = understandCombo(combo, team, find)
     const hits = Object.fromEntries(
       members.map(({ key, hits }) => [key, hitTargets(hits)])
     ) as Partial<Record<CharacterKey, CustomTarget[]>>
     return members.length
-      ? [{ id: combo.id, name: comboName(index), hits }]
+      ? [{ id: combo.id, name: comboName(index), hits, uptimes }]
       : []
   })
   const [chosen, setChosen] = useState<string>()
@@ -118,6 +119,7 @@ export function TeamOptimize({
           database,
           teamId,
           combo: goal?.hits,
+          uptimes: goal?.uptimes,
           databaseOf: (key, teamCharId) => {
             databases[key] ??= trialDatabase(
               database,
@@ -212,6 +214,9 @@ export function TeamOptimize({
             </Button>
           </Box>
         </Box>
+        {!progress && !!goal && (
+          <GoalNotice teamId={teamId} teamData={teamData} />
+        )}
         {progress && <Progress progress={progress} />}
         {!progress && outcome && (
           <Result
@@ -450,7 +455,7 @@ function Missed({
 }
 
 /** The name and the format of a stat or hit */
-function goalInfo(
+export function goalInfo(
   key: CharacterKey,
   path: string[] | undefined,
   teamData?: TeamData

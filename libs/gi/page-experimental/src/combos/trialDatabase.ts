@@ -200,6 +200,16 @@ export function setConstraints(
   const state = readTrial(database, teamCharId, storage) ?? { characterKey }
   writeTrial(database, teamCharId, { ...state, max }, storage)
 }
+export function forgetTrial(
+  database: ArtCharDatabase,
+  teamCharId: string,
+  storage: TrialStorage = localStorage
+) {
+  const { [teamCharId]: old, ...others } = readAllTrials(database, storage)
+  if (!old) return
+  storage.setItem(storageKeyOf(database), JSON.stringify(others))
+  for (const listener of [...changeListeners]) listener()
+}
 /** Whether something was set for this member on this page only */
 export const hasTrial = (database: ArtCharDatabase, teamCharId: string) =>
   !!readTrial(database, teamCharId)
@@ -265,7 +275,7 @@ type TrialState = {
 }
 
 /** `base` with some members replaced. The rest works on `base` itself. */
-function overlay<T extends object>(base: T, replace: Partial<T>): T {
+export function overlay<T extends object>(base: T, replace: Partial<T>): T {
   const own = new Map<string | symbol, unknown>(Object.entries(replace))
   return new Proxy(base, {
     get(target, key) {

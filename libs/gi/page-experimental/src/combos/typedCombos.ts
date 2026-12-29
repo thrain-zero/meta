@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { CustomTarget } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import type { Uptimes } from '../auto/uptimes'
 import type { ComboHit, TurnReading } from './moves'
 import { readTurns } from './moves'
 import type { FindCharacter, TypedTurn } from './notation'
@@ -9,6 +10,7 @@ import type { ReactionCounts, ReactionPower } from './reactions'
 import {
   amplifiedShares,
   amplifiers,
+  comboId,
   notSimulated,
   ownReactions,
   possibleReactions,
@@ -44,6 +46,8 @@ export interface TypedCombo {
   edits?: Record<string, HitEdit | undefined>
   /** The simulated reactions. They only count for the combo they are for. */
   reactions?: ReactionCounts
+  /** What Auto found active for a part of the hits, for the same combo only */
+  uptimes?: Uptimes
   /** What META wrote here for the player, to tell it from their own */
   picked?: string
 }
@@ -79,13 +83,17 @@ export class TypedCombos {
     this.set(teamId, [...combos, { id, text, seconds: defaultSeconds }])
   }
   /** Keeps what was simulated, unless the player deleted the combo */
-  setReactions(teamId: string, id: string, reactions: ReactionCounts) {
+  setSimulated(
+    teamId: string,
+    id: string,
+    simulated: Pick<TypedCombo, 'reactions' | 'uptimes'>
+  ) {
     const combos = this.get(teamId)
     if (combos.some((combo) => combo.id === id))
       this.set(
         teamId,
         combos.map((combo) =>
-          combo.id === id ? { ...combo, reactions } : combo
+          combo.id === id ? { ...combo, ...simulated } : combo
         )
       )
   }
@@ -142,6 +150,7 @@ export interface ComboReading {
   /** Named in the combo, but not in the team */
   missing: CharacterKey[]
   reactions: ReactionState
+  uptimes?: Uptimes
 }
 export type ReactionState =
   | { state: 'none' | 'counting' | 'broken' | 'impossible' }
@@ -218,6 +227,10 @@ export function understandCombo(
   return {
     turns,
     reactions,
+    uptimes:
+      combo.uptimes && combo.uptimes.id === comboId(turns, team, seconds)
+        ? combo.uptimes
+        : undefined,
     missing: named.filter((key) => !teamKeys.includes(key)),
     members: team
       .filter(({ key }) => named.includes(key))

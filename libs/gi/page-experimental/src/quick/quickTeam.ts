@@ -12,7 +12,11 @@ import type { FindCharacter } from '../combos/notation'
 import { readCombo } from '../combos/notation'
 import { countReactions, reactionRequest } from '../combos/reactions'
 import type { TeamCombo } from '../combos/teamCombos'
-import { getConstraints, trialDatabase } from '../combos/trialDatabase'
+import {
+  forgetTrial,
+  getConstraints,
+  trialDatabase,
+} from '../combos/trialDatabase'
 import type { TypedCombo } from '../combos/typedCombos'
 import {
   defaultSeconds,
@@ -26,6 +30,7 @@ import type {
   TeamResult,
 } from '../teamOptimize/optimizeTeam'
 import { optimizeTeam } from '../teamOptimize/optimizeTeam'
+import { otherGoals } from '../teamOptimize/otherGoals'
 import type { PickedCombo } from './pickCombo'
 
 /** What the quick team window does with the player's data */
@@ -54,10 +59,14 @@ function loadoutFor(
         membersOf(database, id).map((datum) => datum?.teamCharId)
       )
   )
-  const teamCharId =
-    database.teamChars.keys.find(
-      (id) => database.teamChars.get(id)?.key === key && !taken.has(id)
-    ) ?? database.teamChars.new(key)
+  let teamCharId = database.teamChars.keys.find(
+    (id) => database.teamChars.get(id)?.key === key && !taken.has(id)
+  )
+  if (!teamCharId) {
+    teamCharId = database.teamChars.new(key)
+    // A deleted loadout may have had the same id
+    forgetTrial(database, teamCharId)
+  }
   return { teamCharId } as LoadoutDatum
 }
 
@@ -200,12 +209,15 @@ export async function autoOptimize({
   const team = readTeam()
   const box = boxOf()
   if (!box) return undefined
+  store.setSimulated(teamId, box.id, { uptimes: judged?.uptimes })
   const request = reactionRequest(readCombo(box.text, find), team, box.seconds)
   if (request && request.id !== box.reactions?.id)
-    store.setReactions(teamId, box.id, await countReactions(request))
+    store.setSimulated(teamId, box.id, {
+      reactions: await countReactions(request),
+    })
   if (signal.aborted) return undefined
 
-  const { members } = understandCombo(boxOf()!, team, find)
+  const { members, uptimes } = understandCombo(boxOf()!, team, find)
   const hits = Object.fromEntries(
     members.map(({ key, hits }) => [key, hitTargets(hits)])
   ) as Partial<Record<CharacterKey, CustomTarget[]>>
@@ -214,6 +226,7 @@ export async function autoOptimize({
     database,
     teamId,
     combo: hits,
+    uptimes,
     databaseOf: (key, teamCharId) => {
       databases[key] ??= trialDatabase(
         database,
@@ -232,6 +245,7 @@ export async function autoOptimize({
 
 /** What matters for a result. When it changes, the result is out of date. */
 export function setupOf(database: ArtCharDatabase, teamId: string): string {
+  const goals = otherGoals(database, teamId)
   return JSON.stringify(
     membersOf(database, teamId)
       .flatMap((datum) => {
@@ -240,12 +254,14 @@ export function setupOf(database: ArtCharDatabase, teamId: string): string {
         const { level, ascension, constellation, talent } =
           database.chars.get(teamChar.key) ?? {}
         const weapon = database.teams.getLoadoutWeapon(datum)
+        const { statFilters } = getConstraints(database, datum.teamCharId)
         return [
           [
             teamChar.key,
             [level, ascension, constellation, talent],
             [weapon.key, weapon.level, weapon.ascension, weapon.refinement],
             database.optConfigs.get(teamChar.optConfigId)?.artSetExclusion,
+            [goals.find(({ key }) => key === teamChar.key), statFilters],
           ],
         ]
       })

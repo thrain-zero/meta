@@ -186,23 +186,29 @@
       "failed": "META couldn't finish this search, and your artifacts are unchanged. Untick the effect you changed last, or choose another goal under \"What to raise\". If you report it, send this too: {{error}}",
       "taken_one": "Takes 1 artifact from {{names}}.",
       "taken_other": "Takes {{count}} artifacts from {{names}}.",
-      "takenNone": "Nobody outside this team loses an artifact."
+      "takenNone": "Nobody outside this team loses an artifact.",
+      "otherGoal": {
+        "stat": "{{name}}'s goal is <strong><stat/></strong>, not damage.",
+        "none": "{{name}} is set to \"Stats only\" without a stat, so only their buffs count.",
+        "main": "{{name}} does the most damage in this combo, so the team's damage will be much lower.",
+        "damage": "Optimize for damage"
+      }
     },
     "auto": {
       "title": "Effects in this combo",
       "button": "Auto-tick the effects",
-      "desc": "Auto plays your combo in a simulation and ticks the effects of characters, weapons, artifacts, constellations and passives that are active for at least half of the damage they can boost. It unticks the others. These are the same boxes as under Members.",
+      "desc": "Auto plays your combo in a simulation and finds when the effects of characters, weapons, artifacts, constellations and passives are active. The combo's damage then counts each effect for just the hits it covers. A box gets a tick when its effect is active for at least half of the damage it can boost. These are the same boxes as under Members.",
       "failed": "Auto can't judge this combo, because META can't simulate one of its moves. Nothing was changed.",
       "changed_zero": "All effects were already set right for this combo.",
       "changed_one": "Auto changed 1 effect.",
       "changed_other": "Auto changed {{count}} effects.",
       "undo": "Undo",
-      "stale": "The combo or the team changed since. Press \"Auto-tick the effects\" again.",
+      "stale": "The combo or the team changed since, so every effect counts for all hits or for none. Press \"Auto-tick the effects\" again.",
       "withoutPlunges": "META can't simulate a Plunging Attack in this combo, so Auto judged it without the plunges.",
       "warnings": "Warnings",
       "warning": {
         "receiver": "The buff of <strong>{{owner}}'s <name/></strong> goes to {{to}}, not to {{main}}, who does the most damage on the field. Switch from {{owner}} straight to {{main}}.",
-        "timing": "<strong>{{owner}}'s <name/></strong> (<condition/>) is active for only {{percent}}% of the damage it can boost, so it is off. It ends too early, starts too late, or isn't used in every rotation.",
+        "timing": "<strong>{{owner}}'s <name/></strong> (<condition/>) is active for only {{percent}}% of the damage it can boost, and META counts it for just those hits. It ends too early, starts too late, or isn't used in every rotation.",
         "never": "<strong>{{owner}}'s <name/></strong> (<condition/>) does nothing in this combo.",
         "twice": "{{owner}} and {{others}} both wear <strong><name/></strong>, but its buff for the team counts only once.",
         "swirl": "{{owner}} doesn't Swirl {{element}} in time, so {{main}} loses the lower Resistance from <strong><name/></strong>."
@@ -218,13 +224,15 @@
       },
       "groups": {
         "ask": "You decide ({{count}})",
+        "part": "Counted for some of the hits ({{count}})",
         "on": "On ({{count}})",
         "off": "Off ({{count}})",
         "sets": "Artifact sets nobody wears yet ({{on}} of {{count}} on)"
       },
       "groupsDesc": {
         "ask": "The combo doesn't tell whether these are active. Auto left them as they were.",
-        "sets": "\"Optimize\" may still pick these sets, so their effects are set for this combo too."
+        "sets": "\"Optimize\" may still pick these sets, so their effects are set for this combo too.",
+        "part": "The combo's damage counts these for just the hits they cover. If you change a box here, it counts for all hits or for none. A member's own Optimize tab always goes by the box."
       },
       "wholeTeam": "Whole team",
       "quests": "Some effects are rewards for finished quests, which a combo can't show: {{names}}. Auto left them as they were. You find them under Members.",
@@ -258,7 +266,10 @@
         "team": "Count the team members that fit its description.",
         "heal": "Depends on whether the character needs healing.",
         "unknown": "META has no rule for this one yet."
-      }
+      },
+      "mine_on": "You ticked this box, so it counts for all hits.",
+      "mine_off": "You unticked this box, so it doesn't count.",
+      "mine_state": "You changed this, so your choice counts for all hits."
     },
     "quick": {
       "new": "New team",
@@ -526,7 +537,7 @@
     "goalDescStats": "The stat you want as high as possible.",
     "goalPickStat": "Choose a stat",
     "statsOnly": "Stats only, no damage",
-    "statsOnlyDesc": "Only maximize one stat. Your damage goal comes back when you turn this off.",
+    "statsOnlyDesc": "Only maximize one stat of this character, in all teams. Your damage goal comes back when you turn this off.",
     "goalMore": "All goals",
     "goalSuggested": "Popular choices",
     "goalNone": "Choose a goal to start.",

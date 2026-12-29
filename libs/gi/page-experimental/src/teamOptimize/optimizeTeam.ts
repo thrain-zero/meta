@@ -41,6 +41,9 @@ import {
   prod,
   sum,
 } from '@genshin-optimizer/gi/wr'
+import type { HitCase } from '../auto/caseData'
+import { hitCases, withChanges } from '../auto/caseData'
+import type { Uptimes } from '../auto/uptimes'
 
 export interface TeamOptimizeOptions {
   database: ArtCharDatabase
@@ -50,6 +53,8 @@ export interface TeamOptimizeOptions {
    * from the Optimize tab counts.
    */
   combo?: Partial<Record<CharacterKey, CustomTarget[]>>
+  /** Effects that are active for a part of the combo's hits */
+  uptimes?: Uptimes
   /** The database as the member's Optimize tab sees it */
   databaseOf: (character: CharacterKey, teamCharId: string) => ArtCharDatabase
   /** The stat to raise as far as possible instead of the member's damage */
@@ -108,7 +113,8 @@ interface Member {
   teamCharId: string
   goal?: Goal
   goalPath?: string[]
-  node?: NumNode
+  /** Added up. Each has the effects of its own hits. */
+  parts: { node: NumNode; data: Data }[]
   limits: { path: string[]; value: NumNode; minimum: number }[]
   data: Data
   arts: ArtifactsBySlot
@@ -136,6 +142,7 @@ function getMembers({
   database,
   teamId,
   combo,
+  uptimes,
   databaseOf,
   maxOf,
 }: TeamOptimizeOptions): Member[] {
@@ -148,21 +155,26 @@ function getMembers({
   })
 
   // Everyone's artifacts are open, except in theory builds
-  const teamData: Partial<Record<CharacterKey, Data[]>> = {}
-  loadouts.forEach(
-    ({ loadoutDatum: { teamCharId, buildType }, teamChar }, i) => {
-      const { key } = teamChar
-      const data = getTeamData(
-        databaseOf(key, teamCharId),
-        teamId,
-        teamCharId,
-        0,
-        buildType === 'tc' ? undefined : memberInputs(i)
-      )?.teamData[key]
-      if (data) teamData[key] = data
-    }
-  )
-  const calculated = uiDataForTeam(teamData, database.gender, active.key)
+  const calculate = (changes: HitCase['changes']) => {
+    const teamData: Partial<Record<CharacterKey, Data[]>> = {}
+    loadouts.forEach(
+      ({ loadoutDatum: { teamCharId, buildType }, teamChar }, i) => {
+        const { key } = teamChar
+        const data = getTeamData(
+          withChanges(databaseOf(key, teamCharId), teamId, changes),
+          teamId,
+          teamCharId,
+          0,
+          buildType === 'tc' ? undefined : memberInputs(i)
+        )?.teamData[key]
+        if (data) teamData[key] = data
+      }
+    )
+    return uiDataForTeam(teamData, database.gender, active.key)
+  }
+  const calculated = calculate([])
+  const cases = combo && hitCases(database, teamId, combo, uptimes)
+  const inCases = new Map([['', calculated]])
   const teamLocations = loadouts.map(({ teamChar }) =>
     charKeyToLocCharKey(teamChar.key)
   )
@@ -180,16 +192,24 @@ function getMembers({
     const goalPath =
       maxOf(teamCharId) ??
       (combo && !statsOnly ? undefined : config.optimizationTarget)
-    const targets = combo?.[key]
-    const node = goalPath
-      ? (objPathValue(display, goalPath) as NumNode | undefined)
-      : !statsOnly && targets?.length
-        ? sum(
+    const parts: Member['parts'] = []
+    if (goalPath) {
+      const node = objPathValue(display, goalPath) as NumNode | undefined
+      if (node) parts.push({ node, data })
+    } else if (!statsOnly)
+      for (const { id, changes, targets } of cases?.[key] ?? []) {
+        if (!targets.length) continue
+        if (!inCases.has(id)) inCases.set(id, calculate(changes))
+        const data = inCases.get(id)![key]!.target.data[0]
+        parts.push({
+          node: sum(
             ...targets.map((target) =>
-              customTargetNode(display, target, hitMode)
+              customTargetNode(data.display ?? {}, target, hitMode)
             )
-          )
-        : undefined
+          ),
+          data,
+        })
+      }
 
     const locked = Object.fromEntries(
       config.ignoreTeamLocks
@@ -220,9 +240,9 @@ function getMembers({
       {
         key,
         teamCharId,
-        node,
-        goal: node && (goalPath ? 'share' : 'damage'),
-        goalPath: node && goalPath,
+        parts,
+        goal: parts.length ? (goalPath ? 'share' : 'damage') : undefined,
+        goalPath: parts.length ? goalPath : undefined,
         limits: statFilterToNumNode(data, config.statFilters),
         data,
         arts: compactArtifacts(pool, config.mainStatAssumptionLevel, false),
@@ -244,7 +264,7 @@ export async function optimizeTeam(
   const { onProgress, signal } = options
   const members = getMembers(options)
   if (!members.length) return 'noMembers'
-  const withGoal = members.filter(({ node }) => node)
+  const withGoal = members.filter(({ parts }) => parts.length)
   if (!withGoal.length) return 'noGoal'
   if (
     members.every(({ arts }) =>
@@ -257,13 +277,15 @@ export async function optimizeTeam(
   const limits = members.flatMap(({ key, limits, data }) =>
     limits.map((limit) => ({ ...limit, key, data }))
   )
+  const resolve = (node: NumNode, data: Data) =>
+    optimize([node], data, ({ path: [p] }) => p !== 'dyn')[0]
   const nodes = optimize(
     [
-      ...withGoal.map(({ node, data }) => ({ node: node!, data })),
-      ...limits.map(({ value, data }) => ({ node: value, data })),
-    ].flatMap(({ node, data }) =>
-      optimize([node], data, ({ path: [p] }) => p !== 'dyn')
-    ),
+      ...withGoal.map(({ parts }) =>
+        sum(...parts.map(({ node, data }) => resolve(node, data)))
+      ),
+      ...limits.map(({ value, data }) => resolve(value, data)),
+    ],
     {}
   )
   const goals = withGoal.map(({ goal }) => goal!)

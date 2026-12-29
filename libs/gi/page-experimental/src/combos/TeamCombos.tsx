@@ -10,10 +10,16 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { objPathValue } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CustomTarget } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { CharacterAvatar, resolveInfo } from '@genshin-optimizer/gi/ui'
+import {
+  CharacterAvatar,
+  getTeamDataCalc,
+  resolveInfo,
+} from '@genshin-optimizer/gi/ui'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { customTargetNode } from '@genshin-optimizer/gi/wr'
 import {
@@ -34,8 +40,11 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AutoConditions } from '../auto/AutoConditions'
+import type { HitCase } from '../auto/caseData'
+import { hitCases, withChanges } from '../auto/caseData'
 import {
   addToTeam,
+  typedCombosOf,
   useCharacterFinder,
   useComboMembers,
   useCountReactions,
@@ -163,6 +172,7 @@ function ComboEditor({
 }) {
   const { t } = useTranslation('shell')
   const database = useDatabase()
+  const store = typedCombosOf(database)
   const navigate = useNavigate()
   const nameOf = useCharacterName()
   const team = useComboMembers(teamId, teamData)
@@ -170,14 +180,19 @@ function ComboEditor({
   const [showHits, setShowHits] = useState(false)
   // Typing stays quick while the numbers follow
   const deferred = useDeferredValue(combo)
-  const { turns, members, missing, reactions } = useMemo(
+  const { turns, members, missing, reactions, uptimes } = useMemo(
     () => understandCombo(deferred, team, find),
     [deferred, team, find]
   )
 
+  const dataIn = useCaseData(teamId, teamData)
   const memberHits = members.map((member) => ({
     member,
-    hits: hitDamage(member, teamData),
+    hits: hitDamage(member, teamData, (key, targets) =>
+      hitCases(database, teamId, { [key]: targets }, uptimes)[key]!.map(
+        (hits) => ({ ...hits, data: dataIn(hits)?.[key]?.target })
+      )
+    ),
   }))
   const total = memberHits.reduce(
     (sum, { hits }) => sum + hits.reduce((sum, { value }) => sum + value, 0),
@@ -350,6 +365,11 @@ function ComboEditor({
             turns={turns}
             team={team}
             seconds={combo.seconds}
+            uptimes={combo.uptimes}
+            outdated={!!combo.uptimes && !uptimes}
+            onUptimes={(uptimes) =>
+              store.setSimulated(teamId, combo.id, { uptimes })
+            }
           />
           <Box
             sx={{
@@ -515,17 +535,60 @@ interface HitDamage extends ReadHit {
   works: boolean
   value: number
 }
+/** The numbers of the team when other effects are active, as needed */
+function useCaseData(teamId: string, teamData: TeamData | undefined) {
+  const database = useDatabase()
+  return useMemo(() => {
+    const known = new Map([['', teamData]])
+    return ({ id, changes }: HitCase) => {
+      if (teamData && !known.has(id))
+        known.set(
+          id,
+          getTeamDataCalc(
+            withChanges(database, teamId, changes),
+            teamId,
+            database.gender,
+            ''
+          )
+        )
+      return known.get(id)
+    }
+  }, [database, teamId, teamData])
+}
+
 function hitDamage(
   { key, hits }: MemberReading,
-  teamData: TeamData | undefined
+  teamData: TeamData | undefined,
+  casesOf: (
+    key: CharacterKey,
+    targets: CustomTarget[]
+  ) => { targets: CustomTarget[]; data?: UIData }[]
 ): HitDamage[] {
   const data = teamData?.[key]?.target
   if (!data) return []
   const display = data.data[0]?.display ?? {}
+  const damageOf = (targets: CustomTarget[]) =>
+    casesOf(key, targets).reduce(
+      (sum, { targets, data }) =>
+        targets.reduce(
+          (sum, target) =>
+            data
+              ? sum +
+                data.get(
+                  customTargetNode(
+                    data.data[0]?.display ?? {},
+                    target,
+                    'avgHit'
+                  )
+                ).value
+              : sum,
+          sum
+        ),
+      0
+    )
   return hits.map((hit) => {
     const node = objPathValue(display, hit.path) as NumNode | undefined
     const info = node && resolveInfo(data.get(node).info)
-    const [one] = hitTargets([{ ...hit, count: 1, reacted: {} }])
     return {
       ...hit,
       name: (
@@ -534,12 +597,8 @@ function hitDamage(
         </>
       ),
       element: info?.variant,
-      works: data.get(customTargetNode(display, one, 'avgHit')).value > 0,
-      value: hitTargets([hit]).reduce(
-        (sum, target) =>
-          sum + data.get(customTargetNode(display, target, 'avgHit')).value,
-        0
-      ),
+      works: damageOf(hitTargets([{ ...hit, count: 1, reacted: {} }])) > 0,
+      value: damageOf(hitTargets([hit])),
     }
   })
 }

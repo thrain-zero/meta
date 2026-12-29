@@ -99,17 +99,26 @@ export function SwitchRow({
   checked,
   onChange,
   disabled,
+  careful = false,
 }: {
   title: ReactNode
   value?: ReactNode
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
+  /** Only the switch itself reacts, not a click beside it */
+  careful?: boolean
 }) {
   const id = useId()
+  const titleId = useId()
   return (
-    <Box component="label" htmlFor={id} sx={{ ...rowSx, cursor: 'pointer' }}>
-      <Typography sx={{ flexGrow: 1 }}>{title}</Typography>
+    <Box
+      {...(!careful && { component: 'label', htmlFor: id })}
+      sx={{ ...rowSx, cursor: careful ? undefined : 'pointer' }}
+    >
+      <Typography id={titleId} sx={{ flexGrow: 1 }}>
+        {title}
+      </Typography>
       {value && (
         <Typography
           variant="body2"
@@ -124,6 +133,9 @@ export function SwitchRow({
         checked={checked}
         disabled={disabled}
         onChange={(_, checked) => onChange(checked)}
+        {...(careful && {
+          slotProps: { input: { 'aria-labelledby': titleId } },
+        })}
       />
     </Box>
   )

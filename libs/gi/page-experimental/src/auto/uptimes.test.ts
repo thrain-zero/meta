@@ -1,0 +1,143 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase, CustomTarget } from '@genshin-optimizer/gi/db'
+import type { Judged } from './auto'
+import { hitCases, withChanges } from './caseData'
+import type { TimelineEvent } from './rules'
+import { Combo, judge, ruleOf, watchedFor } from './rules'
+import type { Uptimes } from './uptimes'
+import { casesOf, uptimesOf } from './uptimes'
+
+const second = 60
+const members: CharacterKey[] = ['Vodyanitsa', 'Anastasya']
+const thrillingTales = ['ThrillingTalesOfDragonSlayers', 'Heritage'] as const
+
+/** The first one leaves after a second, the other hits once a second */
+function combo(attacks: number, rules: string[] = []) {
+  const starts = [0, 30 * second]
+  return new Combo(
+    {
+      starts,
+      end: 60 * second,
+      costs: [60, 60],
+      events: starts.flatMap((start): TimelineEvent[] => [
+        [start, 's', 1, 0],
+        [start + second, 's', 0, 1],
+        ...Array.from({ length: attacks }, (_, i): TimelineEvent => {
+          const name = i % 2 ? 'Normal 1' : 'Normal 0'
+          const frame = start + (1.5 + i) * second
+          return [frame, 'd', 1, name, 'cryo', 'auto', 1000, 'hydro']
+        }),
+        [start + 25 * second, 'd', 1, 'Doom 1', 'cryo', 'burst', 1000, ''],
+      ]),
+    },
+    2,
+    rules.flatMap((rule) => watchedFor(rule).map((line) => `0 ${line}`)),
+    ['hydro', 'cryo']
+  )
+}
+function judged(
+  combo: Combo,
+  path: readonly [string, string],
+  change: Partial<Judged> = {}
+) {
+  const states = change.states ?? ['on']
+  return {
+    owner: members[0],
+    place: 0,
+    from: 'weapon',
+    path,
+    states,
+    forTeam: true,
+    boosts: [],
+    verdict: judge(combo, ruleOf(...path)!, 0, states, {
+      receiver: 'all',
+      boosts: [],
+    }),
+    ...change,
+  } as Judged
+}
+
+describe('The uptime of effects', () => {
+  it('counts Thrilling Tales for the hits it covers', () => {
+    const played = combo(20)
+    const one = judged(played, thrillingTales)
+    // 10 seconds of 20, and the Burst after it
+    expect(one.verdict).toMatchObject({ why: 'partly' })
+    const uptimes = uptimesOf(played, [one], members, 'x')!
+    const { cases } = uptimes.members.Anastasya!
+    const on = cases.findIndex(([state]) => state === 'on')
+    const part = (section: string, name: string) =>
+      casesOf(uptimes.members.Anastasya!, [section, name])[on]
+    expect(cases).toHaveLength(2)
+    expect(part('normal', '0')).toBe(0.5)
+    expect(part('burst', 'doom1Dmg')).toBe(0)
+    // Hits that the simulator doesn't know go by their section
+    expect(part('normal', '4')).toBe(0.5)
+    // Or by all hits
+    expect(part('constellation6', 'dmg')).toBeCloseTo(10 / 21, 2)
+  })
+
+  it('leaves out what is always or never active', () => {
+    const played = combo(5)
+    const always = judged(played, thrillingTales, { boosts: ['normal'] })
+    expect(always.verdict).toMatchObject({ why: 'active' })
+    expect(uptimesOf(played, [always], members, 'x')).toBeUndefined()
+    const ask = judged(played, thrillingTales, {
+      verdict: { why: 'ask', ask: 'hp' },
+    })
+    expect(uptimesOf(played, [ask], members, 'x')).toBeUndefined()
+  })
+
+  it('keeps the share right when there are more moments than cases', () => {
+    const played = combo(20)
+    const one = judged(played, thrillingTales)
+    const uptimes = uptimesOf(played, [one], members, 'x', 1)!
+    expect(uptimes.members.Anastasya!.cases).toHaveLength(1)
+    expect(uptimes.members.Anastasya!.hits['']).toEqual([1])
+  })
+})
+
+describe('The cases of a hit', () => {
+  const uptimes: Uptimes = {
+    id: 'x',
+    conditions: [{ owner: 'Vodyanitsa', path: [...thrillingTales], box: '' }],
+    members: {
+      Anastasya: { cases: [['on'], ['']], hits: { '': [0.4, 0.6] } },
+    },
+  }
+  const target = { path: ['normal', '0'], weight: 10 } as CustomTarget
+  const databaseWith = (conditional: object) =>
+    ({
+      teams: { get: () => ({ loadoutData: [{ teamCharId: 'v' }] }) },
+      teamChars: { get: () => ({ key: 'Vodyanitsa', conditional }) },
+    }) as unknown as ArtCharDatabase
+  const casesWith = (conditional: object, known?: Uptimes) =>
+    hitCases(databaseWith(conditional), 't', { Anastasya: [target] }, known)
+      .Anastasya!
+
+  it('have the effects of their moment', () => {
+    const cases = casesWith({}, uptimes)
+    expect(cases.map(({ targets }) => targets[0].weight)).toEqual([4, 6])
+    const [on, off] = cases.map(
+      ({ changes }) =>
+        withChanges(
+          databaseWith({ Other: { a: '1' } }),
+          't',
+          changes
+        ).teamChars.get('v')!.conditional
+    )
+    expect(on).toEqual({
+      Other: { a: '1' },
+      ThrillingTalesOfDragonSlayers: { Heritage: 'on' },
+    })
+    expect(off).toEqual({ Other: { a: '1' } })
+  })
+
+  it('follow a box that the player changed', () => {
+    const ticked = { ThrillingTalesOfDragonSlayers: { Heritage: 'on' } }
+    expect(casesWith(ticked, uptimes)).toMatchObject([
+      { id: '', changes: [], targets: [{ weight: 4 }, { weight: 6 }] },
+    ])
+    expect(casesWith({})).toMatchObject([{ id: '', targets: [{ weight: 10 }] }])
+  })
+})

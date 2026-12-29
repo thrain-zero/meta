@@ -7,13 +7,15 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TypedTurn } from '../combos/notation'
-import { comboTimeline } from '../combos/reactions'
+import { comboId, comboTimeline } from '../combos/reactions'
 import type { SimMember } from '../combos/simConfig'
 import { simConfig } from '../combos/simConfig'
 import type { Condition } from './conditions'
 import { teamConditions } from './conditions'
 import type { Timeline, Verdict } from './rules'
 import { Combo, judge, ruleOf, watchedFor } from './rules'
+import type { Uptimes } from './uptimes'
+import { uptimesOf } from './uptimes'
 
 export interface Judged extends Condition {
   verdict: Verdict
@@ -27,6 +29,8 @@ export interface AutoResult {
   main: CharacterKey
   /** The simulator can't do someone's plunge, so it left them out */
   withoutPlunges: boolean
+  /** For effects that are active for a part of the hits */
+  uptimes?: Uptimes
 }
 
 /** What the simulator has to follow for these conditions */
@@ -48,7 +52,8 @@ export function judgeAll(
   conditions: Condition[],
   members: CharacterKey[],
   timeline: Timeline,
-  watched: string[]
+  watched: string[],
+  id = ''
 ): Omit<AutoResult, 'withoutPlunges'> {
   const combo = new Combo(
     timeline,
@@ -76,6 +81,7 @@ export function judgeAll(
     judged,
     warnings: warningsFor(judged, members, combo.main),
     main: members[combo.main],
+    uptimes: uptimesOf(combo, judged, members, id),
   }
 }
 
@@ -104,7 +110,11 @@ export async function judgeCombo(
     }))
   )
   if (!timeline) return undefined
-  return { ...judgeAll(conditions, members, timeline, watched), withoutPlunges }
+  const id = comboId(turns, team, seconds)
+  return {
+    ...judgeAll(conditions, members, timeline, watched, id),
+    withoutPlunges,
+  }
 }
 
 export type Warning =

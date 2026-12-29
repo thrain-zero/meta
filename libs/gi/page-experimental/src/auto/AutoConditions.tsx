@@ -36,13 +36,15 @@ import type { SimMember } from '../combos/simConfig'
 import { useCharacterName } from '../combos/useCharacterName'
 import type { AutoResult, Before, Judged, Warning } from './auto'
 import { applyVerdicts, judgeCombo, restore } from './auto'
+import { boxOf } from './caseData'
+import type { Uptimes } from './uptimes'
 
 type State =
   | { is: 'new' | 'working' | 'failed' }
   | {
       is: 'done'
       result: AutoResult
-      before: Before
+      before: Before & { uptimes?: Uptimes }
       changed: number
       /** What it judged, to notice changes */
       judgedFor: string
@@ -72,12 +74,20 @@ export function AutoConditions({
   turns,
   team,
   seconds,
+  uptimes,
+  outdated,
+  onUptimes,
 }: {
   teamId: string
   teamData?: TeamData
   turns: TypedTurn[]
   team: SimMember[]
   seconds: number
+  /** Kept with the combo, from the last time */
+  uptimes?: Uptimes
+  /** They are for another combo or team */
+  outdated: boolean
+  onUptimes: (uptimes?: Uptimes) => void
 }) {
   const { t } = useTranslation('shell')
   const database = useDatabase()
@@ -107,7 +117,14 @@ export function AutoConditions({
     })
     if (!result) return setState({ is: 'failed' })
     const { before, changed } = applyVerdicts(database, teamId, result.judged)
-    setState({ is: 'done', result, before, changed, judgedFor: now })
+    onUptimes(result.uptimes)
+    setState({
+      is: 'done',
+      result,
+      before: { ...before, uptimes },
+      changed,
+      judgedFor: now,
+    })
   }
 
   return (
@@ -144,6 +161,9 @@ export function AutoConditions({
           {t('experimental.auto.desc')}
         </Typography>
       </Box>
+      {state.is !== 'done' && outdated && (
+        <Alert severity="info">{t('experimental.auto.stale')}</Alert>
+      )}
       {state.is === 'failed' && (
         <Alert severity="warning">{t('experimental.auto.failed')}</Alert>
       )}
@@ -166,6 +186,7 @@ export function AutoConditions({
               size="small"
               onClick={() => {
                 restore(database, teamId, state.before)
+                onUptimes(state.before.uptimes)
                 setState({ is: 'new' })
               }}
             >
@@ -253,7 +274,7 @@ const percent = (share: number) => Math.round(share * 100)
 function Verdicts({
   teamId,
   teamData,
-  result: { judged },
+  result: { judged, uptimes },
 }: {
   teamId: string
   teamData?: TeamData
@@ -271,11 +292,20 @@ function Verdicts({
   const here = judged.filter(
     (one) => !isQuest(one) && (one.from !== 'set' || one.set?.worn)
   )
+  const inPart = new Map(
+    uptimes?.conditions.map(({ owner, path, box }) => [
+      [owner ?? 'team', ...path].join('.'),
+      box,
+    ])
+  )
   const isOn = ({ verdict }: Judged) => 'state' in verdict && !!verdict.state
   const groups = {
     ask: here.filter(({ verdict }) => verdict.why === 'ask'),
-    on: here.filter(isOn),
-    off: here.filter((one) => one.verdict.why !== 'ask' && !isOn(one)),
+    part: here.filter(({ id }) => inPart.has(id)),
+    on: here.filter((one) => !inPart.has(one.id) && isOn(one)),
+    off: here.filter(
+      (one) => !inPart.has(one.id) && one.verdict.why !== 'ask' && !isOn(one)
+    ),
     // Optimize may still put these on somebody
     sets: judged.filter(({ from, set }) => from === 'set' && !set?.worn),
   }
@@ -288,7 +318,10 @@ function Verdicts({
               key={group}
               disableGutters
               elevation={0}
-              defaultExpanded={group === 'ask' || (group === 'on' && !phone)}
+              defaultExpanded={
+                group === 'ask' ||
+                ((group === 'on' || group === 'part') && !phone)
+              }
               slotProps={{ transition: { unmountOnExit: true } }}
               sx={{
                 bgcolor: tokens.tint,
@@ -306,7 +339,7 @@ function Verdicts({
                 </Typography>
               </AccordionSummary>
               <AccordionDetails>
-                {(group === 'ask' || group === 'sets') && (
+                {(group === 'ask' || group === 'part' || group === 'sets') && (
                   <Typography
                     variant="body2"
                     sx={{ color: 'text.secondary', mb: 1.5, maxWidth: '80ch' }}
@@ -327,6 +360,7 @@ function Verdicts({
                     <VerdictCard
                       key={one.id}
                       one={one}
+                      box={inPart.get(one.id)}
                       teamId={teamId}
                       teamData={teamData}
                     />
@@ -353,10 +387,13 @@ function Verdicts({
 /** One effect: whose, what Auto thinks of it, and the box to change it */
 function VerdictCard({
   one,
+  box,
   teamId,
   teamData,
 }: {
   one: Judged
+  /** How Auto left it, when it counts for just some of the hits */
+  box?: string
   teamId: string
   teamData?: TeamData
 }) {
@@ -387,6 +424,11 @@ function VerdictCard({
   if (!dataContext) return null
 
   const reason = () => {
+    const now = boxOf(database, teamId, one)
+    if (box !== undefined && now !== box)
+      return t(
+        `experimental.auto.mine_${!now ? 'off' : states.length > 1 ? 'state' : 'on'}`
+      )
     if (verdict.why === 'ask') return t(`experimental.auto.ask.${verdict.ask}`)
     if (goesTo && verdict.why !== 'active')
       return t('experimental.auto.why.elsewhere', { name: nameOf(goesTo) })
