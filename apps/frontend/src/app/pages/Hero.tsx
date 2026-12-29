@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { brand } from '../brand'
 import styles from './Home.module.css'
 import { MetaPortrait } from './MetaPortrait'
@@ -31,6 +32,9 @@ export function Hero({
             ))}
         </h1>
         <p>{t('welcome.desc')}</p>
+        <Link className={styles.newHere} to="/guide">
+          {t('welcome.newHere')}
+        </Link>
         <div className={styles.actions}>{children}</div>
         {note}
       </div>

@@ -348,7 +348,8 @@
     "scannerDesc": "Read your artifacts from a video of your bag.",
     "pause": "Pause the animation",
     "play": "Play the animation",
-    "sampleDesc": "Look around with twelve characters and made-up artifacts."
+    "sampleDesc": "Look around with twelve characters and made-up artifacts.",
+    "newHere": "New here? Click here for guidance and lite version"
   },
   "home": {
     "title": "Home",
@@ -795,5 +796,61 @@
     "more": "Exclude sets, rainbow builds and more",
     "noMatch": "No set has that name.",
     "effects": "Switch on the effect that Optimize should count:"
+  },
+  "guide": {
+    "title": "Your first build",
+    "desc": "Four steps from an empty inventory to better artifacts for your team. The lite version of META keeps everything in one small window and picks the rest for you.",
+    "artifacts": {
+      "title": "Bring in your artifacts",
+      "text": "Record a video of the artifacts in your bag, and META reads them from it. If you have an export in GOOD format from another tool, upload the file or paste the text.",
+      "done_one": "{{count}} artifact is in META. Bring in new ones any time with \"Update inventory\" on the Home page.",
+      "done_other": "{{count}} artifacts are in META. Bring in new ones any time with \"Update inventory\" on the Home page."
+    },
+    "roster": {
+      "title": "Add characters and weapons",
+      "text": "One click adds all of them at high levels, so you can try any team. You can change level, constellation, talents and refinement on every team.",
+      "done": "{{characters}} and {{weapons}} are in META. You can change their levels on every team."
+    },
+    "team": {
+      "title": "Make a team in the lite version",
+      "text": "Choose up to four characters, their weapons and the artifact sets you want. Then press \"Auto optimize\". META chooses a combo, turns on the effects that fit it and looks for the best artifacts for the whole team.",
+      "open": "Open the lite version",
+      "continue": "Continue with {{name}}"
+    },
+    "equip": {
+      "title": "Put the artifacts on in the game",
+      "text": "\"Equip on everyone\" saves the result in META. META can't change your game, so open each character in Genshin Impact and put on the same artifacts there."
+    },
+    "words": {
+      "title": "Words you will see",
+      "main": {
+        "word": "On-field DPS",
+        "text": "The character who is on the field most of the time and usually deals the most damage. The others support them."
+      },
+      "combo": {
+        "word": "Combo",
+        "text": "The order in which your team uses Skills, Bursts and attacks. META plays it to see how much damage the team does."
+      },
+      "sets": {
+        "word": "2 pieces and 4 pieces",
+        "text": "Artifacts of the same set give a bonus with 2 pieces, and another one with 4."
+      },
+      "crit": {
+        "word": "Crit Rate and Crit DMG",
+        "text": "How often a hit is a critical one, and how much extra damage it then does."
+      },
+      "copies": {
+        "word": "C0 and R1",
+        "text": "C is the constellation of a character, from C0 to C6. R is the refinement of a weapon, from R1 to R5."
+      },
+      "star": {
+        "word": "Lv. 80 with a star",
+        "text": "The character or weapon is at level 80 and already ascended, so it can go on to 90."
+      }
+    },
+    "more": {
+      "title": "When you want more control",
+      "text": "Teams shows every number and effect. Experimental also reads combos you type yourself. Help answers common questions."
+    }
   }
 }

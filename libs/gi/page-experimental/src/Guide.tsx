@@ -1,0 +1,273 @@
+import {
+  useDataManagerKeys,
+  useDataManagerValues,
+} from '@genshin-optimizer/common/database-ui'
+import {
+  CheckIcon,
+  ContentPasteIcon,
+  UploadFileIcon,
+} from '@genshin-optimizer/common/svgicons'
+import { CardThemed, ModalWrapper, tokens } from '@genshin-optimizer/common/ui'
+import { addSampleData } from '@genshin-optimizer/gi/db'
+import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import {
+  AddEverythingButton,
+  PageHeader,
+  UploadCard,
+} from '@genshin-optimizer/gi/ui'
+import { Box, Button, Typography } from '@mui/material'
+import type { ReactNode } from 'react'
+import { Suspense, useContext, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { QuickTeam } from './quick/QuickTeam'
+
+const words = ['main', 'combo', 'sets', 'crit', 'copies', 'star'] as const
+const recentTeams = 3
+
+/** For new players: the way to a first build, with the small team window */
+export function Guide() {
+  const { t } = useTranslation(['shell', 'ui'])
+  const { databases, database } = useContext(DatabaseContext)
+  const artifacts = useDataManagerKeys(database.arts).length
+  const weapons = useDataManagerKeys(database.weapons).length
+  const characters = useDataManagerKeys(database.chars).length
+  useDataManagerValues(database.teams)
+  const teams = database.teams.keys
+    .map((id) => ({ id, team: database.teams.get(id) }))
+    .filter(({ team }) => team?.loadoutData.some((datum) => datum))
+    .sort((a, b) => (b.team?.lastEdit ?? 0) - (a.team?.lastEdit ?? 0))
+    .slice(0, recentTeams)
+  const [importing, setImporting] = useState<'file' | 'text'>()
+  const [quick, setQuick] = useState<{ teamId?: string }>()
+  const closeImport = () => setImporting(undefined)
+
+  const hasArtifacts = !!artifacts
+  const hasRoster = !!characters && !!weapons
+  const next = !hasArtifacts ? 1 : !hasRoster ? 2 : !teams.length ? 3 : 0
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 3,
+        maxWidth: 860,
+        width: '100%',
+        mx: 'auto',
+      }}
+    >
+      <PageHeader title={t('guide.title')} description={t('guide.desc')} />
+      <ModalWrapper
+        open={!!importing}
+        onClose={closeImport}
+        containerProps={{ maxWidth: 'sm' }}
+      >
+        <UploadCard
+          index={Math.max(0, databases.indexOf(database))}
+          startPasting={importing === 'text'}
+          onClose={closeImport}
+          onReplace={closeImport}
+        />
+      </ModalWrapper>
+      {quick && (
+        <Suspense fallback={null}>
+          <QuickTeam
+            teamId={quick.teamId}
+            onClose={() => setQuick(undefined)}
+          />
+        </Suspense>
+      )}
+      <CardThemed>
+        <Box
+          component="ol"
+          sx={{
+            listStyle: 'none',
+            m: 0,
+            px: { xs: 2, sm: 3 },
+            py: 0,
+            '& > li + li': { borderTop: `1px solid ${tokens.line}` },
+          }}
+        >
+          <Step
+            number={1}
+            title={t('guide.artifacts.title')}
+            done={
+              hasArtifacts && t('guide.artifacts.done', { count: artifacts })
+            }
+            text={t('guide.artifacts.text')}
+          >
+            <Button
+              component={Link}
+              to="/scanner"
+              color={next === 1 ? 'accent' : undefined}
+            >
+              {t('experimental.quick.scan')}
+            </Button>
+            <Button
+              startIcon={<UploadFileIcon />}
+              onClick={() => setImporting('file')}
+            >
+              {t('experimental.quick.upload')}
+            </Button>
+            <Button
+              startIcon={<ContentPasteIcon />}
+              onClick={() => setImporting('text')}
+            >
+              {t('experimental.quick.paste')}
+            </Button>
+            {!characters && !weapons && (
+              <Button variant="text" onClick={() => addSampleData(database)}>
+                {t('welcome.sample')}
+              </Button>
+            )}
+          </Step>
+          <Step
+            number={2}
+            title={t('guide.roster.title')}
+            done={
+              hasRoster &&
+              t('guide.roster.done', {
+                characters: t('everything.characters', { count: characters }),
+                weapons: t('everything.weapons', { count: weapons }),
+              })
+            }
+            text={t('guide.roster.text')}
+          >
+            <AddEverythingButton color={next === 2 ? 'accent' : undefined} />
+          </Step>
+          <Step
+            number={3}
+            title={t('guide.team.title')}
+            text={t('guide.team.text')}
+          >
+            <Button
+              color={next === 3 || !next ? 'accent' : undefined}
+              onClick={() => setQuick({})}
+            >
+              {t('guide.team.open')}
+            </Button>
+            {teams.map(({ id, team }) => (
+              <Button key={id} onClick={() => setQuick({ teamId: id })}>
+                {t('guide.team.continue', { name: team?.name })}
+              </Button>
+            ))}
+          </Step>
+          <Step
+            number={4}
+            title={t('guide.equip.title')}
+            text={t('guide.equip.text')}
+          />
+        </Box>
+      </CardThemed>
+      <Box component="section">
+        <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
+          {t('guide.words.title')}
+        </Typography>
+        <Box
+          component="dl"
+          sx={{
+            m: 0,
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+            columnGap: 4,
+            rowGap: 2,
+          }}
+        >
+          {words.map((word) => (
+            <div key={word}>
+              <Typography component="dt" sx={{ fontWeight: 650 }}>
+                {t(`guide.words.${word}.word`)}
+              </Typography>
+              <Typography component="dd" sx={{ m: 0, color: 'text.secondary' }}>
+                {t(`guide.words.${word}.text`)}
+              </Typography>
+            </div>
+          ))}
+        </Box>
+      </Box>
+      <Box component="section">
+        <Typography variant="h5" component="h2" sx={{ mb: 0.5 }}>
+          {t('guide.more.title')}
+        </Typography>
+        <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>
+          {t('guide.more.text')}
+        </Typography>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+          <Button component={Link} to="/teams">
+            {t('ui:tabs.teams')}
+          </Button>
+          <Button component={Link} to="/experimental">
+            {t('nav.experimental')}
+          </Button>
+          <Button component={Link} to="/help">
+            {t('nav.help')}
+          </Button>
+        </Box>
+      </Box>
+    </Box>
+  )
+}
+
+function Step({
+  number,
+  title,
+  text,
+  done,
+  children,
+}: {
+  number: number
+  title: string
+  text: string
+  /** What there is already. It takes the place of the text and buttons. */
+  done?: string | false
+  children?: ReactNode
+}) {
+  return (
+    <Box
+      component="li"
+      sx={{ display: 'flex', gap: { xs: 1.5, sm: 2.5 }, py: 2.5 }}
+    >
+      <Box
+        aria-hidden
+        sx={{
+          flexShrink: 0,
+          width: 36,
+          height: 36,
+          borderRadius: '50%',
+          display: 'grid',
+          placeItems: 'center',
+          fontWeight: 700,
+          border: '1.5px solid',
+          borderColor: 'accent.main',
+          ...(done
+            ? { bgcolor: 'accent.main', color: 'accent.contrastText' }
+            : { color: tokens.accentText }),
+        }}
+      >
+        {done ? <CheckIcon fontSize="small" /> : number}
+      </Box>
+      <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+        <Typography variant="h6" component="h2" sx={{ lineHeight: '36px' }}>
+          {title}
+        </Typography>
+        <Typography sx={{ color: 'text.secondary', maxWidth: '64ch' }}>
+          {done || text}
+        </Typography>
+        {!done && !!children && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+              mt: 1.5,
+              '& > *': { flexGrow: { xs: 1, sm: 0 } },
+            }}
+          >
+            {children}
+          </Box>
+        )}
+      </Box>
+    </Box>
+  )
+}

@@ -30,6 +30,11 @@ const PageTeams = page(() => import('@genshin-optimizer/gi/page-teams'))
 const PageExperimental = page(
   () => import('@genshin-optimizer/gi/page-experimental')
 )
+const PageGuide = page(() =>
+  import('@genshin-optimizer/gi/page-experimental').then(({ Guide }) => ({
+    default: Guide,
+  }))
+)
 const PageTeam = page(() => import('@genshin-optimizer/gi/page-team'))
 
 export default function App() {
@@ -76,6 +81,7 @@ export default function App() {
                       <Route path=":teamId/*" element={<PageTeam />} />
                     </Route>
                     <Route path="/archive/*" element={<PageArchive />} />
+                    <Route path="/guide" element={<PageGuide />} />
                     <Route path="/help" element={<PageHelp />} />
                     <Route
                       path="/experimental/*"

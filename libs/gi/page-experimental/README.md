@@ -72,6 +72,11 @@ combo, everyone's own goal from the Optimize tab counts by percent.
 
 `src/auto` ticks the conditions that a typed combo fulfils. `conditions.ts` finds everything the team can tick, the simulator plays the combo (see `gcsim/README.md`), and `rules.ts` decides with one line per condition from `characterRules.ts` and `gearRules.ts`. A condition is on when it covers at least half of the damage it can boost. What a combo can't show, such as someone's HP, has an `ask:` rule and stays with the player. `auto.ts` ticks the boxes and makes the warnings. A new condition needs a rule, or a test fails.
 
+## Guide for new players
+
+`Guide.tsx` is the page at `/guide`, linked from the banner on Home: four steps
+to a first build. Its "lite version" is the quick team window below.
+
 ## Quick team
 
 `src/quick` is the small window behind "New team", the team cards and "Edit in
