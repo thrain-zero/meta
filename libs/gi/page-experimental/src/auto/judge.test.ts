@@ -188,3 +188,49 @@ describe('the warnings of Auto', () => {
     expect(kinds(swirl('pyro', 'active'), swirl('hydro', 'never'))).toEqual([])
   })
 })
+
+describe('every rule', () => {
+  it('can be judged, whatever happens in the combo', () => {
+    // One of everything, so that every word is looked up
+    const words = 'hlbpncmgk'
+      .split('')
+      .map((kind, i): TimelineEvent => [600 + i, kind, 1, 1])
+    const broken = Object.entries(everyRule).flatMap(([owner, rules]) =>
+      Object.entries(rules).flatMap(([name, rule]) => {
+        try {
+          const states = ['1', '2', '3']
+          for (const owner of [0, 1, 2]) {
+            decide(rule, owner, { states, more: words })
+            decide(rule, owner, { states, receiver: 'all', more: words })
+          }
+          return []
+        } catch (e) {
+          return `${owner}.${name}: ${e}`
+        }
+      })
+    )
+    expect(broken).toEqual([])
+  })
+
+  it('counts different reactions and seconds, not just "met"', () => {
+    const reactions = ['vaporize', 'bloom', 'frozen'].map(
+      (name, i): TimelineEvent => [10 * second + i, 'r', 0, name]
+    )
+    const { Neuvillette, Mavuika } = everyRule
+    const states = ['1', '2', '3']
+    expect(
+      decide(Neuvillette['a1Stacks'], 2, { states, more: reactions })
+    ).toMatchObject({ state: '3' })
+    const seconds = Array.from({ length: 20 }, (_, i) => `${i}`)
+    const { state } = decide(Mavuika['a4TimeSinceBurst'], 1, {
+      states: seconds,
+      receiver: 'all',
+      boosts: ['normal'],
+    }) as { state?: string }
+    expect(Number(state)).toBeGreaterThan(5)
+  })
+
+  it('takes finished quests for granted', () => {
+    expect(decide('quest', 0)).toEqual({ why: 'quest', state: 'on' })
+  })
+})

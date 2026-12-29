@@ -236,7 +236,10 @@
         "part": "The combo's damage counts these for just the hits they cover. If you change a box here, it counts for all hits or for none. A member's own Optimize tab always goes by the box."
       },
       "wholeTeam": "Whole team",
-      "quests": "Some effects are rewards for finished quests, which a combo can't show: {{names}}. Auto left them as they were. You find them under Members.",
+      "quests": {
+        "title": "Finished quests",
+        "desc": "Quests make these stronger for good. META counts them as finished. Untick a box if you haven't finished them yet."
+      },
       "why": {
         "always": "Active for all the damage it can boost.",
         "active": "Active for {{percent}}% of the damage it can boost.",

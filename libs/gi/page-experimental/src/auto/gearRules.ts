@@ -97,7 +97,7 @@ export const gearRules: Record<string, string> = {
   TidalShadow: 'afterHeal healed 8s',
   TorrentsOfSpring:
     'measure enhanced=react:stellarconduct 15s >active | on=hit:any.electro 15s >active',
-  UltimateOverlordsMegaMagicSword: 'melusines ask:quest',
+  UltimateOverlordsMegaMagicSword: 'melusines quest',
   Verdict: 'seals team.react:crystallize,team.react:lunarcrystallize 15s x2 /1',
   Whiteblind: 'stack hit:N+C 6s x4 /0.5',
   WhiteIronGreatsword: 'CullTheWeak ask:defeat',

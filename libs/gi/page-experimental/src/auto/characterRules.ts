@@ -4,18 +4,18 @@
  */
 const radiance = (names: 'on' | 'sc') =>
   `${names}=polestar | ss=team.react:stellarswirl 8s`
-const traveler = `lockedPassive ask:quest
-  traveleranemo ask:quest
-  travelergeo ask:quest
-  travelerelectro ask:quest
-  travelerdendro ask:quest
-  travelerhydro ask:quest
-  travelerpyro ask:quest
-  travelercryo ask:quest
-  bonusCanned ask:quest
-  bonusSkirk1 ask:quest
-  bonusSkirk2 ask:quest
-  bonusSkirk3 ask:quest`
+const traveler = `lockedPassive quest
+  traveleranemo quest
+  travelergeo quest
+  travelerelectro quest
+  travelerdendro quest
+  travelerhydro quest
+  travelerpyro quest
+  travelercryo quest
+  bonusCanned quest
+  bonusSkirk1 quest
+  bonusSkirk2 quest
+  bonusSkirk3 quest`
 
 export const characterRules: Record<string, string> = {
   Aino: `c1AfterSkillOrBurst E,Q 15s >active
@@ -29,7 +29,7 @@ export const characterRules: Record<string, string> = {
     c2Stacks atQ field:c2stacks 3s ~burst
     c6LockAfterDestroy Q 20s
     a1LockSilver E 20s
-    lockHomework ask:quest
+    lockHomework quest
     lockCreateSolar E 20s
     lockCreateSilver hit:E 20s`,
   Alhaitham: `withMirrors field:mirrorCount:>=1
@@ -60,7 +60,7 @@ export const characterRules: Record<string, string> = {
     c2 status:barbara-c2 >active`,
   Beidou: `Ascension4 hE 10s | ask:enemy
     burst status:beidouburst >active
-    lockRevelation ask:quest
+    lockRevelation quest
     lockStellarRadianceSc polestar`,
   Bennett: `activeInArea status:bennett-field >active
     underHP ask:hp`,
@@ -100,7 +100,7 @@ export const characterRules: Record<string, string> = {
     c6Lunarcrystallize status:columbina-q & team.react:lunarcrystallize 8s`,
   Cyno: `a1Judication status:cyno-a1-dmg ~skill
     afterBurst status:cyno-q
-    lockRevelation ask:quest
+    lockRevelation quest
     lockStellarRadianceSc polestar
     c1Together status:cyno-together-we-rise
     c2NormHitStacks hit:N 4s x5 /0.1
@@ -121,7 +121,7 @@ export const characterRules: Record<string, string> = {
     DilucC2 ask:damage`,
   Diona: `Ascension1 E 12s & shielded >active
     Constellation6 higher=status:diona-q >active
-    lockRevelation ask:quest
+    lockRevelation quest
     lockStellarRadianceSc ${radiance('on')}`,
   Dori: `c6AfterSkill E 3s
     c4BelowHp ask:hp
@@ -132,7 +132,7 @@ export const characterRules: Record<string, string> = {
     a1WhiteAnemo status:durin-burst-white & team.react:swirl-pyro 6s
     a1WhiteGeo status:durin-burst-white & team.react:crystallize-pyro 6s
     a4Stack field:a4stacks:>=1 ~burst
-    lockHomework ask:quest
+    lockHomework quest
     c1Stacks Q 20s
     c2AfterBurst Q 20s
     c2Hydro Q 20s & team.react:vaporize 6s
@@ -153,7 +153,7 @@ export const characterRules: Record<string, string> = {
     burstHit status:faruzan-q-shred
     a4Active status:faruzan-q-dmg-bonus
     c6Crit status:faruzan-q-dmg-bonus`,
-  Fischl: `lockHomework ask:quest
+  Fischl: `lockHomework quest
     lockOverload status:oz-active & team.react:overloaded 10s >active
     lockEcLc status:oz-active & team.react:electrocharged,team.react:lunarcharged 10s >active
     lockC6Oz status:oz-active`,
@@ -229,7 +229,7 @@ export const characterRules: Record<string, string> = {
     c2Hit hit:E 6s
     c2FirstHit ask:part`,
   Kirara: 'c6AfterSkillBurst E,Q 15s',
-  Klee: `lockHomework ask:quest
+  Klee: `lockHomework quest
     lockBadge hit:N 20s + hit:E 20s + hit:Q 20s
     lockC1 hit:N+E+Q 12s
     ExplosiveFrags hit:E 10s
@@ -255,7 +255,7 @@ export const characterRules: Record<string, string> = {
   Lohen: `willConsumed atE,Q cond:will-to-win 2s ~skill+burst
     a4MasterCryo status:lohen-masterstroke & others.react:cryo 8s
     a0HighSpirits status:lohen-high-spirits
-    lockHomework ask:quest
+    lockHomework quest
     lockBuff atE,Q cond:will-to-win:>=50 6s
     c2Blade status:lohen-c2-em >others
     c6BurstMaster status:lohen-masterstroke & Q 3s ~burst`,
@@ -268,7 +268,7 @@ export const characterRules: Record<string, string> = {
     c2Stacks onfield every2s x3
     c4Hit hit:C 6s`,
   Mavuika: `burstSpirit atQ cond:fightingspirit 10s
-    a4TimeSinceBurst since:Q 20s
+    a4TimeSinceBurst since:Q
     a1NsBurst team.nsburst 10s
     c1GainSpirit status:mavuika-c1
     c2FlameForm hE,Q 12s
@@ -284,7 +284,7 @@ export const characterRules: Record<string, string> = {
     c2CoreField cond:core:>=1 & polestar
     c2CoreType steady=cond:core:=1 | overloaded=cond:core:=2`,
   Mona: `Omen status:mona-omen
-    lockHomework ask:quest
+    lockHomework quest
     lockStacks field:astralGlowStacks
     ProphecyOfSubmersion status:mona-c1,status:mona-omen
     lockC2Charged hit:C 12s
@@ -302,12 +302,12 @@ export const characterRules: Record<string, string> = {
   Nefer: `burstVeilsAbsorbed atQ cond:veil 3s ~burst
     a1VeilStacks cond:veil
     c4ShadowDance status:nefer-shadow-dance 4.5s`,
-  Neuvillette: `a1Stacks kinds:hydro 30s x3
+  Neuvillette: `a1Stacks kinds:hydro
     a4Hp ask:hp`,
   Nicole: `skillGraceActive active:grace-of-kenosis >active
     a1GuidanceActive active:guidance-of-theosis >active
     a4NicoleGuidance own:guidance-of-theosis
-    lockHomework ask:quest
+    lockHomework quest
     c4Pathfinder active:nicole-c4 >active`,
   Nilou: `c4AfterPirHit status:nilou-c4
     a1AfterSkill status:nilou-a1
@@ -326,12 +326,12 @@ export const characterRules: Record<string, string> = {
     c2BurstHitStack 1=hit:Q 9s
     c6Stacks 1=status:ororon-c6 >active`,
   Prune: `a4Rally active:prune-tolling-rally >active
-    lockHomework ask:quest
+    lockHomework quest
     lockRallyReaction swirl=status:prune-tolling-rally & team.react:swirl,team.react:stellarswirl 5s | nonSwirl=status:prune-tolling-rally & team.react 5s
     c2Stack status:prune-burst every2s x6
     c6RallyReaction status:prune-c6-active-buff >active`,
   Qiqi: `QiqiA1 status:qiqi-a1 >active
-    lockRevelation ask:quest
+    lockRevelation quest
     lockStellarRadianceSc ${radiance('on')}
     QiqiLk status:qiqi-e
     QiqiC2 aura:cryo+frozen
@@ -344,7 +344,7 @@ export const characterRules: Record<string, string> = {
   Razor: `ElectroSigil field:sigils
     TheWolfWithin status:razor-q
     A4 ask:energy
-    lockHomework ask:quest
+    lockHomework quest
     C1 particle 8s
     C2 ask:enemyHp
     C4 tE 7s
@@ -353,7 +353,7 @@ export const characterRules: Record<string, string> = {
     RosariaA1 status:rosaria-a1
     RosariaA4 Q 10s >others
     RosariaC1 hit:N+C+E+Q 4s`,
-  Sandrone: `a1Decoding atE cond:decode:>=50 2s,E 2s ~skill
+  Sandrone: `a1Decoding atE cond:decode:>=50 2s ~skill
     a1Tactics field:a1RefinedTactics ~burst
     a0StellarRadianceSc ${radiance('on')}
     c1Decoding C 3s,E 3s
@@ -391,7 +391,7 @@ export const characterRules: Record<string, string> = {
     swirlcryo react:swirl-cryo,react:stellarswirl 8s >cryo
     swirlelectro react:swirl-electro 8s >electro
     skillHit hit:E+Q 8s >others
-    lockHomework ask:quest
+    lockHomework quest
     lockAfterSkill E 15s
     lockAfterBurst Q 20s`,
   Thoma: `p1BarrierStacks status:thoma-a1 & field:a1Stack >active
@@ -409,7 +409,7 @@ export const characterRules: Record<string, string> = {
     c4Diligent Q 15s ~plunging
     c4FpApex status:apex-drive ~burst`,
   Varka: `a4Stacks field:a4Stacks
-    lockHomework ask:quest
+    lockHomework quest
     c4Swirlhydro react:swirl-hydro 10s
     c4Swirlpyro react:swirl-pyro 10s
     c4Swirlcryo react:swirl-cryo,react:stellarswirl 10s
@@ -417,7 +417,7 @@ export const characterRules: Record<string, string> = {
   Venti: `c2 hit=hit:E 10s
     burstAbsorption absorb:Q
     c6 hit:Q 10s
-    lockHomework ask:quest
+    lockHomework quest
     lockBurstSwirl Q 8s & team.react:swirl,team.react:stellarswirl 4s >active
     c4 particle 10s
     lockC4SkillBurst E,Q 10s`,
@@ -437,7 +437,7 @@ export const characterRules: Record<string, string> = {
     skillCryoContact status:wanderer-a1-cryo
     c2Points ask:amount`,
   Wriothesley: `a4EdictStacks field:a4Stack
-    lockRevelation ask:quest
+    lockRevelation quest
     lockStellarRadianceSc polestar
     c1Luster hit:C 5s ~charged
     c15Hit hit:N 5s ~charged`,
@@ -466,7 +466,7 @@ export const characterRules: Record<string, string> = {
     c4Burst hit:E 12s
     c1Crit hit 5s`,
   YaeMiko: `c4 hit:E 5s
-    lockRevelation ask:quest
+    lockRevelation quest
     lockStellarRadianceSc polestar
     c1 team.react:superconduct,team.react:stellarconduct 10s
     c2 E 17s x3 nth`,
@@ -485,7 +485,7 @@ export const characterRules: Record<string, string> = {
     c2 hit:any.pyro 6s`,
   YumemizukiMizuki: `skillDream status:dreamdrifter-state
     a4Phec status:mizuki-a4
-    lockRevelation ask:quest
+    lockRevelation quest
     lockStellarRadiance team.react:stellarswirl 8s
     c1Awaiting status:dreamdrifter-state`,
   YunJin: `skill status:yunjin-q

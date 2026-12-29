@@ -10,10 +10,12 @@ import type { TypedTurn } from '../combos/notation'
 import { comboId, comboTimeline } from '../combos/reactions'
 import type { SimMember } from '../combos/simConfig'
 import { simConfig } from '../combos/simConfig'
+import { withChanges } from './caseData'
 import type { Condition } from './conditions'
 import { teamConditions } from './conditions'
+import { quests } from './quests'
 import type { Timeline, Verdict } from './rules'
-import { Combo, judge, ruleOf, watchedFor } from './rules'
+import { Combo, isQuest, judge, ruleOf, watchedFor } from './rules'
 import type { Uptimes } from './uptimes'
 import { uptimesOf } from './uptimes'
 
@@ -63,13 +65,14 @@ export function judgeAll(
   )
   const judged = conditions.map((condition): Judged => {
     const { path, place, states, forTeam, boosts } = condition
-    const verdict = judge(
-      combo,
-      ruleOf(...path) ?? 'ask:unknown',
-      Math.max(0, place),
-      states,
-      { receiver: forTeam || place < 0 ? 'all' : 'own', boosts }
-    )
+    const rule = ruleOf(...path) ?? 'ask:unknown'
+    const verdict: Verdict =
+      isQuest(rule) && quests.unfinished().includes(path[0])
+        ? { why: 'quest' }
+        : judge(combo, rule, Math.max(0, place), states, {
+            receiver: forTeam || place < 0 ? 'all' : 'own',
+            boosts,
+          })
     const to = 'to' in verdict ? verdict.to : undefined
     return {
       ...condition,
@@ -85,6 +88,30 @@ export function judgeAll(
   }
 }
 
+const withoutPlunge = (turn: TypedTurn): TypedTurn => ({
+  ...turn,
+  moves: turn.moves.filter(({ key }) => !/P$/.test(key)),
+})
+
+type Boxes = Pick<Condition, 'id' | 'owner' | 'path'>[]
+/** The player's data with these boxes the way Auto wants them */
+const decided = (
+  database: ArtCharDatabase,
+  teamId: string,
+  boxes: (Boxes[number] & { state?: string })[]
+) =>
+  withChanges(
+    database,
+    teamId,
+    boxes.map(({ owner, path, state = '' }) => ({
+      owner,
+      path: [...path],
+      state,
+    }))
+  )
+const stateOf = ({ verdict }: Judged) =>
+  'state' in verdict ? verdict.state : undefined
+
 /** Plays the combo and decides every condition. Changes nothing yet. */
 export async function judgeCombo(
   database: ArtCharDatabase,
@@ -94,8 +121,31 @@ export async function judgeCombo(
   seconds: number
 ): Promise<AutoResult | undefined> {
   const members = team.map(({ key }) => key)
-  const conditions = teamConditions(database, teamId, members)
-  const watched = watchedIn(conditions)
+  let conditions = teamConditions(database, teamId, members)
+  // Some boxes only show when another one is ticked, so look again for those
+  const reveal = (database: ArtCharDatabase): boolean => {
+    const known = new Set(conditions.map(({ id }) => id))
+    const more = teamConditions(database, teamId, members).filter(
+      ({ id }) => !known.has(id)
+    )
+    conditions = [...conditions, ...more]
+    return !!more.length
+  }
+  const { unfinished } = quests
+  while (
+    reveal(
+      decided(
+        database,
+        teamId,
+        conditions.flatMap((one) =>
+          isQuest(ruleOf(...one.path)) && !unfinished().includes(one.path[0])
+            ? { ...one, state: one.states[0] }
+            : []
+        )
+      )
+    )
+  );
+  let watched = watchedIn(conditions)
   const play = async (turns: TypedTurn[]) => {
     const config = simConfig(turns, team, seconds)
     const timeline = config && (await comboTimeline(config, watched))
@@ -103,18 +153,30 @@ export async function judgeCombo(
   }
   let timeline = await play(turns)
   const withoutPlunges = !timeline
-  timeline ??= await play(
-    turns.map((turn) => ({
-      ...turn,
-      moves: turn.moves.filter(({ key }) => !/P$/.test(key)),
-    }))
-  )
+  timeline ??= await play(turns.map(withoutPlunge))
   if (!timeline) return undefined
   const id = comboId(turns, team, seconds)
-  return {
-    ...judgeAll(conditions, members, timeline, watched, id),
-    withoutPlunges,
+  let result = judgeAll(conditions, members, timeline, watched, id)
+  const played = withoutPlunges ? turns.map(withoutPlunge) : turns
+  while (
+    reveal(
+      decided(
+        database,
+        teamId,
+        result.judged.flatMap((one) =>
+          one.verdict.why === 'ask' ? [] : { ...one, state: stateOf(one) }
+        )
+      )
+    )
+  ) {
+    const wanted = watchedIn(conditions)
+    if (wanted.length > watched.length) {
+      watched = wanted
+      timeline = (await play(played)) ?? timeline
+    }
+    result = judgeAll(conditions, members, timeline, watched, id)
   }
+  return { ...result, withoutPlunges }
 }
 
 export type Warning =
@@ -145,8 +207,13 @@ export function warningsFor(
   const swirls = worn.filter(({ path }) => path[0] === 'ViridescentVenerer')
   for (const one of worn) {
     const { verdict, forTeam, place } = one
-    if (verdict.why === 'ask' || swirls.includes(one)) continue
-    if (verdict.to !== undefined && verdict.to !== main)
+    if (
+      verdict.why === 'ask' ||
+      verdict.why === 'quest' ||
+      swirls.includes(one)
+    )
+      continue
+    if ('to' in verdict && verdict.to !== undefined && verdict.to !== main)
       warnings.push({ kind: 'receiver', judged: one, to: members[verdict.to] })
     else if (verdict.why === 'partly') {
       if (forTeam || place === main)

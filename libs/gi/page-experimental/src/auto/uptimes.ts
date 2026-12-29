@@ -93,10 +93,10 @@ export function uptimesOf(
   const conditions = judged.flatMap((one) => {
     const { path, verdict, place, states, forTeam, boosts, owner } = one
     const rule = ruleOf(...path)
-    if (!rule || verdict.why === 'ask' || verdict.why === 'unused') return []
+    if (!rule || ['ask', 'quest', 'unused'].includes(verdict.why)) return []
     const options = readRule(rule)
     if (options.some(({ ask, absorb }) => ask || absorb)) return []
-    const box = verdict.state ?? ''
+    const box = ('state' in verdict && verdict.state) || ''
     const of = hits.map((hit) =>
       combo.stateFor(hit, options, Math.max(0, place), states, {
         receiver: forTeam || place < 0 ? 'all' : 'own',

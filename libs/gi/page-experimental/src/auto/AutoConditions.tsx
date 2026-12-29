@@ -24,7 +24,9 @@ import {
   Alert,
   Box,
   Button,
+  Checkbox,
   CircularProgress,
+  FormControlLabel,
   Typography,
   useMediaQuery,
 } from '@mui/material'
@@ -37,6 +39,7 @@ import { useCharacterName } from '../combos/useCharacterName'
 import type { AutoResult, Before, Judged, Warning } from './auto'
 import { applyVerdicts, judgeCombo, restore } from './auto'
 import { boxOf } from './caseData'
+import { quests, useUnfinishedQuests } from './quests'
 import type { Uptimes } from './uptimes'
 
 type State =
@@ -202,6 +205,7 @@ export function AutoConditions({
             </Alert>
           )}
           <Warnings result={state.result} />
+          <Quests judged={state.result.judged} onChange={run} />
           <Verdicts teamId={teamId} teamData={teamData} result={state.result} />
         </>
       )}
@@ -269,6 +273,55 @@ export function Warnings({ result }: { result: AutoResult }) {
   )
 }
 
+/** Who is stronger because of finished quests, and a way to say otherwise */
+export function Quests({
+  judged,
+  onChange,
+}: {
+  judged: Judged[]
+  onChange: () => void
+}) {
+  const { t } = useTranslation('shell')
+  const nameOf = useCharacterName()
+  const titleOf = useTitle()
+  const unfinished = useUnfinishedQuests()
+  // The Traveler has one box for each quest
+  const rewards = judged.filter(
+    ({ verdict, path }, i) =>
+      verdict.why === 'quest' &&
+      judged.findIndex((other) => other.path[0] === path[0]) === i
+  )
+  if (!rewards.length) return null
+  return (
+    <Box role="group" aria-label={t('experimental.auto.quests.title')}>
+      <Typography sx={{ maxWidth: '80ch' }}>
+        {t('experimental.auto.quests.desc')}
+      </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2 }}>
+        {rewards.map((one) => (
+          <FormControlLabel
+            key={one.id}
+            control={
+              <Checkbox
+                checked={!unfinished.includes(one.path[0])}
+                onChange={(_, finished) => {
+                  quests.set(one.path[0], finished)
+                  onChange()
+                }}
+              />
+            }
+            label={
+              one.from === 'weapon'
+                ? titleOf(one)
+                : one.owner && nameOf(one.owner)
+            }
+          />
+        ))}
+      </Box>
+    </Box>
+  )
+}
+
 const percent = (share: number) => Math.round(share * 100)
 
 function Verdicts({
@@ -281,16 +334,11 @@ function Verdicts({
   result: AutoResult
 }) {
   const { t } = useTranslation('shell')
-  const nameOf = useCharacterName()
   // One card below the other makes a very long list
   const phone = useMediaQuery<Theme>((theme) => theme.breakpoints.down('sm'))
-  const isQuest = ({ verdict }: Judged) =>
-    verdict.why === 'ask' && verdict.ask === 'quest'
-  const quests = [
-    ...new Set(judged.filter(isQuest).flatMap(({ owner }) => owner ?? [])),
-  ]
   const here = judged.filter(
-    (one) => !isQuest(one) && (one.from !== 'set' || one.set?.worn)
+    (one) =>
+      one.verdict.why !== 'quest' && (one.from !== 'set' || one.set?.worn)
   )
   const inPart = new Map(
     uptimes?.conditions.map(({ owner, path, box }) => [
@@ -370,16 +418,6 @@ function Verdicts({
             </Accordion>
           )
       )}
-      {!!quests.length && (
-        <Typography
-          variant="body2"
-          sx={{ color: 'text.secondary', maxWidth: '80ch' }}
-        >
-          {t('experimental.auto.quests', {
-            names: quests.map(nameOf).join(', '),
-          })}
-        </Typography>
-      )}
     </Box>
   )
 }
@@ -429,6 +467,7 @@ function VerdictCard({
       return t(
         `experimental.auto.mine_${!now ? 'off' : states.length > 1 ? 'state' : 'on'}`
       )
+    if (verdict.why === 'quest') return ''
     if (verdict.why === 'ask') return t(`experimental.auto.ask.${verdict.ask}`)
     if (goesTo && verdict.why !== 'active')
       return t('experimental.auto.why.elsewhere', { name: nameOf(goesTo) })

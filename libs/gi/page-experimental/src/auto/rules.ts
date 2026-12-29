@@ -26,7 +26,8 @@
  *   `state=… | other=…` the first one that is met, `@75` met from 75% on
  * Who gets it: >active >others >all >next (whoever comes in) >hydro (the others
  *   of that element), else what the condition says. `~burst+pyro`: what it makes stronger.
- * `ask:hp` is for the player to decide, and says why.
+ * `ask:hp` is for the player to decide, and says why. `quest` is a reward for
+ * quests, see `quests.ts`.
  */
 import { characterRules } from './characterRules'
 import { gearRules } from './gearRules'
@@ -66,6 +67,7 @@ const allRules: Record<string, Record<string, string>> = Object.fromEntries(
   ])
 )
 export const everyRule = allRules
+export const isQuest = (rule?: string) => rule === 'quest'
 
 /** Or an element: the others with a Vision of it */
 type Receiver = 'own' | 'active' | 'others' | 'all' | 'next' | (string & {})
@@ -200,7 +202,7 @@ const watchedKinds: Record<string, string> = {
 }
 /** What the simulator has to follow for a rule, without who it is about */
 export const watchedFor = (rule: string): string[] =>
-  readRule(rule).flatMap(({ sum }) =>
+  (isQuest(rule) ? [] : readRule(rule)).flatMap(({ sum }) =>
     sum
       .flat(2)
       .flatMap(({ sources }) => sources)
@@ -820,6 +822,8 @@ export type Verdict =
       to?: number
     }
   | { why: 'ask'; ask: string }
+  /** Undefined when the player hasn't finished them */
+  | { why: 'quest'; state?: string }
 
 /** Decides one condition */
 export function judge(
@@ -830,6 +834,7 @@ export function judge(
   /** From the condition itself */
   { receiver, boosts }: { receiver: Receiver; boosts: string[] }
 ): Verdict {
+  if (isQuest(rule)) return { why: 'quest', state: states[0] }
   let best: Verdict = { why: 'never', share: 0 }
   for (const option of readRule(rule)) {
     if (option.ask) {

@@ -29,7 +29,7 @@ import {
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Warnings } from '../auto/AutoConditions'
+import { Quests, Warnings } from '../auto/AutoConditions'
 import {
   useCharacterFinder,
   useComboMembers,
@@ -426,7 +426,7 @@ function Content({
                 outcome={shown.outcome}
                 brief
               />
-              <PlayedCombo done={shown} />
+              <PlayedCombo done={shown} onQuests={start} />
             </>
           )}
         </Box>
@@ -487,7 +487,13 @@ function Content({
 }
 
 /** The combo in words, with what META ticked for it */
-function PlayedCombo({ done: { choice, auto } }: { done: Done }) {
+function PlayedCombo({
+  done: { choice, auto },
+  onQuests,
+}: {
+  done: Done
+  onQuests: () => void
+}) {
   const { t } = useTranslation('shell')
   const nameOf = useCharacterName()
   const find = useCharacterFinder([])
@@ -568,8 +574,9 @@ function PlayedCombo({ done: { choice, auto } }: { done: Done }) {
           : t('experimental.quick.noEffects')}
       </Typography>
       {auto && (
-        <Box sx={{ mt: 1 }}>
+        <Box sx={{ mt: 1, display: 'grid', gap: 1 }}>
           <Warnings result={auto} />
+          <Quests judged={auto.judged} onChange={onQuests} />
         </Box>
       )}
     </Box>
