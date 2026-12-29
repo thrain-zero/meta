@@ -55,7 +55,10 @@ export function stepFor(facts: Facts, seen: string[]): Step | undefined {
 
   if (path === '/scanner') {
     const stage: Stage = 'artifacts'
-    if (modal) return { id: 'file', stage }
+    if (modal)
+      return has('import')
+        ? { id: 'import', target: 'import', stage }
+        : { id: 'file', stage }
     if (hasArtifacts && !has('scan-scan') && !has('scan-line'))
       return { id: 'back', target: 'nav-lite', stage }
     return (
@@ -73,7 +76,10 @@ export function stepFor(facts: Facts, seen: string[]): Step | undefined {
   const inWindow = has('quick')
   if (!hasArtifacts) {
     const stage: Stage = 'artifacts'
-    if (modal) return { id: 'file', stage }
+    if (modal)
+      return has('import')
+        ? { id: 'import', target: 'import', stage }
+        : { id: 'file', stage }
     return (
       (inWindow ? undefined : explain('lite', 'nav-lite', stage)) ?? {
         id: 'artifacts',

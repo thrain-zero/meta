@@ -70,6 +70,15 @@ describe('The tour', () => {
       button: 'finish',
     })
   })
+  it('points at the button that brings the artifacts in', () => {
+    const window = (path: string, ...places: string[]) => ({
+      ...at(path, {}, ...places),
+      modal: true,
+    })
+    expect(id(window('/lite', 'artifacts'))).toBe('file')
+    expect(id(window('/lite', 'artifacts', 'import'))).toBe('import')
+    expect(id(window('/scanner', 'scan-done', 'import'))).toBe('import')
+  })
   it('finds the way back', () => {
     expect(id(at('/teams', ready))).toBe('lost')
     const closed = at('/lite', { ...ready, hasTeams: true }, 'teams', 'new')

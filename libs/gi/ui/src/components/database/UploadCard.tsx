@@ -301,6 +301,7 @@ export function UploadCard({
         <Button
           color="accent"
           disabled={parsed.state !== 'ready'}
+          data-tour={parsed.state === 'ready' ? 'import' : undefined}
           onClick={confirm}
         >
           {t('shell:import.confirm')}

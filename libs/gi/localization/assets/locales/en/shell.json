@@ -897,7 +897,11 @@
       },
       "file": {
         "title": "Bring in your artifacts",
-        "text": "Choose your file or paste the text, then confirm at the bottom."
+        "text": "Choose your file or paste the text here."
+      },
+      "import": {
+        "title": "Ready to go in",
+        "text": "The table shows what is new. Press \"Import inventory\" to add it."
       },
       "scan-how": {
         "title": "How to record your bag",
