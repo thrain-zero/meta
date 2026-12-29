@@ -276,7 +276,7 @@
       "talents": "Talent levels",
       "main": "On-field DPS",
       "mainHelp": "On the field most of the time in this combo",
-      "noArtifacts": "You have no artifacts in META yet. Record your inventory in the game, and META reads them from the video.",
+      "noArtifacts": "You have no artifacts in META yet. Scan them from a video of your inventory, or bring in an export (GOOD format) as a file or text.",
       "scan": "Scan artifacts",
       "start": "Auto optimize",
       "fullPage": "All options",
@@ -316,7 +316,10 @@
       "open": "Edit in one window",
       "talentsShort": "Talents",
       "noWeapon_one": "{{names}} has no weapon yet, so the damage is lower than it could be.",
-      "noWeapon_other": "{{names}} have no weapon yet, so the damage is lower than it could be."
+      "noWeapon_other": "{{names}} have no weapon yet, so the damage is lower than it could be.",
+      "noCharacters": "Your weapons are not in META yet. Add every character and weapon with one click, then set your own levels.",
+      "upload": "Upload a file",
+      "paste": "Paste text"
     }
   },
   "theme": {

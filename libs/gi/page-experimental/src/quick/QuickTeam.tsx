@@ -28,7 +28,7 @@ import {
 } from '@mui/material'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Warnings } from '../auto/AutoConditions'
 import {
   useCharacterFinder,
@@ -43,6 +43,7 @@ import { useCharacterName } from '../combos/useCharacterName'
 import type { Outcome } from '../teamOptimize/TeamOptimize'
 import { Progress, Result } from '../teamOptimize/TeamOptimize'
 import { isWorn } from '../teamOptimize/takenFrom'
+import { BringInventory } from './BringInventory'
 import { EmptyMember, gridSx, MemberTiles } from './MemberTiles'
 import { mainOf, pickCombos, simpleCombo } from './pickCombo'
 import type { ComboChoice, QuickResult, QuickStep } from './quickTeam'
@@ -370,24 +371,7 @@ function Content({
             )
           )}
         </Box>
-        {!hasArtifacts && (
-          <Alert
-            severity="info"
-            sx={{ mt: 2 }}
-            action={
-              <Button
-                component={Link}
-                to="/scanner"
-                size="small"
-                color="accent"
-              >
-                {t('experimental.quick.scan')}
-              </Button>
-            }
-          >
-            {t('experimental.quick.noArtifacts')}
-          </Alert>
-        )}
+        <BringInventory />
         {hasArtifacts && !!unarmed.length && (
           <Alert severity="info" sx={{ mt: 2 }}>
             {t('experimental.quick.noWeapon', {

@@ -49,18 +49,21 @@ export function UploadCard({
   onReplace,
   onClose,
   given,
+  startPasting = false,
 }: {
   index: number
   onReplace: () => void
   given?: { title: string; desc: string; good: string }
   onClose?: () => void
+  /** Open with the box for text instead of a file */
+  startPasting?: boolean
 }) {
   const { databases, setDatabase } = useContext(DatabaseContext)
   const database = databases[index]
   const { t } = useTranslation(['shell', 'settings'])
   const [data, setData] = useState(given?.good ?? '')
   const [filename, setFilename] = useState('')
-  const [pasting, setPasting] = useState(false)
+  const [pasting, setPasting] = useState(startPasting)
   const [dragging, setDragging] = useState(false)
   // Most files only hold part of an inventory, so nothing is removed unless asked
   const [keepItems, setKeepItems] = useState(true)
