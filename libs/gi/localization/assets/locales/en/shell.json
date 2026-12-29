@@ -2,6 +2,7 @@
   "nav": {
     "label": "Main",
     "home": "Home",
+    "lite": "Lite",
     "inventory": "Inventory",
     "reference": "Reference",
     "help": "Help",
@@ -810,7 +811,6 @@
   },
   "guide": {
     "title": "Your first build",
-    "desc": "Four steps from an empty inventory to better artifacts for your team. The lite version of META keeps everything in one small window and picks the rest for you.",
     "artifacts": {
       "title": "Bring in your artifacts",
       "text": "Record a video of the artifacts in your bag, and META reads them from it. If you have an export in GOOD format from another tool, upload the file or paste the text.",
@@ -823,10 +823,8 @@
       "done": "{{characters}} and {{weapons}} are in META. You can change their levels on every team."
     },
     "team": {
-      "title": "Make a team in the lite version",
-      "text": "Choose up to four characters, their weapons and the artifact sets you want. Then press \"Auto optimize\". META chooses a combo, turns on the effects that fit it and looks for the best artifacts for the whole team.",
-      "open": "Open the lite version",
-      "continue": "Continue with {{name}}"
+      "title": "Make a team",
+      "text": "Choose up to four characters, their weapons and the artifact sets you want. Then press \"Auto optimize\". META chooses a combo, turns on the effects that fit it and looks for the best artifacts for the whole team."
     },
     "equip": {
       "title": "Put the artifacts on in the game",
@@ -862,6 +860,160 @@
     "more": {
       "title": "When you want more control",
       "text": "Teams shows every number and effect. Experimental also reads combos you type yourself. Help answers common questions."
+    }
+  },
+  "lite": {
+    "title": "Lite",
+    "desc": "Good artifacts for a whole team, without the details. Choose who plays and META does the rest. The teams here are the same as on Teams and Experimental.",
+    "tour": "Show me how",
+    "teams": "Your teams"
+  },
+  "tour": {
+    "label": "Guided tour",
+    "next": "Next",
+    "finish": "Finish",
+    "leave": "Skip tour",
+    "open": "Show the tour",
+    "small": "Make the tour small",
+    "progress": "Part {{step}} of {{of}}",
+    "left": "You can go on any time with \"Show me how\" on the Lite page.",
+    "sample": "No time to record now? Take the sample inventory. It has twelve characters and made-up artifacts to try everything with.",
+    "steps": {
+      "start": {
+        "title": "New to META?",
+        "text": "Press this line. META leads you step by step, from an empty inventory to a team with better artifacts."
+      },
+      "lost": {
+        "title": "The tour goes on in Lite",
+        "text": "Press Lite to get back to it."
+      },
+      "lite": {
+        "title": "This is Lite",
+        "text": "The easy way to use META, all on one page. You always find it here in the menu."
+      },
+      "artifacts": {
+        "title": "First, your artifacts",
+        "text": "META has to know which artifacts you have. The easiest way is a video of your bag. If another tool gave you a file, you can bring in that."
+      },
+      "file": {
+        "title": "Bring in your artifacts",
+        "text": "Choose your file or paste the text, then confirm at the bottom."
+      },
+      "scan-how": {
+        "title": "How to record your bag",
+        "text": "Take your time to read this, then record in the game. The tour waits for you, even if you close META."
+      },
+      "scan-names": {
+        "title": "Names you made up",
+        "text": "The game lets you name the Traveler and a few others. Type those names here, so META knows who wears what."
+      },
+      "scan-video": {
+        "title": "Got your recording?",
+        "text": "Press here and choose the video. It never leaves your device."
+      },
+      "scan-line": {
+        "title": "Check the frame",
+        "text": "It should sit on the artifact card. Then start the scan."
+      },
+      "scan-scan": {
+        "title": "META is watching your video",
+        "text": "Keep this page open. META shows here when it's done."
+      },
+      "scan-done": {
+        "title": "Almost there",
+        "text": "Answer the questions, if there are any. Then add the artifacts to META."
+      },
+      "back": {
+        "title": "Your artifacts are in META",
+        "text": "Press Lite, and the tour goes on there."
+      },
+      "roster": {
+        "title": "Now characters and weapons",
+        "text": "One press adds them all, so you can try any team. You can set your real levels in a moment."
+      },
+      "new": {
+        "title": "Time for a team",
+        "text": "Press here to open the team window."
+      },
+      "reopen": {
+        "title": "Your team is waiting",
+        "text": "Press it to go on where you left it."
+      },
+      "character": {
+        "title": "Who does the damage?",
+        "text": "Start with the character you like to fight with."
+      },
+      "pick": {
+        "title": "Choose a character",
+        "text": "Type a name to find someone faster."
+      },
+      "more": {
+        "title": "Who helps?",
+        "text": "Add up to three more. Good partners give buffs, shields or healing.",
+        "skip": "That's my team"
+      },
+      "weapon": {
+        "title": "Give everyone a weapon",
+        "text": "Press here and choose the one this character uses in your game.",
+        "skip": "Go on without"
+      },
+      "pick-weapon": {
+        "title": "Choose a weapon",
+        "text": "Type its name to find it faster."
+      },
+      "confirm": {
+        "title": "Take it?",
+        "text": "Here you see what changes. Press \"Equip\" to give it to this character."
+      },
+      "numbers": {
+        "title": "Set your real levels",
+        "text": "Press any small number to change the level, the constellation or a talent. Weapons have numbers too. The closer they are to your game, the better the result fits."
+      },
+      "sets": {
+        "title": "Do you want a certain set?",
+        "text": "You can choose it here for each character. Not sure? Leave it at \"Any set\" and META finds out what is best."
+      },
+      "choose": {
+        "title": "Make your choice",
+        "text": "The tour goes on when you're done here."
+      },
+      "optimize": {
+        "title": "Let META do the work",
+        "text": "META plays a combo with your team and tries your artifacts on everyone."
+      },
+      "running": {
+        "title": "META is trying artifacts",
+        "text": "This can take a minute. There's nothing to do for you."
+      },
+      "problem": {
+        "title": "Something is missing",
+        "text": "Read what it is and change it. Then press \"Auto optimize\" again."
+      },
+      "result": {
+        "title": "Your result",
+        "text": "This is what better artifacts do for your team. Nothing has changed yet."
+      },
+      "builds": {
+        "title": "Artifacts for everyone",
+        "text": "A golden frame marks what is new. Rest the pointer on an artifact, or hold your finger on it, to see its stats."
+      },
+      "equip": {
+        "title": "Like it?",
+        "text": "Press here to save these artifacts on your characters in META.",
+        "skip": "Not now"
+      },
+      "play": {
+        "title": "How to play it",
+        "text": "This is the order of attacks behind the damage. Try it in the game."
+      },
+      "close": {
+        "title": "That's your team",
+        "text": "Close the window. The team stays saved."
+      },
+      "saved": {
+        "title": "Your teams live here",
+        "text": "Open one any time to change it, and make as many as you like. One last thing: META can't change your game, so put on the same artifacts there. Have fun!"
+      }
     }
   }
 }

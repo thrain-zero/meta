@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { brand } from '../brand'
 import landscape from '../pages/mondstadt.webp'
+import { Tour } from '../tour/Tour'
 import { MobileTabBar, MobileTopBar, mobileNavHeight } from './MobileNav'
 import { QuickSearch } from './QuickSearch'
 import { TopBar } from './TopBar'
@@ -99,6 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <QuickSearch open={searching} onClose={closeSearch} />
       </Suspense>
       <ScrollTop />
+      <Tour />
     </Box>
   )
 }

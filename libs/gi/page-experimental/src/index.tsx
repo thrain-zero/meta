@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 
-export { Guide } from './Guide'
+export { Lite } from './Lite'
 
 import { Team } from './Team'
 import { TeamList } from './TeamList'

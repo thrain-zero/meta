@@ -1,3 +1,4 @@
+import { tour } from '@genshin-optimizer/gi/ui'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -32,7 +33,12 @@ export function Hero({
             ))}
         </h1>
         <p>{t('welcome.desc')}</p>
-        <Link className={styles.newHere} to="/guide">
+        <Link
+          className={styles.newHere}
+          to="/lite"
+          data-tour="start"
+          onClick={tour.start}
+        >
           {t('welcome.newHere')}
         </Link>
         <div className={styles.actions}>{children}</div>

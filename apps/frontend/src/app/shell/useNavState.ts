@@ -7,8 +7,8 @@ export function useCurrentPage() {
   const optimizing = useMatch('/teams/:teamId/:characterKey/optimize')
   const page = match?.params.page ?? ''
   if (optimizing) return 'optimize'
-  // The guide, scanner and file format pages are chapters of Help.
-  return ['guide', 'scanner', 'doc'].includes(page) ? 'help' : page
+  // The scanner and file format pages are chapters of Help.
+  return ['scanner', 'doc'].includes(page) ? 'help' : page
 }
 
 export function useInventoryCounts() {

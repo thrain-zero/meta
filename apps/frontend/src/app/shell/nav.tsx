@@ -2,6 +2,7 @@ import {
   GroupsIcon,
   HomeIcon,
   ScienceIcon,
+  TrendingUpIcon,
 } from '@genshin-optimizer/common/svgicons'
 import { MenuSymbol } from '@genshin-optimizer/gi/ui'
 import type { ReactNode } from 'react'
@@ -20,6 +21,12 @@ export const home: NavItem = {
   to: '/',
   i18nKey: 'shell:nav.home',
   icon: <HomeIcon />,
+}
+export const lite: NavItem = {
+  value: 'lite',
+  to: '/lite',
+  i18nKey: 'shell:nav.lite',
+  icon: <TrendingUpIcon />,
 }
 export const optimize: NavItem = {
   value: 'optimize',
@@ -76,6 +83,7 @@ export const experimental: NavItem = {
 
 export const allNavItems = [
   home,
+  lite,
   teams,
   characters,
   artifacts,
@@ -85,4 +93,4 @@ export const allNavItems = [
   help,
   experimental,
 ]
-export const mobileTabs = [home, teams, characters, artifacts]
+export const mobileTabs = [home, lite, teams, characters, artifacts]

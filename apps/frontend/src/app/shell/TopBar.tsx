@@ -123,6 +123,7 @@ function NavLink({ item }: { item: NavItem }) {
     <ButtonBase
       component={RouterLink}
       to={item.to}
+      data-tour={`nav-${item.value}`}
       aria-current={active ? 'page' : undefined}
       sx={{
         position: 'relative',

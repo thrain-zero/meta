@@ -101,6 +101,7 @@ export function QuickTeam({
   return (
     <Dialog
       open
+      data-tour="quick"
       onClose={(_, reason) =>
         !(running && reason === 'backdropClick') && close()
       }
@@ -122,7 +123,11 @@ export function QuickTeam({
         >
           {team && members ? team.name : t('experimental.quick.new')}
         </Typography>
-        <IconButton onClick={close} aria-label={t('common.close')}>
+        <IconButton
+          data-tour="close"
+          onClick={close}
+          aria-label={t('common.close')}
+        >
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -402,7 +407,10 @@ function Content({
           }}
         >
           {step?.step === 'combo' ? (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              data-tour="running"
+              sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}
+            >
               <CircularProgress size={22} color="inherit" />
               <Typography>{t('experimental.quick.playing')}</Typography>
             </Box>
@@ -457,6 +465,7 @@ function Content({
           </Button>
         )}
         <Button
+          data-tour={step ? undefined : 'optimize'}
           size="large"
           color={step ? 'error' : 'accent'}
           startIcon={step ? <CloseIcon /> : <TrendingUpIcon />}
@@ -485,7 +494,7 @@ function PlayedCombo({ done: { choice, auto } }: { done: Done }) {
   const turns = readCombo(choice.text, find)
   const { popular, own, main } = choice
   return (
-    <Box component="section">
+    <Box component="section" data-tour="play">
       <Typography variant="h6" component="h3">
         {t('experimental.quick.combo.title')}
       </Typography>

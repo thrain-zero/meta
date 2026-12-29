@@ -3,8 +3,10 @@ import {
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
 import {
+  AddIcon,
   CheckIcon,
   ContentPasteIcon,
+  SportsEsportsIcon,
   UploadFileIcon,
 } from '@genshin-optimizer/common/svgicons'
 import { CardThemed, ModalWrapper, tokens } from '@genshin-optimizer/common/ui'
@@ -13,6 +15,8 @@ import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import {
   AddEverythingButton,
   PageHeader,
+  TeamCard,
+  tour,
   UploadCard,
 } from '@genshin-optimizer/gi/ui'
 import { Box, Button, Typography } from '@mui/material'
@@ -20,24 +24,27 @@ import type { ReactNode } from 'react'
 import { Suspense, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useForgetOldCombos } from './combos/hooks'
 import { QuickTeam } from './quick/QuickTeam'
 
 const words = ['main', 'combo', 'sets', 'crit', 'copies', 'star'] as const
-const recentTeams = 3
 
-/** For new players: the way to a first build, with the small team window */
-export function Guide() {
+/**
+ * META for players who want a good team without the details: their teams, each
+ * in the small window, and for new players the way to a first build.
+ */
+export function Lite() {
   const { t } = useTranslation(['shell', 'ui'])
   const { databases, database } = useContext(DatabaseContext)
   const artifacts = useDataManagerKeys(database.arts).length
   const weapons = useDataManagerKeys(database.weapons).length
   const characters = useDataManagerKeys(database.chars).length
   useDataManagerValues(database.teams)
+  useForgetOldCombos()
   const teams = database.teams.keys
     .map((id) => ({ id, team: database.teams.get(id) }))
     .filter(({ team }) => team?.loadoutData.some((datum) => datum))
     .sort((a, b) => (b.team?.lastEdit ?? 0) - (a.team?.lastEdit ?? 0))
-    .slice(0, recentTeams)
   const [importing, setImporting] = useState<'file' | 'text'>()
   const [quick, setQuick] = useState<{ teamId?: string }>()
   const closeImport = () => setImporting(undefined)
@@ -52,12 +59,30 @@ export function Guide() {
         display: 'flex',
         flexDirection: 'column',
         gap: 3,
-        maxWidth: 860,
+        maxWidth: 1180,
         width: '100%',
         mx: 'auto',
       }}
     >
-      <PageHeader title={t('guide.title')} description={t('guide.desc')} />
+      <PageHeader
+        title={t('lite.title')}
+        description={t('lite.desc')}
+        actions={
+          <>
+            <Button startIcon={<SportsEsportsIcon />} onClick={tour.start}>
+              {t('lite.tour')}
+            </Button>
+            <Button
+              data-tour="new"
+              color={next === 3 || !next ? 'accent' : undefined}
+              startIcon={<AddIcon />}
+              onClick={() => setQuick({})}
+            >
+              {t('experimental.quick.new')}
+            </Button>
+          </>
+        }
+      />
       <ModalWrapper
         open={!!importing}
         onClose={closeImport}
@@ -78,88 +103,117 @@ export function Guide() {
           />
         </Suspense>
       )}
-      <CardThemed>
-        <Box
-          component="ol"
-          sx={{
-            listStyle: 'none',
-            m: 0,
-            px: { xs: 2, sm: 3 },
-            py: 0,
-            '& > li + li': { borderTop: `1px solid ${tokens.line}` },
-          }}
-        >
-          <Step
-            number={1}
-            title={t('guide.artifacts.title')}
-            done={
-              hasArtifacts && t('guide.artifacts.done', { count: artifacts })
-            }
-            text={t('guide.artifacts.text')}
+      {!!teams.length && (
+        <Box component="section" data-tour="teams">
+          <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
+            {t('lite.teams')}
+          </Typography>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns:
+                'repeat(auto-fill, minmax(min(100%, 270px), 1fr))',
+              gap: 1.5,
+            }}
           >
-            <Button
-              component={Link}
-              to="/scanner"
-              color={next === 1 ? 'accent' : undefined}
-            >
-              {t('experimental.quick.scan')}
-            </Button>
-            <Button
-              startIcon={<UploadFileIcon />}
-              onClick={() => setImporting('file')}
-            >
-              {t('experimental.quick.upload')}
-            </Button>
-            <Button
-              startIcon={<ContentPasteIcon />}
-              onClick={() => setImporting('text')}
-            >
-              {t('experimental.quick.paste')}
-            </Button>
-            {!characters && !weapons && (
-              <Button variant="text" onClick={() => addSampleData(database)}>
-                {t('welcome.sample')}
-              </Button>
-            )}
-          </Step>
-          <Step
-            number={2}
-            title={t('guide.roster.title')}
-            done={
-              hasRoster &&
-              t('guide.roster.done', {
-                characters: t('everything.characters', { count: characters }),
-                weapons: t('everything.weapons', { count: weapons }),
-              })
-            }
-            text={t('guide.roster.text')}
-          >
-            <AddEverythingButton color={next === 2 ? 'accent' : undefined} />
-          </Step>
-          <Step
-            number={3}
-            title={t('guide.team.title')}
-            text={t('guide.team.text')}
-          >
-            <Button
-              color={next === 3 || !next ? 'accent' : undefined}
-              onClick={() => setQuick({})}
-            >
-              {t('guide.team.open')}
-            </Button>
-            {teams.map(({ id, team }) => (
-              <Button key={id} onClick={() => setQuick({ teamId: id })}>
-                {t('guide.team.continue', { name: team?.name })}
-              </Button>
+            {teams.map(({ id }) => (
+              <TeamCard
+                key={id}
+                teamId={id}
+                onClick={() => setQuick({ teamId: id })}
+              />
             ))}
-          </Step>
-          <Step
-            number={4}
-            title={t('guide.equip.title')}
-            text={t('guide.equip.text')}
-          />
+          </Box>
         </Box>
-      </CardThemed>
+      )}
+      {!!next && (
+        <CardThemed>
+          <Typography
+            variant="h5"
+            component="h2"
+            sx={{ px: { xs: 2, sm: 3 }, pt: 2.5 }}
+          >
+            {t('guide.title')}
+          </Typography>
+          <Box
+            component="ol"
+            sx={{
+              listStyle: 'none',
+              m: 0,
+              px: { xs: 2, sm: 3 },
+              py: 0,
+              '& > li + li': { borderTop: `1px solid ${tokens.line}` },
+            }}
+          >
+            <Step
+              number={1}
+              title={t('guide.artifacts.title')}
+              done={
+                hasArtifacts && t('guide.artifacts.done', { count: artifacts })
+              }
+              text={t('guide.artifacts.text')}
+              place="artifacts"
+            >
+              <Button
+                component={Link}
+                to="/scanner"
+                color={next === 1 ? 'accent' : undefined}
+              >
+                {t('experimental.quick.scan')}
+              </Button>
+              <Button
+                startIcon={<UploadFileIcon />}
+                onClick={() => setImporting('file')}
+              >
+                {t('experimental.quick.upload')}
+              </Button>
+              <Button
+                startIcon={<ContentPasteIcon />}
+                onClick={() => setImporting('text')}
+              >
+                {t('experimental.quick.paste')}
+              </Button>
+              {!characters && !weapons && (
+                <Button variant="text" onClick={() => addSampleData(database)}>
+                  {t('welcome.sample')}
+                </Button>
+              )}
+            </Step>
+            <Step
+              number={2}
+              title={t('guide.roster.title')}
+              done={
+                hasRoster &&
+                t('guide.roster.done', {
+                  characters: t('everything.characters', { count: characters }),
+                  weapons: t('everything.weapons', { count: weapons }),
+                })
+              }
+              text={t('guide.roster.text')}
+              place="roster"
+            >
+              <AddEverythingButton color={next === 2 ? 'accent' : undefined} />
+            </Step>
+            <Step
+              number={3}
+              title={t('guide.team.title')}
+              text={t('guide.team.text')}
+            >
+              <Button
+                color={next === 3 || !next ? 'accent' : undefined}
+                onClick={() => setQuick({})}
+              >
+                {t('experimental.quick.new')}
+              </Button>
+            </Step>
+            <Step
+              number={4}
+              title={t('guide.equip.title')}
+              text={t('guide.equip.text')}
+            />
+          </Box>
+        </CardThemed>
+      )}
       <Box component="section">
         <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
           {t('guide.words.title')}
@@ -214,6 +268,7 @@ function Step({
   title,
   text,
   done,
+  place,
   children,
 }: {
   number: number
@@ -221,6 +276,8 @@ function Step({
   text: string
   /** What there is already. It takes the place of the text and buttons. */
   done?: string | false
+  /** For the guided tour */
+  place?: string
   children?: ReactNode
 }) {
   return (
@@ -256,7 +313,9 @@ function Step({
         </Typography>
         {!done && !!children && (
           <Box
+            data-tour={place}
             sx={{
+              width: 'fit-content',
               display: 'flex',
               flexWrap: 'wrap',
               gap: 1,

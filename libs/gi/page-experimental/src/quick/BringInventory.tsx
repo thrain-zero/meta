@@ -55,6 +55,7 @@ export function BringInventory() {
       )}
       {(noArtifacts || addAll) && (
         <Alert
+          data-tour="bring"
           severity="info"
           sx={{
             mt: 2,

@@ -216,7 +216,12 @@ function Content({
           <Button color="error" onClick={onHide}>
             {t('equipBuildModal.cancel')}
           </Button>
-          <Button color="success" onClick={toEquip} disabled={blocked}>
+          <Button
+            color="success"
+            onClick={toEquip}
+            disabled={blocked}
+            data-tour={blocked ? undefined : 'confirm'}
+          >
             {t('equipBuildModal.equip')}
           </Button>
         </Box>

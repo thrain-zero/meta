@@ -89,8 +89,8 @@ export function MobileTabBar() {
         component="nav"
         aria-label={t('shell:nav.label')}
         sx={{
-          display: { xs: 'grid', md: 'none' },
-          gridTemplateColumns: 'repeat(5, 1fr)',
+          // Long names get more room than short ones
+          display: { xs: 'flex', md: 'none' },
           position: 'fixed',
           insetInline: 0,
           bottom: 0,
@@ -108,6 +108,7 @@ export function MobileTabBar() {
             icon={icon}
             label={t(i18nKey as 'shell:nav.home')}
             to={to}
+            tour={`nav-${value}`}
           />
         ))}
         <TabButton
@@ -162,12 +163,15 @@ function TabButton({
   icon,
   label,
   to,
+  tour,
   onClick,
 }: {
   active: boolean
   icon: ReactNode
   label: string
   to?: string
+  /** For the guided tour */
+  tour?: string
   onClick?: () => void
 }) {
   const link = to !== undefined ? { component: RouterLink, to } : {}
@@ -175,8 +179,10 @@ function TabButton({
     <ButtonBase
       {...link}
       onClick={onClick}
+      data-tour={tour}
       aria-current={active && to !== undefined ? 'page' : undefined}
       sx={{
+        flex: '1 1 auto',
         minWidth: 0,
         height: mobileNavHeight,
         flexDirection: 'column',

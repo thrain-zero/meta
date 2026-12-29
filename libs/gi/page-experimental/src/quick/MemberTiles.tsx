@@ -141,6 +141,7 @@ export function EmptyMember({ onChoose }: { onChoose: () => void }) {
     >
       <ButtonBase
         onClick={onChoose}
+        data-tour="empty-member"
         sx={{
           ...empty,
           color: 'text.primary',
@@ -217,6 +218,7 @@ export function MemberTiles({
       <DataContext.Provider value={dataContext}>
         <CharacterContext.Provider value={characterContext}>
           <Box
+            data-tour="member"
             sx={{
               ...memberSx,
               bgcolor: isMain ? tokens.accentSoft : tokens.surfaceSunken,
@@ -282,7 +284,7 @@ function CharacterTile({
   const { level, ascension, constellation, talent } =
     (loadoutDatum.buildType === 'tc' && tc?.character) || character!
   return (
-    <Box sx={tileSx}>
+    <Box data-tour="character" sx={tileSx}>
       <ButtonBase
         onClick={onChoose}
         aria-label={t('shell:experimental.quick.changeCharacter', { name })}
@@ -433,6 +435,7 @@ function WeaponTile({ loadoutDatum }: { loadoutDatum: LoadoutDatum }) {
     <MemberWeapon loadoutDatum={loadoutDatum}>
       {(weapon, edit) => (
         <Box
+          data-tour={weapon ? 'weapon' : 'no-weapon'}
           sx={{ ...tileSx, justifyContent: weapon ? 'flex-start' : 'center' }}
         >
           <ButtonBase
@@ -537,7 +540,7 @@ function SetTile({ tc }: { tc: boolean }) {
   return (
     <ArtifactSetPicker>
       {(choice, open) => (
-        <Box sx={tileSx}>
+        <Box data-tour="sets" sx={tileSx}>
           <ButtonBase
             aria-haspopup="dialog"
             aria-label={t('experimental.quick.chooseSets')}

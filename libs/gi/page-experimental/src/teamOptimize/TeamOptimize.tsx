@@ -253,7 +253,7 @@ export function Progress({ progress }: { progress: TeamProgress }) {
           percent: percent(gain),
         })
   return (
-    <Box>
+    <Box data-tour="running">
       <LinearProgress
         variant="determinate"
         value={step === 'search' ? done * 70 : 70 + done * 30}
@@ -295,7 +295,10 @@ export function Result({
   )
   if (typeof result === 'string')
     return (
-      <Alert severity={result === 'failed' ? 'error' : 'info'}>
+      <Alert
+        data-tour="problem"
+        severity={result === 'failed' ? 'error' : 'info'}
+      >
         {t(
           result === 'failed'
             ? 'experimental.team.failed'
@@ -309,7 +312,7 @@ export function Result({
   const names = (keys: CharacterKey[]) => keys.map(nameOf).join(', ')
   if (wrongSets.length)
     return (
-      <Alert severity="warning">
+      <Alert data-tour="problem" severity="warning">
         {t('experimental.team.wrongSets', { names: names(wrongSets) })}
       </Alert>
     )
@@ -326,6 +329,7 @@ export function Result({
   return (
     <>
       <Box
+        data-tour="result"
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
@@ -361,6 +365,7 @@ export function Result({
         {changes && (
           <Box sx={{ textAlign: { sm: 'right' } }}>
             <Button
+              data-tour={equipped ? undefined : 'equip'}
               color="accent"
               disabled={equipped}
               onClick={() => {
@@ -398,6 +403,7 @@ export function Result({
       )}
       {changes && (
         <Box
+          data-tour="builds"
           sx={{
             display: 'grid',
             // Two and two in the small window

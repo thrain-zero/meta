@@ -118,10 +118,15 @@ export default function PageScanner() {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+    <Box
+      data-tour={`scan-${state.step}`}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}
+    >
       <PageHeader title={t('title')} description={t('desc')} />
       {state.step === 'choose' && (
-        <NamesCard names={names} onChange={setNames} />
+        <div data-tour="scan-names">
+          <NamesCard names={names} onChange={setNames} />
+        </div>
       )}
       {state.step === 'choose' && (
         <Box
@@ -135,8 +140,12 @@ export default function PageScanner() {
             alignItems: 'start',
           }}
         >
-          <VideoDrop onFile={choose} error={state.error} />
-          <HowTo />
+          <div data-tour="scan-video">
+            <VideoDrop onFile={choose} error={state.error} />
+          </div>
+          <div data-tour="scan-how">
+            <HowTo />
+          </div>
         </Box>
       )}
       {state.step === 'line' && current.current && (

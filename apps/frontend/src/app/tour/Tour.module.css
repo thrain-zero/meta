@@ -1,0 +1,234 @@
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  pointer-events: none;
+}
+
+/* Everything but the hole. The clip also lets clicks through the hole. */
+.dark {
+  position: absolute;
+  inset: 0;
+  background: #04060fc4;
+  pointer-events: auto;
+  animation: appear 0.5s ease-out;
+}
+
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 2px solid #f6d797;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 4px #f6d7972e,
+    0 0 34px 6px #f6d79759;
+  animation: appear 0.5s ease-out;
+}
+
+.hand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 66px;
+}
+
+/* Turns and taps around the fingertip, which is where it points */
+.hand > div {
+  transform-origin: 40.5% 3%;
+  animation: tap 1.7s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+
+.hand[data-down="true"] > div {
+  rotate: 180deg;
+}
+
+.hand svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px #0009);
+}
+
+.hand :global(.skin) {
+  fill: #fff4dd;
+  stroke: #20243c;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.hand :global(.lines) {
+  fill: none;
+  stroke: #20243c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.hand :global(.cuff) {
+  fill: #e3b661;
+  stroke: #20243c;
+  stroke-width: 2.6;
+}
+
+/* Where the finger touches */
+.hand::before {
+  content: "";
+  position: absolute;
+  left: 40.5%;
+  top: 0;
+  width: 46px;
+  aspect-ratio: 1;
+  margin: -21px;
+  border: 2px solid #f6d797;
+  border-radius: 50%;
+  animation: ripple 1.7s ease-out infinite;
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(372px, 100vw - 24px);
+  pointer-events: auto;
+  color: var(--meta-text);
+  background: var(--meta-surface);
+  border: 1px solid var(--meta-accentLine);
+  border-radius: 14px;
+  box-shadow: 0 14px 44px #0008;
+  outline: none;
+  animation: appear 0.5s ease-out;
+}
+
+.content {
+  padding: 16px 18px 14px;
+  animation: rise 0.35s ease-out;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.face {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid #e3b661;
+  border-radius: 50%;
+  background: #141a33 url("../pages/meta-idle.webp") 49% 69% / 400% no-repeat;
+}
+
+.card h2 {
+  margin: 0;
+  font:
+    600 20px / 1.25 "Lora",
+    Georgia,
+    serif;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.progress {
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+
+.progress i {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--meta-lineStrong);
+  opacity: 0.55;
+  transition: background 0.4s;
+}
+
+.progress i[data-done="true"] {
+  background: var(--meta-active);
+  opacity: 1;
+}
+
+/* Beside the player's own work: small, and out of the way */
+.quiet .card {
+  width: min(330px, 100vw - 24px);
+}
+
+.quiet .content {
+  padding: 12px 14px 10px;
+}
+
+.quiet .card p {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.quiet .foot {
+  margin-top: 8px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes tap {
+  0%,
+  100% {
+    transform: translate(4px, 14px) rotate(-3deg);
+  }
+  42%,
+  56% {
+    transform: none;
+  }
+  49% {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes ripple {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  52% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark,
+  .ring,
+  .card,
+  .content,
+  .hand > div,
+  .hand::before {
+    animation: none;
+  }
+}
