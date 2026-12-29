@@ -30,10 +30,9 @@ part of a combo as hits with the path `['reaction', name]`.
 
 - `reactions.ts` lets a worker play the combo in gcsim (`gcsim/README.md`), and
   only takes the counts and owners from it. The damage is META's.
-- It also says which part of each hit Vaporizes or Melts. `simHits.json`
-  translates the simulator's attacks into META's hits, see `gcsim/README.md`.
-  The player can enter other numbers, also for Spread and Aggravate, which are
-  not found automatically.
+- It also says which part of each hit Vaporizes, Melts, Spreads or Aggravates.
+  `simHits.json` translates the simulator's attacks into META's hits, see
+  `gcsim/README.md`. The player can enter other numbers.
 - The counts are kept with the combo, with an id of what was simulated. After a
   change of the combo, team, constellations or time they no longer count, and
   `useCountReactions` asks again.

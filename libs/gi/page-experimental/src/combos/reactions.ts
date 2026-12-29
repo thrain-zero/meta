@@ -6,7 +6,7 @@ import { isSimulated, simConfig, simRotations } from './simConfig'
 import simHits from './simHits.json'
 
 /** Raise it when a new `reactions.wasm.gz` counts differently */
-const simVersion = 2
+const simVersion = 3
 /** Critical hits and the like are different in every run */
 const simRuns = 5
 
@@ -29,7 +29,8 @@ export interface ReactionCounts {
 }
 
 /** Reactions that make the hit itself stronger and that META finds by itself */
-export type Amplifier = 'vaporize' | 'melt'
+export const amplifiers = ['vaporize', 'melt', 'spread', 'aggravate'] as const
+export type Amplifier = (typeof amplifiers)[number]
 /** Which part of the hits reacts, from 0 to 1 */
 type Shares = Partial<Record<Amplifier, number>>
 /**
@@ -162,9 +163,9 @@ const sections: Partial<Record<string, string>> = {
 const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1)
 
-/** Which hits Vaporize and Melt, in META's names */
+/** Which hits Vaporize, Melt, Spread or Aggravate, in META's names */
 export function amplifiedHits(hits: SimHit[], team: CharacterKey[]): Amplified {
-  type Sum = { count: number } & Record<Amplifier, number>
+  type Sum = { count: number } & Shares
   const sums: Partial<Record<CharacterKey, Record<string, Sum>>> = {}
   for (const { by, name, element, talent, count, reacted } of hits) {
     // Anemo and Geo never do, also when a part of the same attack does
@@ -177,30 +178,32 @@ export function amplifiedHits(hits: SimHit[], team: CharacterKey[]): Amplified {
     )
     const section = sections[talent ?? '']
     for (const name of section ? [...names, section] : names) {
-      const sum = (own[name] ??= { count: 0, vaporize: 0, melt: 0 })
+      const sum = (own[name] ??= { count: 0 })
       sum.count += count
-      sum.vaporize += reacted?.vaporize ?? 0
-      sum.melt += reacted?.melt ?? 0
+      for (const reaction of amplifiers)
+        if (reacted?.[reaction])
+          sum[reaction] = (sum[reaction] ?? 0) + reacted[reaction]
     }
   }
-  const share = (part: number, { count }: Sum) =>
-    Math.round((part / count) * 1000) / 1000
+  const shares = ({ count, ...parts }: Sum): Shares =>
+    Object.fromEntries(
+      Object.entries(parts).map(([reaction, part]) => [
+        reaction,
+        Math.round((part / count) * 1000) / 1000,
+      ])
+    )
   return Object.fromEntries(
     Object.entries(sums)
       // Most characters never do
       .filter(([, own]) =>
-        Object.values(own).some(({ vaporize, melt }) => vaporize || melt)
+        Object.values(own).some((sum) =>
+          amplifiers.some((reaction) => sum[reaction])
+        )
       )
       .map(([character, own]) => [
         character,
         Object.fromEntries(
-          Object.entries(own).map(([name, sum]) => [
-            name,
-            {
-              ...(sum.vaporize && { vaporize: share(sum.vaporize, sum) }),
-              ...(sum.melt && { melt: share(sum.melt, sum) }),
-            },
-          ])
+          Object.entries(own).map(([name, sum]) => [name, shares(sum)])
         ),
       ])
   )

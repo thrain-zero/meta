@@ -89,7 +89,7 @@ describe('amplifiedHits', () => {
           hits
             .split(', ')
             .flatMap((hit) =>
-              ['pyro', 'hydro', 'cryo'].map((element) =>
+              ['pyro', 'hydro', 'cryo', 'electro'].map((element) =>
                 hit
                   .replace('{ele}', element)
                   .replace('{Ele}', element[0].toUpperCase() + element.slice(1))
@@ -130,6 +130,35 @@ describe('amplifiedHits', () => {
     expect(shares('charged', 'dmg')).toEqual({ vaporize: 0.4, melt: 0.2 })
     expect(shares('burst', 'skillDmg')).toEqual({})
     expect(amplified).not.toHaveProperty('Citlali')
+  })
+  it('knows Spread and Aggravate as well', () => {
+    const amplified = amplifiedHits(
+      [
+        {
+          by: 0,
+          name: 'Oz (Skill)',
+          element: 'electro',
+          talent: 'skill',
+          count: 10,
+          reacted: { aggravate: 4 },
+        },
+        {
+          by: 1,
+          name: 'Tri-Karma Purification',
+          element: 'dendro',
+          talent: 'skill',
+          count: 5,
+          reacted: { spread: 5 },
+        },
+      ],
+      ['Fischl', 'Nahida']
+    )
+    expect(amplifiedShares(amplified, 'Fischl', ['skill', 'ozDmg'])).toEqual({
+      aggravate: 0.4,
+    })
+    expect(amplifiedShares(amplified, 'Nahida', ['skill', 'karmaDmg'])).toEqual(
+      { spread: 1 }
+    )
   })
 })
 

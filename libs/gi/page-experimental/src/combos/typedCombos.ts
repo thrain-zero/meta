@@ -8,6 +8,7 @@ import { readCombo } from './notation'
 import type { ReactionCounts, ReactionPower } from './reactions'
 import {
   amplifiedShares,
+  amplifiers,
   notSimulated,
   ownReactions,
   possibleReactions,
@@ -228,7 +229,7 @@ export function understandCombo(
             const edit = edits?.[hitId(key, path)]
             const count = edit?.read === read ? (edit.count ?? read) : read
             const ownReacted = ownReactedHits(edit, read, count)
-            const { vaporize, melt } = amplifiedShares(amplified, key, path)
+            const shares = amplifiedShares(amplified, key, path)
             return {
               path,
               read,
@@ -236,10 +237,13 @@ export function understandCombo(
               moves,
               reacted: limitReacted(
                 count,
-                ownReacted ?? {
-                  vaporize: (vaporize ?? 0) * count,
-                  melt: (melt ?? 0) * count,
-                }
+                ownReacted ??
+                  Object.fromEntries(
+                    Object.entries(shares).map(([reaction, share]) => [
+                      reaction,
+                      share * count,
+                    ])
+                  )
               ),
               ownReacted,
             }
@@ -302,7 +306,7 @@ function ownReactedHits(
 function limitReacted(count: number, wanted: HitReactions): HitReactions {
   const reacted: HitReactions = {}
   let left = count
-  for (const reaction of allReactions) {
+  for (const reaction of amplifiers) {
     const hits = Math.round(Math.min(wanted[reaction] ?? 0, left) * 100) / 100
     if (hits <= 0) continue
     reacted[reaction] = hits
@@ -313,7 +317,6 @@ function limitReacted(count: number, wanted: HitReactions): HitReactions {
 export const hitId = (key: CharacterKey, path: string[]) =>
   [key, ...path].join('.')
 
-const allReactions = ['vaporize', 'melt', 'spread', 'aggravate'] as const
 const reactionPairs: Record<HitReaction, [string, string]> = {
   vaporize: ['pyro', 'hydro'],
   melt: ['pyro', 'cryo'],
@@ -323,13 +326,13 @@ const reactionPairs: Record<HitReaction, [string, string]> = {
 /** The reactions that can make hits stronger in this team */
 function strongerReactions(team: CharacterKey[]): HitReaction[] {
   const elements = new Set<string>(team.map((key) => getCharEle(key)))
-  return allReactions.filter((reaction) =>
+  return amplifiers.filter((reaction) =>
     reactionPairs[reaction].every((element) => elements.has(element))
   )
 }
 /** The reactions that make a hit of this element stronger */
 export const hitReactions = (element: string | undefined): HitReaction[] =>
-  allReactions.filter((reaction) => {
+  amplifiers.filter((reaction) => {
     const [first, second] = reactionPairs[reaction]
     // Dendro spreads and Electro aggravates, the others work both ways
     return element === first || (element === second && first === 'pyro')
@@ -354,7 +357,7 @@ export function hitTargets(
             },
           ]
         : []
-    const reacting = allReactions.map(
+    const reacting = amplifiers.map(
       (reaction) => [reaction, reacted[reaction] ?? 0] as const
     )
     const rest = reacting.reduce((rest, [, hits]) => rest - hits, count)

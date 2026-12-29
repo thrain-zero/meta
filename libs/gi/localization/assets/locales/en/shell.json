@@ -69,7 +69,7 @@
       "optimize": "Optimize",
       "noHits": "META has no damage for: {{moves}}",
       "dead": "No damage with the buffs set now: {{moves}}. Check the effects under Members.",
-      "otherElement": "These should Vaporize or Melt, but they have another element with the effects set now: {{moves}}. Check the effects under Members.",
+      "otherElement": "These should react, but they have another element with the effects set now: {{moves}}. Check the effects under Members.",
       "guessed": "META guesses the hits of: {{moves}}",
       "more_one": "Show 1 more hit that isn't counted",
       "more_other": "Show {{count}} more hits that aren't counted",
@@ -82,13 +82,13 @@
         "spread": "Spread",
         "aggravate": "Aggravate"
       },
-      "estimates": "Hits and boosts from passives and constellations count when their condition is ticked under Members. How often a hit happens off the field or from a passive is an estimate, so change the count if your team does it more or less often. META simulates your combo against one enemy to find out which hits Vaporize or Melt, and how often Swirl, Hyperbloom, Overloaded, Lunar-Charged and the like happen. It assumes that you time your attacks well, so on a bad day fewer hits react. You can change every number under the hits. Spread and Aggravate only count once you enter how many hits have them. The simulation knows nothing about your weapons and artifacts, so effects that cause extra reactions are left out.",
+      "estimates": "Hits and boosts from passives and constellations count when their condition is ticked under Members. How often a hit happens off the field or from a passive is an estimate, so change the count if your team does it more or less often. META simulates your combo against one enemy to find out which hits Vaporize, Melt, Spread or Aggravate, and how often Swirl, Hyperbloom, Overloaded, Lunar-Charged and the like happen. It assumes that you time your attacks well, so on a bad day fewer hits react. You can change every number under the hits. The simulation knows nothing about your weapons and artifacts, so effects that cause extra reactions are left out.",
       "simulator": "The simulation is a changed version of gcsim, free software under the <1>GNU AGPL</1>. <3>Download its source code</3>.",
       "reacting": {
         "counting": "Finding the reactions of this combo. Their damage is added in a moment.",
-        "unknown": "Without reactions such as Vaporize, Melt, Swirl and Hyperbloom, because META can't simulate {{names}} yet. You can enter how many there are under the hits.",
-        "impossible": "Without reactions such as Vaporize, Melt, Swirl and Hyperbloom, because META can't simulate one of these moves. You can enter how many there are under the hits.",
-        "broken": "Without reactions such as Vaporize, Melt, Swirl and Hyperbloom, because the simulation didn't load. Reload the page to try again."
+        "unknown": "Without reactions such as Vaporize, Aggravate, Swirl and Hyperbloom, because META can't simulate {{names}} yet. You can enter how many there are under the hits.",
+        "impossible": "Without reactions such as Vaporize, Aggravate, Swirl and Hyperbloom, because META can't simulate one of these moves. You can enter how many there are under the hits.",
+        "broken": "Without reactions such as Vaporize, Aggravate, Swirl and Hyperbloom, because the simulation didn't load. Reload the page to try again."
       },
       "fromReaction": "Reaction",
       "help": "What you can type",

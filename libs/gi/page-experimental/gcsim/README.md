@@ -1,7 +1,7 @@
 # Reaction counter
 
 Counts how often a typed team combo causes elemental reactions, and which hits
-Vaporize or Melt. It plays the combo a few times in
+Vaporize, Melt, Spread or Aggravate. It plays the combo a few times in
 [gcsim](https://github.com/genshinsim/gcsim) and reports what happened. META
 works out the damage with its own formulas.
 
@@ -41,7 +41,7 @@ outside `cmd/reactions` write `changes.patch` again and name them in `SOURCE.md`
 `reactions <rotations> <runs> < config`. With a third argument it also lists
 every kind of attack, with its multiplier.
 
-## Vaporize and Melt
+## Vaporize, Melt, Spread and Aggravate
 
 - gcsim marks every hit that reacts. `src/combos/simHits.json` says which hit of
   META each of its attacks is. It was made by comparing the multipliers of both
@@ -54,7 +54,7 @@ every kind of attack, with its multiplier.
   rotation is played with seven different pauses of up to 0.8 s before the first
   attack of a turn, and the best one counts. For Mavuika with Citlali this gives
   the numbers in KeqingMains' guide.
-- Spread and Aggravate are reported as well, but META doesn't use them yet.
+- Spread and Aggravate need no such timing. The Quicken Aura lasts for seconds.
 
 ## What differs from gcsim
 
