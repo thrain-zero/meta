@@ -194,4 +194,29 @@ describe('readTurns', () => {
       'skill.basicDmg': 0,
     })
   })
+
+  it('ends a lasting talent when it is used again', () => {
+    const { hits } = read('Zhongli hE hE', { seconds: 30 })
+    expect(hits).toEqual({
+      ...hits,
+      ...read('Zhongli hE', { seconds: 30 }).hits,
+      'skill.holdDMG': 2,
+      'skill.stele': 2,
+    })
+    // Three Sesshou Sakura, but not six
+    const sakura = (text: string) =>
+      read(text, { seconds: 14 }).hits['skill.dmg3']
+    expect(sakura('Yae Miko E E E')).toBe(3 * sakura('Yae Miko E'))
+    expect(sakura('Yae Miko E E E E E E')).toBe(sakura('Yae Miko E E E'))
+  })
+
+  it('looks at the team for what a talent does', () => {
+    const chiori = (team: string) => read(`Chiori E E > ${team} E`).hits
+    expect(chiori('Furina')['skill.turretDmg']).toBe(5)
+    expect(chiori('Zhongli')['skill.turretDmg']).toBe(10)
+    expect(chiori('Furina')['passive1.dollDmg']).toBe(2)
+    const beats = (text: string) => read(text).hits['burst.beatDmg']
+    expect(beats('Xilonen Q > Navia E > Furina E')).toBe(2)
+    expect(beats('Xilonen Q > Bennett E > Furina E')).toBe(0)
+  })
 })

@@ -12,11 +12,11 @@ import type { SimMember } from '../combos/simConfig'
 import { simConfig } from '../combos/simConfig'
 import { withChanges } from './caseData'
 import type { Condition } from './conditions'
-import { teamConditions } from './conditions'
+import { fieldBuffs, teamConditions } from './conditions'
 import { quests } from './quests'
 import type { Timeline, Verdict } from './rules'
 import { Combo, isQuest, judge, ruleOf, watchedFor } from './rules'
-import type { Uptimes } from './uptimes'
+import type { FieldBuffs, Uptimes } from './uptimes'
 import { uptimesOf } from './uptimes'
 
 export interface Judged extends Condition {
@@ -55,7 +55,9 @@ export function judgeAll(
   members: CharacterKey[],
   timeline: Timeline,
   watched: string[],
-  id = ''
+  id = '',
+  /** Asks for the damage with the boxes as decided */
+  fieldBuffs?: (judged: Judged[]) => FieldBuffs | undefined
 ): Omit<AutoResult, 'withoutPlunges'> {
   const combo = new Combo(
     timeline,
@@ -64,7 +66,7 @@ export function judgeAll(
     members.map((key) => getCharEle(key))
   )
   const judged = conditions.map((condition): Judged => {
-    const { path, place, states, forTeam, boosts } = condition
+    const { path, place, states, forTeam, boosts, atHit } = condition
     const rule = ruleOf(...path) ?? 'ask:unknown'
     const verdict: Verdict =
       isQuest(rule) && quests.unfinished().includes(path[0])
@@ -72,6 +74,7 @@ export function judgeAll(
         : judge(combo, rule, Math.max(0, place), states, {
             receiver: forTeam || place < 0 ? 'all' : 'own',
             boosts,
+            atHit,
           })
     const to = 'to' in verdict ? verdict.to : undefined
     return {
@@ -84,7 +87,14 @@ export function judgeAll(
     judged,
     warnings: warningsFor(judged, members, combo.main),
     main: members[combo.main],
-    uptimes: uptimesOf(combo, judged, members, id),
+    uptimes: uptimesOf(
+      combo,
+      judged,
+      members,
+      id,
+      undefined,
+      fieldBuffs?.(judged)
+    ),
   }
 }
 
@@ -111,6 +121,9 @@ const decided = (
   )
 const stateOf = ({ verdict }: Judged) =>
   'state' in verdict ? verdict.state : undefined
+
+const settled = (one: Judged) =>
+  one.verdict.why === 'ask' ? [] : { ...one, state: stateOf(one) }
 
 /** Plays the combo and decides every condition. Changes nothing yet. */
 export async function judgeCombo(
@@ -156,25 +169,17 @@ export async function judgeCombo(
   timeline ??= await play(turns.map(withoutPlunge))
   if (!timeline) return undefined
   const id = comboId(turns, team, seconds)
-  let result = judgeAll(conditions, members, timeline, watched, id)
+  const field = (judged: Judged[]) =>
+    fieldBuffs(decided(database, teamId, judged.flatMap(settled)), teamId)
+  let result = judgeAll(conditions, members, timeline, watched, id, field)
   const played = withoutPlunges ? turns.map(withoutPlunge) : turns
-  while (
-    reveal(
-      decided(
-        database,
-        teamId,
-        result.judged.flatMap((one) =>
-          one.verdict.why === 'ask' ? [] : { ...one, state: stateOf(one) }
-        )
-      )
-    )
-  ) {
+  while (reveal(decided(database, teamId, result.judged.flatMap(settled)))) {
     const wanted = watchedIn(conditions)
     if (wanted.length > watched.length) {
       watched = wanted
       timeline = (await play(played)) ?? timeline
     }
-    result = judgeAll(conditions, members, timeline, watched, id)
+    result = judgeAll(conditions, members, timeline, watched, id, field)
   }
   return { ...result, withoutPlunges }
 }

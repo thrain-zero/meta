@@ -7,9 +7,12 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { overlay } from '../combos/trialDatabase'
 import type { UptimeCondition, Uptimes } from './uptimes'
-import { casesOf } from './uptimes'
+import { casesOf, fieldPath } from './uptimes'
 
-/** The boxes that are different in a case. None: as they are ticked. */
+/**
+ * The boxes that are different in a case, and who is on the field if it isn't
+ * the first in the team. None: as they are ticked.
+ */
 type Changes = (Pick<UptimeCondition, 'owner' | 'path'> & { state: string })[]
 /** Some of a member's hits, with the effects that they have */
 export interface HitCase {
@@ -38,6 +41,16 @@ export const boxOf = (
   return (conditional as Conditional | undefined)?.[sheet]?.[name] ?? ''
 }
 
+const isField = (path: readonly string[]) =>
+  path[1] === fieldPath[1] && !path[0]
+
+const membersOf = (database: ArtCharDatabase, teamId: string) =>
+  database.teams
+    .get(teamId)
+    ?.loadoutData.flatMap(
+      (datum) => database.teamChars.get(datum?.teamCharId)?.key ?? []
+    ) ?? []
+
 /** Splits the hits of the members by the effects that are active for them */
 export function hitCases(
   database: ArtCharDatabase,
@@ -55,12 +68,18 @@ export function hitCases(
       if (!uptimes || !counts || !own)
         return [key, [{ id: '', changes: [], targets }]]
       const cases = new Map<string, HitCase>()
+      const team = membersOf(database, teamId)
+      const other = key === team[0] ? team[1] : (key as CharacterKey)
       own.cases.forEach((states, i) => {
         const changes = uptimes.conditions.flatMap(
           ({ owner, path, box }, c): Changes =>
-            counts[c] && states[c] !== box
-              ? [{ owner, path, state: states[c] }]
-              : []
+            !counts[c] || states[c] === box
+              ? []
+              : isField(path)
+                ? other
+                  ? [{ path, state: other }]
+                  : []
+                : [{ owner, path, state: states[c] }]
         )
         const id = changes.length ? JSON.stringify(changes) : ''
         const found = targets.flatMap((target): CustomTarget[] => {
@@ -97,8 +116,19 @@ export function withChanges(
     return { ...from, conditional }
   }
   const { teams, teamChars } = database
+  const active = changes.find(({ path }) => isField(path))?.state
+  changes = changes.filter(({ path }) => !isField(path))
   return overlay(database, {
     teams: overlay(teams, {
+      ...(active && {
+        getActiveTeamChar: (id) =>
+          id === teamId
+            ? teams
+                .get(id)
+                ?.loadoutData.map((datum) => teamChars.get(datum?.teamCharId))
+                .find((teamChar) => teamChar?.key === active)
+            : teams.getActiveTeamChar(id),
+      }),
       get: (id) => {
         const team = teams.get(id)
         return team && id === teamId

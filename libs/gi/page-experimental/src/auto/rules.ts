@@ -14,17 +14,19 @@
  *   With `team.` or `others.` in front it is about them, else about the owner.
  * What is the case (a time after it lets it last longer):
  *   on onfield offfield shielded unshielded polestar aura:pyro+hydro
- *   status:x own:x active:x cond:x field:x tag:x flag:x bond: owncost allcosts
+ *   status:x own:x active:x cond:x field:x tag:x flag:x bond: hp:
+ *   hp:active cons: owncost allcosts
  *   maincost, also compared as in cond:x:>=2
  *   since:Q counts seconds, kinds:hydro different reactions
  * More about time:
  *   6s how long, x3 at most 3 stacks, /1 once a second, n4 after 4 times,
  *   every2s a stack each 2 seconds, decay loses them as slowly, from5 only
  *   after 5 seconds, atQ the value when the Burst is used, over50 minus 50,
- *   peak the most it reaches in a rotation
+ *   peak the most it reaches in a rotation, first the first stack at once, zero
+ *   no stacks count as well, for conditions with a state "0"
  * Together: `a,b` either, `a & b` both, `a + b` added up,
  *   `state=… | other=…` the first one that is met, `@75` met from 75% on
- * Who gets it: >active >others >all >next (whoever comes in) >hydro (the others
+ * Who gets it: >active >both (the owner and whoever is on the field) >others >all >next (whoever comes in) >hydro (the others
  *   of that element), else what the condition says. `~burst+pyro`: what it makes stronger.
  * `ask:hp` is for the player to decide, and says why. `quest` is a reward for
  * quests, see `quests.ts`.
@@ -70,7 +72,14 @@ export const everyRule = allRules
 export const isQuest = (rule?: string) => rule === 'quest'
 
 /** Or an element: the others with a Vision of it */
-type Receiver = 'own' | 'active' | 'others' | 'all' | 'next' | (string & {})
+type Receiver =
+  | 'own'
+  | 'active'
+  | 'both'
+  | 'others'
+  | 'all'
+  | 'next'
+  | (string & {})
 
 interface Source {
   scope: 'own' | 'team' | 'others'
@@ -92,6 +101,8 @@ interface Part {
   at?: string[]
   over?: number
   peak?: boolean
+  first?: boolean
+  zero?: boolean
 }
 interface Option {
   state?: string
@@ -106,7 +117,7 @@ interface Option {
   nth?: boolean
 }
 
-const receivers = new Set(['own', 'active', 'others', 'all', 'next'])
+const receivers = new Set(['own', 'active', 'both', 'others', 'all', 'next'])
 const happenings = new Set(
   'E Q N C P D hE tE hit react heal healed hp drain bond shieldmade nsburst points moondrift particle construct in out'.split(
     ' '
@@ -118,12 +129,12 @@ function readSource(text: string): Source {
   const [, scope = 'own', rest] = text.match(/^(?:(team|others)\.)?(.*)$/) ?? []
   const [, name, sign, than] =
     rest.match(/^(.*?):?(?:(>=|<=|=)([\d.]+))?$/) ?? []
-  // `bond:` is how much there is, `bond` that it changes
+  // `bond:` and `hp:` are how much there is, `bond` and `hp` that it changes
   const colon = rest.indexOf(':')
   const kind = colon < 0 ? name : rest.slice(0, colon)
   return {
     scope: scope as Source['scope'],
-    kind: kind === 'bond' && colon >= 0 ? 'bondpart' : kind,
+    kind: /^(bond|hp)$/.test(kind) && colon >= 0 ? `${kind}part` : kind,
     arg: colon < 0 ? '' : name.slice(colon + 1),
     ...(sign && { compare: { sign, than: Number(than) } }),
   }
@@ -154,6 +165,8 @@ function readParts(text: string): Part[] {
       else if (before === 'over') part.over = value
       else if (word === 'decay') part.decay = true
       else if (word === 'peak') part.peak = true
+      else if (word === 'first') part.first = true
+      else if (word === 'zero') part.zero = true
       else throw new Error(`Unknown word ${word} in ${text}`)
     }
     parts.push(part)
@@ -199,6 +212,8 @@ const watchedKinds: Record<string, string> = {
   tag: 'tag',
   flag: 'flag',
   bondpart: 'bond',
+  hppart: 'hp',
+  cons: 'cons',
 }
 /** What the simulator has to follow for a rule, without who it is about */
 export const watchedFor = (rule: string): string[] =>
@@ -262,6 +277,11 @@ export interface Hit {
   damage: number
   /** On the enemy, before the hit */
   auras: string[]
+  /**
+   * When the attack took the stats of its owner. Many attacks keep those from
+   * when the talent was used, so a buff counts if it was active then.
+   */
+  taken?: number
 }
 
 /** One combo, simulated for a few rotations */
@@ -283,7 +303,7 @@ export class Combo {
     const { starts, events } = timeline
     this.from = starts[starts.length - 2] ?? starts[0] ?? 0
     this.hits = events.flatMap(
-      ([frame, kind, who, name, element, talent, damage, auras]) =>
+      ([frame, kind, who, name, element, talent, damage, auras, taken]) =>
         kind === 'd'
           ? [
               {
@@ -294,10 +314,22 @@ export class Combo {
                 talent: String(talent),
                 damage: Number(damage),
                 auras: String(auras).split(',').filter(Boolean),
+                taken: Math.min(frame, Number(taken ?? frame)),
               },
             ]
           : []
     )
+    // How much a hit counts must not depend on the buffs it happens to have
+    const same = new Map<string, Hit[]>()
+    for (const hit of this.hits) {
+      const id = [hit.who, hit.name, hit.element, hit.talent].join()
+      same.set(id, [...(same.get(id) ?? []), hit])
+    }
+    for (const hits of same.values()) {
+      const sorted = hits.map(({ damage }) => damage).sort((a, b) => a - b)
+      const usual = sorted[sorted.length >> 1]
+      if (usual > 0) for (const hit of hits) hit.damage = usual
+    }
     const sums = Array.from({ length: size }, (_, who) =>
       this.hits.reduce(
         (sum, hit) =>
@@ -438,6 +470,7 @@ export class Combo {
       const frame = Number(last)
       if (hit.frame - frame > (part.seconds ?? 0) * 60) return undefined
       value = this.stateAt(sources[0], owner, { ...hit, frame: frame - 1 })
+      if (part.zero) value ??= 0
     } else if (part.peak) {
       const { starts, end } = this.timeline
       value = this.changes(`peak ${owner} ${JSON.stringify(part)}`, () =>
@@ -498,6 +531,7 @@ export class Combo {
   /** A state that takes a while, or stays for a while */
   private lasting(part: Part, owner: number, hit: Hit): number | undefined {
     const { seconds = 0, stacks = 1, every, decay, from = 0 } = part
+    const { first, zero } = part
     const steps = this.changes(
       `lasting ${owner} ${JSON.stringify(part)}`,
       () => {
@@ -518,8 +552,10 @@ export class Combo {
           if (is) since ??= frame
           const long = is && frame - (since ?? frame) >= from * 60
           if (every) {
-            if (is) count = Math.min(stacks, count + look / 60 / every)
-            else if (decay) count = Math.max(0, count - look / 60 / every)
+            if (is) {
+              if (first) count = Math.max(1, count)
+              count = Math.min(stacks, count + look / 60 / every)
+            } else if (decay) count = Math.max(0, count - look / 60 / every)
             else count = 0
           } else if (long) count = seconds * 60 + look
           else count = Math.max(0, count - look)
@@ -527,7 +563,7 @@ export class Combo {
           steps.push([
             frame,
             every
-              ? Math.floor(count + 1e-6) || undefined
+              ? Math.floor(count + 1e-6) || (zero && is ? 0 : undefined)
               : count
                 ? 1
                 : undefined,
@@ -619,12 +655,19 @@ export class Combo {
     return this.active(last)
   }
 
+  /** Whether the hit has the stats of somebody on the field */
+  onField({ frame, taken = frame, who }: Hit): boolean {
+    return this.active(taken) === who
+  }
+
   private gets(hit: Hit, owner: number, receiver: Receiver): boolean {
     return (
       receiver === 'all' ||
       (receiver === 'own' && hit.who === owner) ||
       (receiver === 'others' && hit.who !== owner) ||
-      (receiver === 'active' && hit.who === this.active(hit.frame)) ||
+      (receiver === 'both' && hit.who === owner) ||
+      ((receiver === 'active' || receiver === 'both') &&
+        hit.who === this.active(hit.frame)) ||
       (receiver === 'next' && hit.who === this.main) ||
       (hit.who !== owner && this.elements[hit.who] === receiver)
     )
@@ -639,8 +682,9 @@ export class Combo {
     options: Option[],
     owner: number,
     states: string[],
-    more: { receiver: Receiver; boosts: string[] }
+    more: { receiver: Receiver; boosts: string[]; atHit?: boolean }
   ): string | undefined {
+    hit = seenBy(hit, more.atHit)
     let matters = false
     for (const option of options) {
       const receiver = option.receiver ?? more.receiver
@@ -670,9 +714,12 @@ export class Combo {
     option: Option,
     owner: number,
     receiver: Receiver,
-    boosts: string[]
+    boosts: string[],
+    atHit?: boolean
   ): Measured {
-    const all = this.hits.filter(({ frame }) => frame >= this.from)
+    const all = this.hits
+      .filter(({ frame }) => frame >= this.from)
+      .map((hit) => seenBy(hit, atHit))
     const theirs = all.filter((hit) => this.gets(hit, owner, receiver))
     let relevant = theirs.filter(
       (hit) => !boosts.length || boosts.some((what) => isBoosted(hit, what))
@@ -748,6 +795,10 @@ export class Combo {
     return Object.entries(sums).sort(([, a], [, b]) => b - a)[0]?.[0]
   }
 }
+
+/** Buffs count if they are active when the attack takes the stats */
+const seenBy = (hit: Hit, atHit?: boolean): Hit =>
+  atHit || hit.taken === undefined ? hit : { ...hit, frame: hit.taken }
 
 interface Measured {
   /** Part of the damage that has it, from 0 to 1 */
@@ -832,7 +883,11 @@ export function judge(
   owner: number,
   states: string[],
   /** From the condition itself */
-  { receiver, boosts }: { receiver: Receiver; boosts: string[] }
+  {
+    receiver,
+    boosts,
+    atHit,
+  }: { receiver: Receiver; boosts: string[]; atHit?: boolean }
 ): Verdict {
   if (isQuest(rule)) return { why: 'quest', state: states[0] }
   let best: Verdict = { why: 'never', share: 0 }
@@ -851,7 +906,8 @@ export function judge(
       option,
       owner,
       option.receiver ?? receiver,
-      option.boosts ?? boosts
+      option.boosts ?? boosts,
+      atHit
     )
     const found = { share, ...(to !== undefined && { to }) }
     if (unused) return { ...found, why: 'unused' }

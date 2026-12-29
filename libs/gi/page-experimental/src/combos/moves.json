@@ -18,7 +18,7 @@
   },
   "Amber": {
     "E": "skill.dmg",
-    "Q": "burst.rainDmg*18",
+    "Q": "burst.dmgPerWave*18",
     "A": "charged.aimedCharged, constellation1.secondAimedCharged@C1, constellation2.manualDetonationDmg*0@C2",
     "C": "charged.aimedCharged, constellation1.secondAimedCharged@C1, constellation2.manualDetonationDmg*0@C2"
   },
@@ -85,7 +85,10 @@
     "Q": "burst.grenadeDmg, burst.shellDmg*8"
   },
   "Chiori": {
-    "E": "skill.sweepDmg, skill.turretDmg*5/17s, passive1.dollDmg*2, skill.turretDmg*5/17s?+geo@C1, constellation2.dollDmg*3@C2, constellation2.dollDmg*3@C4",
+    "E": [
+      "skill.sweepDmg, skill.turretDmg*5/17s, skill.turretDmg*5/17s?construct@C<1, skill.turretDmg*5/17s?+geo@C1, constellation2.dollDmg*3@C2, constellation2.dollDmg*3@C4",
+      "passive1.dollDmg*2"
+    ],
     "Q": "burst.bloomDmg",
     "N": ["normal.0", "normal.1", "normal.2*2", "normal.3"],
     "C": "charged.dmg*2"
@@ -156,7 +159,7 @@
     "Q": "burst.connectorDmg*30/12s, constellation2.dmg*6/12s@C2"
   },
   "Emilie": {
-    "E": "skill.skillDmg, skill.level2Dmg*24/22s, skill.thornDmg, passive1.dmg*3, passive1.dmg@C1",
+    "E": "skill.skillDmg, skill.level2Dmg*24/22s?+pyro, skill.level1Dmg*14/22s?-pyro, skill.thornDmg, passive1.dmg*3?+pyro, passive1.dmg?+pyro@C1",
     "Q": "burst.level3Dmg*4"
   },
   "Escoffier": {
@@ -298,7 +301,8 @@
     "E": "skill.tailDmg, constellation4.dmg*3/12s@C4",
     "hE": "skill.parcelDmg*3, skill.strikeDmg, constellation4.dmg*3/12s@C4",
     "Q": "burst.skillDmg, burst.explosionDmg*3@C<1, burst.explosionDmg*5@C1",
-    "C": "charged.dmg1, charged.dmg2*2"
+    "C": "charged.dmg1, charged.dmg2*2",
+    "shE": "skill.parcelDmg, skill.strikeDmg, constellation4.dmg*3/12s@C4"
   },
   "Klee": {
     "E": "skill.jumptyDumptyDmg*3, skill.mineDmg*2, constellation1.chainedReactionsDmg@C1",
@@ -386,7 +390,7 @@
   },
   "Neuvillette": {
     "E": "skill.skillDmg, skill.thornDmg",
-    "C": "charged.judgmentDmg*8, charged.dmg*0, constellation6.currentDmg*4@C6",
+    "C": "charged.judgmentDmg*8@C<6, charged.judgmentDmg*12@C6, charged.dmg*0, constellation6.currentDmg*5@C6",
     "Q": "burst.skillDmg, burst.waterfallDmg*2"
   },
   "Nilou": {
@@ -640,7 +644,7 @@
     "E": "skill.rushDmg > s",
     "s.N": ["normal.ns0", "normal.ns1", "normal.ns2", "normal.ns3"],
     "s.P": "plunging.ns_high",
-    "Q": "burst.skillDmg, burst.beatDmg*2",
+    "Q": "burst.skillDmg, burst.beatDmg*2?samples",
     "N": ["normal.0", "normal.1*2", "normal.2"]
   },
   "Xingqiu": {
@@ -653,7 +657,7 @@
     "Q": "burst.pressPhysDmg, burst.dotPyroDmg*7"
   },
   "YaeMiko": {
-    "E": "skill.dmg3*5/14s@C<2!lockedPassive.dmg3, skill.dmg3*8/24s@C<2&lockedPassive.dmg3, skill.dmg3*-3/24s?+cryo@C<2&lockedPassive.dmg3, lockedPassive.dmg3*3/24s?+cryo@C<2, skill.dmg4*5/14s@C2!lockedPassive.dmg4, skill.dmg4*8/24s@C2&lockedPassive.dmg4, skill.dmg4*-3/24s?+cryo@C2&lockedPassive.dmg4, lockedPassive.dmg4*3/24s?+cryo@C2, lockedPassive.dmg*3/24s?+cryo, passive1.dmg, passive1.stellarDmg",
+    "E": "skill.dmg3*5/14sx3@C<2!lockedPassive.dmg3, skill.dmg3*8/24sx3@C<2&lockedPassive.dmg3, skill.dmg3*-3/24sx3?+cryo@C<2&lockedPassive.dmg3, lockedPassive.dmg3*3/24sx3?+cryo@C<2, skill.dmg4*5/14sx3@C2!lockedPassive.dmg4, skill.dmg4*8/24sx3@C2&lockedPassive.dmg4, skill.dmg4*-3/24sx3?+cryo@C2&lockedPassive.dmg4, lockedPassive.dmg4*3/24sx3?+cryo@C2, lockedPassive.dmg*3/24sx3?+cryo, passive1.dmg, passive1.stellarDmg",
     "Q": "burst.dmg, burst.tenkoDmg*3"
   },
   "Yanfei": {
@@ -819,7 +823,7 @@
     "N": ["normal.0", "normal.1", "normal.2, normal.3", "normal.4", "normal.5"],
     "E": "skill.skillDmg, skill.plumeDmg*5, skill.wingDmg*5 > coda",
     "Q": "burst.slashDmg*3, burst.finalDmg, skill.plumeDmg*5, skill.wingDmg*4 > coda",
-    "coda.E": "skill.codaDotDmg*3, skill.codaStellarconductDmg, skill.codaStellarswirlDmg, skill.plumeStellarconductDmg*5, skill.plumeStellarswirlDmg*5, skill.wingStellarconductDmg*5, skill.wingStellarswirlDmg*5, constellation1.stellarconduct_dmg, constellation1.stellarswirl_dmg, constellation4.stellarconduct_dmg*5, constellation4.stellarswirl_dmg*5",
+    "coda.E": "skill.codaDotDmg*3, skill.codaStellarconductDmg, skill.codaStellarswirlDmg, skill.plumeStellarconductDmg*5, skill.plumeStellarswirlDmg*5, skill.wingStellarconductDmg*5, skill.wingStellarswirlDmg*5, constellation1.stellarconduct_dmg, constellation1.stellarswirl_dmg, constellation4.stellarconduct_dmg*5, constellation4.stellarswirl_dmg*5 > -",
     "coda.Q": "burst.slashDmg*3, burst.finalDmg"
   },
   "Vodyanitsa": {
@@ -873,7 +877,7 @@
   "Aino": {
     "N": ["normal.0", "normal.1", "normal.2*2"],
     "E": "skill.dmg1, skill.dmg2",
-    "Q": "burst.ballDmg*14/14s, constellation2.dmg*3/14s"
+    "Q": "burst.ballDmg*14/14s, constellation2.dmg*3/14s@C2"
   },
   "Alyosha": {
     "N": ["normal.0", "normal.1", "normal.2, normal.3", "normal.4"],

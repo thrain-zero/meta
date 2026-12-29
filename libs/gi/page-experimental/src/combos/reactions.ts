@@ -7,7 +7,7 @@ import { isSimulated, simConfig, simRotations } from './simConfig'
 import simHits from './simHits.json'
 
 /** Raise it when a new `reactions.wasm.gz` counts differently */
-const simVersion = 5
+const simVersion = 6
 /** Critical hits and the like are different in every run */
 const simRuns = 5
 

@@ -365,12 +365,15 @@ export const hitReactions = (element: string | undefined): HitReaction[] =>
     return element === first || (element === second && first === 'pyro')
   })
 
+/** With what the team infuses, such as Bennett's constellation 6 */
+type ComboTarget = CustomTarget & { teamInfusion: boolean }
+
 /** The hits of one character, the way the optimizer takes them */
 export function hitTargets(
   hits: Pick<ReadHit, 'path' | 'count' | 'reacted'>[]
-): CustomTarget[] {
+): ComboTarget[] {
   return hits.flatMap(({ path, count, reacted }) => {
-    const target = (weight: number, reaction?: HitReaction): CustomTarget[] =>
+    const target = (weight: number, reaction?: HitReaction): ComboTarget[] =>
       weight >= 0.005
         ? [
             {
@@ -379,6 +382,7 @@ export function hitTargets(
               hitMode: 'avgHit',
               reaction,
               infusionAura: undefined,
+              teamInfusion: true,
               bonusStats: {},
               description: '',
             },

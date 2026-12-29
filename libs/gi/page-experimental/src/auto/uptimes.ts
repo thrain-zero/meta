@@ -78,12 +78,26 @@ function mixed(states: Map<string, number>, scale: Scale): number {
   return scale ? 2 * (squares - sum ** 2 / all) : all - squares / all
 }
 
+/**
+ * Not a box, but who is on the field. Some buffs are only for whoever that is,
+ * and META's formulas expect it to be the first in the team. `other` means the
+ * opposite: the first one is off the field, or somebody else is on it.
+ */
+export const fieldPath: [string, string] = ['', 'field']
+export interface FieldBuffs {
+  /** The formulas have this one on the field */
+  first: CharacterKey
+  /** Whose damage depends on who is on the field */
+  matters: CharacterKey[]
+}
+
 export function uptimesOf(
   combo: Combo,
   judged: Judged[],
   members: CharacterKey[],
   id: string,
-  limit = maxCases
+  limit = maxCases,
+  field?: FieldBuffs
 ): Uptimes | undefined {
   const hits = combo.hits.filter(
     ({ frame, damage, who }) =>
@@ -91,7 +105,7 @@ export function uptimesOf(
   )
   const allDamage = hits.reduce((sum, { damage }) => sum + damage, 0)
   const conditions = judged.flatMap((one) => {
-    const { path, verdict, place, states, forTeam, boosts, owner } = one
+    const { path, verdict, place, states, forTeam, boosts, atHit, owner } = one
     const rule = ruleOf(...path)
     if (!rule || ['ask', 'quest', 'unused'].includes(verdict.why)) return []
     const options = readRule(rule)
@@ -101,6 +115,7 @@ export function uptimesOf(
       combo.stateFor(hit, options, Math.max(0, place), states, {
         receiver: forTeam || place < 0 ? 'all' : 'own',
         boosts,
+        atHit,
       })
     )
     const different = hits.reduce(
@@ -120,6 +135,19 @@ export function uptimesOf(
         ]
       : []
   })
+  const onField = hits.map((hit) => {
+    const who = members[hit.who]
+    if (!field?.matters.includes(who)) return undefined
+    return combo.onField(hit) === (who === field.first) ? '' : 'other'
+  })
+  if (onField.includes('other'))
+    conditions.push({
+      condition: { owner: undefined, path: fieldPath, box: '' },
+      of: onField,
+      scale: undefined,
+      choices: ['', 'other'],
+      weight: 1,
+    })
   if (!conditions.length) return undefined
 
   // Hits with the same states are together from the start

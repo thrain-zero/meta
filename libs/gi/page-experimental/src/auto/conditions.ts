@@ -17,8 +17,10 @@ import {
 import { getTeamData } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import type { Info, NumNode } from '@genshin-optimizer/gi/wr'
 import { input } from '@genshin-optimizer/gi/wr'
 import type { ReactNode } from 'react'
+import type { FieldBuffs } from './uptimes'
 
 /** Something to tick, or a choice of states */
 export interface Condition {
@@ -40,6 +42,11 @@ export interface Condition {
   forTeam: boolean
   /** Which damage it makes stronger, empty for all */
   boosts: string[]
+  /**
+   * It counts when the enemy is hit, not when the attack takes its owner's
+   * stats: it makes the enemy weaker, or adds a fixed amount of damage
+   */
+  atHit: boolean
   set?: { key: ArtifactSetKey; count: number; worn: boolean }
 }
 
@@ -48,24 +55,35 @@ const statStart =
 /** Named after the reaction, but they make the hits stronger */
 const amplifying = new Set(['vaporize', 'melt', 'aggravate', 'spread'])
 
+/** Often only the inner part of `greaterEq(6, constellation, ...)` has it */
+function infoOf(node: NumNode): Info {
+  if (node.info?.path) return node.info
+  return node.operation === 'threshold' || node.operation === 'match'
+    ? infoOf(node.operands[2] as NumNode)
+    : (node.info ?? {})
+}
+
 function boostsOf(fields: IFieldDisplay[]): Pick<Condition, 'boosts'> & {
   team: boolean
   stats: boolean
+  atHit: boolean
 } {
   const boosts = new Set<string>()
   let team = false
   let anything = false
   let stats = false
+  let atHit = false
   for (const field of fields) {
     if (!('node' in field) || !field.node) continue
-    const { path = '', isTeamBuff } = field.node.info ?? {}
+    const { path = '', isTeamBuff } = infoOf(field.node)
     stats = true
     if (isTeamBuff) team = true
+    if (/enemy(?!DefIgn)|dmgInc/i.test(path)) atHit = true
     const start = path.match(statStart)?.[1]
     if (start && !amplifying.has(start)) boosts.add(start)
     else anything = true
   }
-  return { boosts: anything ? [] : [...boosts], team, stats }
+  return { boosts: anything ? [] : [...boosts], team, stats, atHit }
 }
 
 type Found = Omit<Condition, 'owner' | 'place' | 'from' | 'id' | 'set'>
@@ -87,7 +105,7 @@ function conditionsOf(sections: DocumentSection[], views: UIData[]): Found[] {
       states: Record<string, { fields: IFieldDisplay[] }>,
       name: ReactNode
     ): Found => {
-      const { boosts, team, stats } = boostsOf(
+      const { boosts, team, stats, atHit } = boostsOf(
         Object.values(states).flatMap(({ fields }) => fields)
       )
       return {
@@ -98,6 +116,7 @@ function conditionsOf(sections: DocumentSection[], views: UIData[]): Found[] {
         states: Object.keys(states),
         forTeam: stats ? team : !!section.teamBuff,
         boosts,
+        atHit,
       }
     }
     if ('path' in section) return [make(section, states, section.name)]
@@ -137,6 +156,31 @@ export function teamViews(
   return Object.fromEntries(
     keys.map((key) => [key, views.flatMap((view) => view[key]?.target ?? [])])
   )
+}
+
+/** Some buffs are only for whoever is on the field: whose damage they change */
+export function fieldBuffs(
+  database: ArtCharDatabase,
+  teamId: string
+): FieldBuffs | undefined {
+  const first = database.teams.getActiveTeamChar(teamId)?.key
+  const views = teamViews(database, teamId)
+  const members = Object.keys(views) as CharacterKey[]
+  if (!first || members.length < 2) return undefined
+  const damage = (view: UIData) =>
+    Object.entries(view.getDisplay()).flatMap(([section, shown]) =>
+      section === 'basic'
+        ? []
+        : Object.values(shown).map(({ value }) => value.toPrecision(6))
+    )
+  return {
+    first,
+    matters: members.filter((key, i) => {
+      const here = views[key]?.[i]
+      const away = views[key]?.[i ? 0 : 1]
+      return here && away && `${damage(here)}` !== `${damage(away)}`
+    }),
+  }
 }
 
 /** Everything that a team can have ticked */

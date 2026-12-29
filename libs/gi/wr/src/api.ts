@@ -127,7 +127,8 @@ export interface CharInfo extends ICharacter {
 /** One hit of a multi-target, times its weight. 0 when the hit doesn't exist. */
 export function customTargetNode(
   display: NonNullable<Data['display']>,
-  target: CustomTarget,
+  /** teamInfusion: the hit takes the infusions of the team as they are */
+  target: CustomTarget & { teamInfusion?: boolean },
   globalHitMode: TeamCharacter['hitMode']
 ): NumNode {
   const { weight, path, reaction, infusionAura, bonusStats } = target
@@ -146,9 +147,13 @@ export function customTargetNode(
           hitMode: constant(hitMode),
           reaction: reaction ? constant(reaction) : none,
         },
-        infusion: {
-          team: infusionAura ? constant(infusionAura) : none,
-        },
+        ...(target.teamInfusion
+          ? {}
+          : {
+              infusion: {
+                team: infusionAura ? constant(infusionAura) : none,
+              },
+            }),
       }),
       { pivot: true }
     )

@@ -34,7 +34,7 @@ type timeline struct {
 	//
 	//	a: action, name, parameters; s: swap, to whom
 	//	d: damage, attack, element, talent or reaction, amount,
-	//	   elements on the enemy before it
+	//	   elements on the enemy before it, when it took its owner's stats
 	//	r: reaction, its name; h: healing, whom; l: HP lost; b: Bond of Life changed
 	//	p: shield made; n: Nightsoul Burst; c: Nightsoul points spent
 	//	m: Moondrift Harmony; g: particle caught; k: construct made; e: Energy changed
@@ -120,6 +120,14 @@ func record(config string, rotations int, watched string) timeline {
 	return res
 }
 
+// taken: when the attack took the stats of its owner
+func taken(c *core.Core, ae *info.AttackEvent) int {
+	if ae.Snapshot.SourceFrame > 0 && ae.Snapshot.SourceFrame <= c.F {
+		return ae.Snapshot.SourceFrame
+	}
+	return c.F
+}
+
 func follow(c *core.Core, res *timeline, watched string) {
 	add := func(kind string, who int, more ...any) {
 		res.Events = append(res.Events, append([]any{c.F, kind, who}, more...))
@@ -147,7 +155,8 @@ func follow(c *core.Core, res *timeline, watched string) {
 		before, _ = auras(c)
 	}, "meta-line-hit")
 	c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
-		ai := args[1].(*info.AttackEvent).Info
+		ae := args[1].(*info.AttackEvent)
+		ai := ae.Info
 		damage := args[2].(float64)
 		if ai.ActorIndex < 0 {
 			return
@@ -158,7 +167,7 @@ func follow(c *core.Core, res *timeline, watched string) {
 		} else if name, ok := direct[ai.AttackTag]; ok {
 			talent = "reaction-" + name
 		}
-		add("d", ai.ActorIndex, ai.Abil, ai.Element.String(), talent, int(damage), before)
+		add("d", ai.ActorIndex, ai.Abil, ai.Element.String(), talent, int(damage), before, taken(c, ae))
 	}, "meta-line-damage")
 	for e, name := range reactionEvents {
 		c.Events.Subscribe(e, func(args ...any) {
@@ -261,6 +270,15 @@ func follow(c *core.Core, res *timeline, watched string) {
 			case "bond":
 				// percent of Max HP
 				value = int(char.CurrentHPDebt() / char.MaxHP() * 100)
+			case "hp":
+				// percent as well, of whoever is on the field for "active"
+				if l.name == "active" {
+					value = int(c.Player.ActiveChar().CurrentHPRatio() * 100)
+				} else {
+					value = int(char.CurrentHPRatio() * 100)
+				}
+			case "cons":
+				value = char.Base.Cons
 			case "condition":
 				got, ok := condition(char, l.name)
 				if !ok {

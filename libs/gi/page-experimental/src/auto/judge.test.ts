@@ -115,6 +115,67 @@ describe('Auto', () => {
     })
   })
 
+  it('counts what a team member had when the attack took their stats', () => {
+    // The Burst hits when somebody else is on the field, as Pyronado does
+    const late = (taken: number): TimelineEvent[] => [
+      [32 * second, 'd', 1, 'Pyronado', 'pyro', 'burst', 9000, '', taken],
+    ]
+    const field: TimelineEvent[] = [
+      [24 * second, 'w', 1, 0, true],
+      [29 * second, 'w', 1, 0, false],
+    ]
+    const rule = 'status:field >active'
+    const options = { receiver: 'all', boosts: ['burst'] }
+    const share = (taken: number) =>
+      decide(rule, 1, { ...options, more: [...field, ...late(taken)] })
+    // Next to the two Bursts of the timeline, one of them without the field
+    expect(share(26 * second)).toMatchObject({ share: 10 / 11 })
+    expect(share(32 * second)).toMatchObject({ share: 1 / 2 })
+  })
+
+  it('does not count a hit as more because it had the buff', () => {
+    // One of 19 hits is very strong, but it is still only one of 19
+    const more: TimelineEvent[] = [
+      [31.5 * second, 'd', 2, 'Normal 0', 'cryo', 'auto', 500000, ''],
+      [31.4 * second, 'w', 0, 0, true],
+      [31.6 * second, 'w', 0, 0, false],
+    ]
+    const { share } = decide('status:x', 0, {
+      receiver: 'all',
+      boosts: ['normal'],
+      more,
+    }) as { share: number }
+    expect(share).toBeCloseTo(1 / 19)
+  })
+
+  it('follows the HP of the characters', () => {
+    const at = (percent: number): TimelineEvent[] => [[1, 'w', 2, 0, percent]]
+    const rule = 'hp:<=50 | ask:hp'
+    expect(decide(rule, 2, { more: at(40) })).toMatchObject({ state: 'on' })
+    expect(decide(rule, 2, { more: at(90) })).toMatchObject({ why: 'ask' })
+    const states = ['10', '20', '30', '40', '50']
+    expect(decide('hp: over30', 2, { states, more: at(71) })).toMatchObject({
+      state: '40',
+    })
+  })
+
+  it('knows who else gets it, and stacks that start at 0 or 1', () => {
+    expect(decide('E 20s >both', 0, { boosts: ['skill'] })).toMatchObject({
+      why: 'active',
+    })
+    expect(decide('E 20s >both', 0, { boosts: ['normal'] })).toMatchObject({
+      why: 'active',
+    })
+    const states = ['0', '1', '2']
+    const more: TimelineEvent[] = [[1, 'w', 2, 0, true]]
+    expect(
+      decide('status:x every60s x2 zero', 2, { states, more })
+    ).toMatchObject({ state: '0' })
+    expect(
+      decide('status:x every60s x2 first', 2, { states, more })
+    ).toMatchObject({ state: '1' })
+  })
+
   it('leaves what it cannot know to the player', () => {
     expect(decide('ask:hp', 0)).toEqual({ why: 'ask', ask: 'hp' })
   })

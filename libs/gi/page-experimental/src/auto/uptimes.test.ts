@@ -140,4 +140,58 @@ describe('The cases of a hit', () => {
     ])
     expect(casesWith({})).toMatchObject([{ id: '', targets: [{ weight: 10 }] }])
   })
+
+  it('notices whose attacks happen while somebody else is on the field', () => {
+    const played = new Combo(
+      {
+        starts: [0, 30 * second],
+        end: 60 * second,
+        costs: [60, 60],
+        events: [
+          [0, 's', 1, 0],
+          [31 * second, 'd', 0, 'Burst', 'hydro', 'burst', 1000, ''],
+          [32 * second, 's', 0, 1],
+          [35 * second, 'd', 0, 'Horn', 'hydro', 'skill', 1000, ''],
+          [36 * second, 'd', 1, 'Normal 0', 'cryo', 'auto', 1000, ''],
+        ],
+      },
+      2,
+      []
+    )
+    const uptimes = uptimesOf(played, [], members, 'x', undefined, {
+      first: 'Anastasya',
+      matters: ['Vodyanitsa'],
+    })!
+    expect(uptimes.conditions).toEqual([{ path: ['', 'field'], box: '' }])
+    const own = uptimes.members.Vodyanitsa!
+    const fieldOf = (hit: string[]) =>
+      own.cases[casesOf(own, hit).indexOf(1)][0]
+    // The formulas have Anastasya on the field, so this one is different
+    expect(own.cases.map(([state]) => state).sort()).toEqual(['', 'other'])
+    expect(uptimes.members.Anastasya!.cases).toEqual([['']])
+    expect(fieldOf(['burst', 'nothing'])).toBe('other')
+    const database = {
+      teams: {
+        get: () => ({
+          loadoutData: [{ teamCharId: 'a' }, { teamCharId: 'v' }],
+        }),
+        getActiveTeamChar: () => ({ key: 'Anastasya' }),
+      },
+      teamChars: {
+        get: (id: string) => ({ key: id === 'a' ? 'Anastasya' : 'Vodyanitsa' }),
+      },
+    } as unknown as ArtCharDatabase
+    const target = { path: ['burst', 'x'], weight: 1 } as CustomTarget
+    const changed = hitCases(
+      database,
+      'team',
+      { Vodyanitsa: [target] },
+      uptimes
+    ).Vodyanitsa!.find(({ targets }) => targets.length)!
+    expect(
+      withChanges(database, 'team', changed.changes).teams.getActiveTeamChar(
+        'team'
+      )
+    ).toMatchObject({ key: 'Vodyanitsa' })
+  })
 })

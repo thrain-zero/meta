@@ -1,5 +1,14 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
+import type { CustomTarget } from '@genshin-optimizer/gi/db'
+import { computeUIData } from '@genshin-optimizer/gi/uidata'
+import type { StrNode } from '@genshin-optimizer/gi/wr'
+import {
+  constant,
+  customTargetNode,
+  infusionNode,
+  lookup,
+} from '@genshin-optimizer/gi/wr'
 import { characterFinder } from './notation'
 import type { TypedCombo } from './typedCombos'
 import {
@@ -22,6 +31,9 @@ const combo = (text: string, change: Partial<TypedCombo> = {}): TypedCombo => ({
   seconds: 20,
   ...change,
 })
+
+/** 2 for Pyro, 1 for the rest */
+const lookupOf = (element: StrNode) => lookup(element, { pyro: constant(2) }, 1)
 
 describe('understandCombo', () => {
   it('knows who is missing, and leaves out who does nothing', () => {
@@ -140,5 +152,26 @@ describe('TypedCombos', () => {
     const storage = memory()
     storage.setItem('key', '{oops')
     expect(new TypedCombos('key', storage).get('team_0')).toEqual([])
+  })
+})
+
+describe('the hits of a combo', () => {
+  it('take the infusion that a teammate gives', () => {
+    const node = infusionNode
+    const element = (target: CustomTarget & { teamInfusion?: boolean }) =>
+      computeUIData([
+        {
+          infusion: { team: constant('pyro') },
+          display: { normal: { hit: { ...lookupOf(node), info: {} } } },
+        },
+      ]).get(
+        customTargetNode({ normal: { hit: lookupOf(node) } }, target, 'hit')
+      ).value
+    const [target] = hitTargets([
+      { path: ['normal', 'hit'], count: 1, reacted: {} },
+    ])
+    expect(element(target)).toBe(2)
+    // The goals of the player say which infusion they want
+    expect(element({ ...target, teamInfusion: undefined })).toBe(1)
   })
 })

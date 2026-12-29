@@ -12,7 +12,8 @@ import { moveLabel } from './notation'
  * cast on one enemy, off-field ones included:
  *
  * - `skill.dmg*5`: META's hit and the count. Without a count, META's own.
- * - `skill.dmg*18/30s`: over 30 s, so fewer in a shorter rotation
+ * - `skill.dmg*18/30s`: over 30 s, so fewer in a shorter rotation, and a new
+ *   cast replaces the one before. With `/30sx3` there can be 3 at a time.
  * - `skill.dmg@C<2`, `skill.dmg@C2`, `skill.dmg@C2-5`: only below, from or
  *   between those constellations
  * - `skill.dmg!passive1.dmg`: unless META has damage for the other hit, which
@@ -23,7 +24,11 @@ import { moveLabel } from './notation'
  * - `skill.dmg*-1`: one less, because another hit takes its place
  * - `skill.{ele}Dmg`: shared between the elements of the teammates
  * - `skill.{ele}Dmg*3#`: 3 with three such elements, less with fewer
- * - `skill.dmg?+geo`: only with a teammate of that element
+ * - `skill.dmg?+geo`, `skill.dmg?-geo`: only with, or without, a teammate of
+ *   that element
+ * - `skill.dmg?construct`: only if a teammate makes a Geo Construct
+ * - `skill.dmg?samples`: only if less than two teammates are Pyro, Hydro, Cryo
+ *   or Electro, for Xilonen
  * - `skill.dmg?reaction`, `skill.dmg?swirl`: only if the team can react with
  *   the character's element, or can be swirled
  * - `skill.dmg?hydro`, `skill.dmg?lunarbloom`: only one element or Lunar
@@ -80,6 +85,7 @@ export function readTurns(
   const hits = new Map<string, ComboHit>()
   const noHits = new Set<string>()
   const guessed = new Set<string>()
+  const used: Record<string, number> = {}
 
   turns.forEach(({ moves: typed }, turn) => {
     const moves = joinCasts(character, typed)
@@ -114,7 +120,11 @@ export function readTurns(
       for (const step of done) {
         const [list, next] = step.split('>').map((part) => part.trim())
         if (next) state = next === '-' ? '' : next
-        for (const item of list.split(',').filter((item) => item.trim()))
+        for (const item of list.split(',').filter((item) => item.trim())) {
+          const before = used[item] ?? 0
+          const left = castLimit(item, context.seconds) - before
+          const weight = Math.max(0, Math.min(move.weight, left))
+          used[item] = before + weight
           for (const [path, count] of readItem(
             item,
             character,
@@ -123,10 +133,11 @@ export function readTurns(
           )) {
             const id = path.join('.')
             const hit = hits.get(id) ?? { path, count: 0, moves: [] }
-            hit.count += count * move.weight
+            hit.count += count * weight
             if (!hit.moves.includes(label)) hit.moves.push(label)
             hits.set(id, hit)
           }
+        }
       }
     })
   })
@@ -272,8 +283,25 @@ function defaultSteps(
 const notDamage = /heal|shield|absorption|regen|_$|disp$|dmgInc|eleMas|hp|def/i
 
 const itemPattern =
-  /^(\w+)\.([\w{}]+)(?:\*(-?[\d.]+)(#)?)?(?:\/(\d+)s)?(?:\?(\+?\w+))?(?:@C(<?)(\d)(?:-(\d))?)?((?:[!&][\w.]+)*)$/
+  /^(\w+)\.([\w{}]+)(?:\*(-?[\d.]+)(#)?)?(?:\/(\d+)s(?:x(\d))?)?(?:\?([+-]?\w+))?(?:@C(<?)(\d)(?:-(\d))?)?((?:[!&][\w.]+)*)$/
 const swirlElements = ['pyro', 'hydro', 'electro', 'cryo']
+
+const constructMakers = new Set<CharacterKey>([
+  'Albedo',
+  'AratakiItto',
+  'Kachina',
+  'Ningguang',
+  'TravelerGeo',
+  'Zhongli',
+])
+
+/** How often a cast can count in a rotation, because the next one ends it */
+function castLimit(item: string, seconds?: number): number {
+  const [, , , , , duration, together] = item.trim().match(itemPattern) ?? []
+  return duration && seconds
+    ? Number(together ?? 1) * Math.max(1, seconds / Number(duration))
+    : Number.POSITIVE_INFINITY
+}
 
 const readRules = (rules: string) =>
   [...rules.matchAll(/([!&])([\w.]+)/g)].map(([, sign, name]) => ({
@@ -289,8 +317,8 @@ function readItem(
 ): [ComboHit['path'], number][] {
   const match = item.trim().match(itemPattern)
   if (!match) throw new Error(`Unreadable hit: ${item}`)
-  const [, section, name, count, perElement, duration, only, below] = match
-  const [from, to, rules] = match.slice(8)
+  const [, section, name, count, perElement, duration, , only, below] = match
+  const [from, to, rules] = match.slice(9)
   if (from && constellation < Number(from) !== (below === '<')) return []
   if (to && constellation > Number(to)) return []
   const isActive = readRules(rules).every(
@@ -324,9 +352,18 @@ function canHappen(
 ): boolean {
   const others = team.filter((key) => key !== character)
   if (only.startsWith('+')) return inTeam(others, only.slice(1))
+  if (only.startsWith('-')) return !inTeam(others, only.slice(1))
   switch (only) {
     case 'swirl':
       return swirlElements.some((element) => inTeam(others, element))
+    case 'construct':
+      return others.some((key) => constructMakers.has(key))
+    case 'samples':
+      return (
+        others.filter((key) =>
+          swirlElements.some((element) => element === getCharEle(key))
+        ).length < 2
+      )
     case 'reaction':
       return [...swirlElements, 'dendro'].some(
         (element) =>

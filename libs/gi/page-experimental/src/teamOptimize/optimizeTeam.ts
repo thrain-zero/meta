@@ -147,8 +147,7 @@ function getMembers({
   maxOf,
 }: TeamOptimizeOptions): Member[] {
   const team = database.teams.get(teamId)
-  const active = database.teams.getActiveTeamChar(teamId)
-  if (!team || !active) return []
+  if (!team) return []
   const loadouts = team.loadoutData.flatMap((loadoutDatum) => {
     const teamChar = database.teamChars.get(loadoutDatum?.teamCharId)
     return loadoutDatum && teamChar ? [{ loadoutDatum, teamChar }] : []
@@ -157,6 +156,12 @@ function getMembers({
   // Everyone's artifacts are open, except in theory builds
   const calculate = (changes: HitCase['changes']) => {
     const teamData: Partial<Record<CharacterKey, Data[]>> = {}
+    const active = withChanges(
+      database,
+      teamId,
+      changes
+    ).teams.getActiveTeamChar(teamId)
+    if (!active) return {}
     loadouts.forEach(
       ({ loadoutDatum: { teamCharId, buildType }, teamChar }, i) => {
         const { key } = teamChar

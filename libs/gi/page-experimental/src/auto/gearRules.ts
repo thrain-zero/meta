@@ -4,9 +4,9 @@
  */
 export const gearRules: Record<string, string> = {
   Absolution: 'bondStacks bond 6s x3',
-  AthameArtis: 'burstHit hit:Q 3s >active',
+  AthameArtis: 'burstHit hit:Q 3s >both',
   Azurelight: `afterSkill E 12s
-    noEnergy ask:energy`,
+    noEnergy owncost:=0 | ask:energy`,
   BeyondTheChrysalis: `devotion E,Q 10s /10
     defiance ask:order`,
   BlackcliffLongsword: 'PressTheAdvantage ask:defeat',
@@ -23,7 +23,7 @@ export const gearRules: Record<string, string> = {
   FluteOfEzpitzal: 'afterSkill E 15s',
   FreedomSworn: 'MillennialMovement react 12s n2 /20',
   HaranGeppakuFutsu: 'HonedFlow E 8s x2',
-  HarbingerOfDawn: 'SkyPiercingMight ask:hp',
+  HarbingerOfDawn: 'SkyPiercingMight hp:>=90 | ask:hp',
   HereticsMoltenBlade: 'passive ask:moving',
   IronSting: 'InfusionStinger hit:any.ele 6s x2 /1',
   KagotsurubeIsshin: 'passive hit:N+C+P 8s /8',
@@ -96,7 +96,7 @@ export const gearRules: Record<string, string> = {
     WithShield shielded`,
   TidalShadow: 'afterHeal healed 8s',
   TorrentsOfSpring:
-    'measure enhanced=react:stellarconduct 15s >active | on=hit:any.electro 15s >active',
+    'measure enhanced=react:stellarconduct 15s >both | on=hit:any.electro 15s >both',
   UltimateOverlordsMegaMagicSword: 'melusines quest',
   Verdict: 'seals team.react:crystallize,team.react:lunarcrystallize 15s x2 /1',
   Whiteblind: 'stack hit:N+C 6s x4 /0.5',
@@ -127,7 +127,7 @@ export const gearRules: Record<string, string> = {
   RoyalSpear: 'stack ask:crit',
   SacrificersStaff: 'passive hit:E 6s x3',
   SongOfTheVigil: 'stellar react:stellar 12s',
-  StaffOfHoma: 'RecklessCinnabar ask:hp',
+  StaffOfHoma: 'RecklessCinnabar hp:<=49 | ask:hp',
   StaffOfTheScarletSands: 'stacks hit:E 10s x3 /0.3',
   SymphonistOfScents: 'healing heal 3s',
   TamayurateiNoOhanashi: 'afterSkill E 10s',
@@ -141,7 +141,7 @@ export const gearRules: Record<string, string> = {
   BlackcliffWarbow: 'PressTheAdvantage ask:defeat',
   BreezeborneRefrain: 'viper hit:E+Q 12s n3 /12',
   ChainBreaker: 'natlanOrNonEle ask:team',
-  Cloudforged: 'energyStacks Q 10s x2',
+  Cloudforged: 'energyStacks Q 18s x2',
   CompoundBow: 'InfusionArrow hit:N+C 6s x4 /0.3',
   CovenantOfFrostAndSnow: 'passive E 12s',
   ElegyForTheEnd: 'ThePartingRefrain hit:E+Q 12s n4 /20',
@@ -192,9 +192,9 @@ export const gearRules: Record<string, string> = {
   HakushinRing:
     'SakuraSaiguu anemo=react:swirl-electro 6s | geo=react:crystallize-electro 6s | hydro=react:electrocharged,react:lunarcharged,react:hyperbloom 6s | pyro=react:overloaded 6s | cryo=react:superconduct,react:stellarconduct 6s | dendro=react:quicken,react:aggravate,react:spread,react:hyperbloom 6s',
   HymnOfTheMaelstrom: `stacks heal 10s x3
-    frozenSwirl react:frozen,react:stellarswirl 5s`,
+    frozenSwirl team.react:frozen,team.react:stellarswirl 5s`,
   JadefallsSplendor: 'condPassive Q,shieldmade 3s',
-  KagurasVerity: 'KaguraDance E 16s x3',
+  KagurasVerity: 'KaguraDance E 24s x3',
   LostPrayerToTheSacredWinds: 'BoundlessBlessing onfield every4s x4',
   MagicGuide: 'BaneOfStormAndTide aura:hydro+electro',
   MappaMare: 'InfusionScroll react 10s x2',
@@ -207,7 +207,7 @@ export const gearRules: Record<string, string> = {
   PrototypeAmber: 'Gliding Q 6s',
   QuantumCatalyst: 'stacks react:electro 12s x5',
   ReliquaryOfTruth: `afterSkill E 12s
-    afterLunarBloom hit:lunarbloom 12s`,
+    afterLunarBloom hit:lunarbloom 4s`,
   RingOfYaxche: 'afterSkill E 10s',
   RoyalGrimoire: 'stack ask:crit',
   SacrificialJade: 'offField offfield 10s from5',
@@ -235,7 +235,7 @@ export const gearRules: Record<string, string> = {
   ArchaicPetra:
     'element hydro=react:crystallize-hydro,react:lunarcrystallize 10s >all | pyro=react:crystallize-pyro 10s >all | cryo=react:crystallize-cryo 10s >all | electro=react:crystallize-electro 10s >all',
   AubadeOfMorningstarAndMoon: 'set4 offfield 3s',
-  Berserker: 'hp ask:hp',
+  Berserker: 'hp hp:<=69 | ask:hp',
   BlizzardStrayer: 'state frozen=aura:frozen | cryo=aura:cryo+frozen',
   BloodstainedChivalry: 'defeat ask:defeat',
   BraveHeart: 'hp ask:enemyHp',
@@ -247,8 +247,8 @@ export const gearRules: Record<string, string> = {
     'state team.react:superconduct,team.react:stellarconduct 12s',
   EchoesOfAnOffering: 'mode ask:random',
   EpochalAdvent: 'starspark E,Q,N 6s',
-  FinaleOfTheDeepGalleries: `0EnergyNoBurst ask:energy
-    0EnergyNoNormal ask:energy`,
+  FinaleOfTheDeepGalleries: `0EnergyNoBurst owncost:=0 | ask:energy
+    0EnergyNoNormal owncost:=0 | ask:energy`,
   FlowerOfParadiseLost:
     'stacks react:bloom,react:hyperbloom,react:burgeon,react:lunarbloom 10s x4 /1',
   FragmentOfHarmonicWhimsy: 'stacks bond 6s x3',
